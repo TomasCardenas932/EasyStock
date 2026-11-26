@@ -32,6 +32,10 @@ function contrasenaInicial() {
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
+  // Lo muestra la version de escritorio junto con la contrasena la primera
+  // vez que arranca.
+  email: USUARIO.email,
+
   // El rol admin recibe todos los permisos cargados, no solo los de este
   // seeder. Los que ya existen no se vuelven a crear: Usuarios lo carga su
   // migracion, que corre antes. La contrasena se hashea aca porque bulkInsert

@@ -1,0 +1,13 @@
+node_modules
+
+# Instalador que genera electron-builder (npm run instalador)
+instalador/
+
+# Documentacion del proyecto (BRD, FRD, plan y casos de prueba, presentacion
+# final): queda fuera del repositorio. Cubre tambien las versiones nuevas.
+*.docx
+*.pptx
+*.pdf
+
+# Archivos de bloqueo de LibreOffice mientras un documento esta abierto
+.~lock.*#

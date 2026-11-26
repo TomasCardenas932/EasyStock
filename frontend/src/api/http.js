@@ -1,12 +1,16 @@
-const SIN_CONEXION = 'No se pudo conectar con el servidor. Verifica que el backend este corriendo.'
+// En la version de escritorio el servidor corre dentro del programa; en
+// desarrollo es el backend aparte (npm run dev).
+const SIN_CONEXION =
+  'No se pudo conectar con el servidor. Cerra y volve a abrir EasyStock (en desarrollo, verifica que el backend este corriendo).'
 
 // El token de la sesion vive en sessionStorage: sobrevive a recargar la
-// pagina, pero al cerrar la pestana hay que volver a iniciar sesion. Si el
-// navegador bloquea el storage, la sesion dura hasta recargar.
+// pagina, pero al cerrar la pestana (o el programa de escritorio) hay que
+// volver a iniciar sesion. Si el navegador bloquea el storage, la sesion dura
+// hasta recargar.
 const CLAVE_TOKEN = 'easystock.token'
 let tokenEnMemoria = null
 
-function leerToken() {
+const leerToken = () => {
   try {
     return sessionStorage.getItem(CLAVE_TOKEN) ?? tokenEnMemoria
   } catch {
@@ -16,7 +20,7 @@ function leerToken() {
 
 export const hayToken = () => leerToken() !== null
 
-export function guardarToken(token) {
+export const guardarToken = (token) => {
   tokenEnMemoria = token
   try {
     sessionStorage.setItem(CLAVE_TOKEN, token)
@@ -25,7 +29,7 @@ export function guardarToken(token) {
   }
 }
 
-export function borrarToken() {
+export const borrarToken = () => {
   tokenEnMemoria = null
   try {
     sessionStorage.removeItem(CLAVE_TOKEN)
@@ -38,7 +42,7 @@ export function borrarToken() {
 // (vencido o invalido) la app vuelve a la pantalla de inicio de sesion.
 let avisarSesionVencida = () => {}
 
-export function alVencerSesion(callback) {
+export const alVencerSesion = (callback) => {
   avisarSesionVencida = callback
 }
 
@@ -54,7 +58,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(url, { body, ...options } = {}) {
+export const request = async (url, { body, ...options } = {}) => {
   const token = leerToken()
   const headers = {}
   if (body) headers['Content-Type'] = 'application/json'

@@ -56,6 +56,32 @@ Para poder usar el sistema se debe entrar a la terminal de windows y en la carpe
     npm test
     ```
 
+## Versión de escritorio
+
+EasyStock también se instala como un programa de Windows, para usarlo en una sola PC sin abrir consolas ni el navegador. La raíz del repositorio lo arma con Electron (`main.js` y `package.json`): la ventana muestra la misma interfaz de React y el backend de Express corre dentro del programa, escuchando solo en esa PC (`127.0.0.1:47321`).
+
+1. Instalar los módulos de `backend` y `frontend` (paso 1 de arriba) y después, en la raíz del repositorio:
+    ```
+    npm i
+    ```
+
+2. Para generar el instalador, en la raíz:
+    ```
+    npm run instalador
+    ```
+    Compila la interfaz y deja `instalador/EasyStock-Setup-1.0.0.exe`, con el código de `backend/src` y el build de `frontend/dist`. Ese archivo es lo único que hace falta para instalarlo en otra PC (no necesita Node.js). Como no está firmado, Windows puede mostrar el aviso "Windows protegió su PC": se sigue con "Más información" y "Ejecutar de todas formas".
+
+3. Para probar el programa sin generar el instalador, en la raíz:
+    ```
+    npm start
+    ```
+
+4. La primera vez que se abre, el programa crea la base y el usuario administrador (`tomas.cardenas@example.com`) y muestra su contraseña una sola vez, con un botón para copiarla. Se cambia desde la pantalla de Usuarios. Los proveedores y artículos de ejemplo no se cargan: el catálogo arranca vacío.
+
+    La base y el secreto de las sesiones quedan en `%APPDATA%\EasyStock`, fuera de la carpeta de instalación: se conservan al actualizar o desinstalar el programa. Las migraciones nuevas se aplican solas al abrirlo. Para empezar de cero (se pierden todos los datos), cerrar el programa y borrar esa carpeta.
+
+Si se agrega una dependencia al backend, también hay que agregarla en el `package.json` de la raíz, con la misma versión: `npm run instalador` avisa si falta alguna.
+
 ## Autor
 
 **Tomás Cárdenas**  Análisis, diseño y desarrollo del proyecto.

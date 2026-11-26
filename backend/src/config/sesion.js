@@ -1,16 +1,18 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 const { randomBytes } = require('crypto');
+const { enDatos } = require('./carpetas');
 
 // Firma de los tokens de sesion. El secreto sale de la variable de entorno
 // SESION_SECRETO; sin ella, de un archivo local que se genera al azar la
 // primera vez que arranca el servidor y no se sube al repositorio
 // (.gitignore). Ningun secreto queda escrito en el codigo: con uno conocido
 // cualquiera podria firmar un token valido. En produccion la variable es
-// obligatoria, y las pruebas usan uno al azar que dura lo que la corrida.
-const ARCHIVO_LOCAL = path.join(__dirname, '..', 'database', 'sesion.secreto');
+// obligatoria, salvo en la version de escritorio (EASYSTOCK_DATOS): ahi nadie
+// define variables, y el archivo queda en la carpeta del usuario de Windows.
+// Las pruebas usan uno al azar que dura lo que la corrida.
+const ARCHIVO_LOCAL = enDatos('sesion.secreto');
 
 const nuevoSecreto = () => randomBytes(32).toString('hex');
 
@@ -24,8 +26,8 @@ function secretoLocal() {
 }
 
 function secretoSinVariable() {
-  if (process.env.NODE_ENV === 'production') return null;
   if (process.env.NODE_ENV === 'test') return nuevoSecreto();
+  if (process.env.NODE_ENV === 'production' && !process.env.EASYSTOCK_DATOS) return null;
   return secretoLocal();
 }
 

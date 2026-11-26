@@ -1,8 +1,8 @@
 {
-  "name": "easystock-desktop",
+  "name": "easystock",
   "productName": "EasyStock",
   "version": "1.0.0",
-  "description": "Version de escritorio de EasyStock (Electron + el backend de Express)",
+  "description": "EasyStock como programa de escritorio (Electron + el backend de Express)",
   "author": "Tomas Cardenas",
   "private": true,
   "main": "main.js",
@@ -34,8 +34,9 @@
       "package.json",
       "main.js",
       "recursos/icono.png",
-      "backend/**",
-      "frontend/**"
+      "backend/src/**",
+      "!backend/src/database/**",
+      "frontend/dist/**"
     ],
     "npmRebuild": false,
     "win": {

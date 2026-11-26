@@ -15,8 +15,11 @@ const HOST = '127.0.0.1';
 const PUERTO = 47321;
 const DIRECCION = `http://${HOST}:${PUERTO}`;
 
-// Copia que arma scripts/preparar.js.
+// El codigo del backend y el build de Vite (scripts/preparar.js), tal como
+// estan en el repositorio: en el instalador van sin sus node_modules, y el
+// backend usa los de la raiz.
 const BACKEND = path.join(__dirname, 'backend', 'src');
+const FRONTEND = path.join(__dirname, 'frontend', 'dist');
 
 // Solo el usuario administrador y el rol empleado: los proveedores y
 // articulos de ejemplo son para desarrollo.
@@ -33,7 +36,7 @@ let sequelize = null;
 const prepararEntorno = () => {
   process.env.NODE_ENV = 'production';
   process.env.EASYSTOCK_DATOS ??= app.getPath('userData');
-  process.env.EASYSTOCK_FRONTEND = path.join(__dirname, 'frontend');
+  process.env.EASYSTOCK_FRONTEND = FRONTEND;
   fs.mkdirSync(process.env.EASYSTOCK_DATOS, { recursive: true });
 };
 

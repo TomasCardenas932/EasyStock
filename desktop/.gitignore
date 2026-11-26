@@ -1,0 +1,8 @@
+node_modules
+
+# Copias que arma scripts/preparar.js (npm start, npm run instalador)
+backend/
+frontend/
+
+# Instalador que genera electron-builder
+instalador/

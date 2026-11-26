@@ -1,8 +1,6 @@
 'use strict';
 
-const path = require('path');
-
-const storage = (file) => path.join(__dirname, '..', 'database', file);
+const { enDatos } = require('./carpetas');
 
 // Las transacciones toman el lock de escritura de SQLite al empezar
 // (IMMEDIATE): si dos operaciones escriben a la vez, la segunda espera a que
@@ -13,7 +11,7 @@ const transactionType = 'IMMEDIATE';
 module.exports = {
   development: {
     dialect: 'sqlite',
-    storage: storage('easystock.dev.sqlite'),
+    storage: enDatos('easystock.dev.sqlite'),
     seederStorage: 'sequelize',
     logging: false,
     transactionType,
@@ -26,7 +24,7 @@ module.exports = {
   },
   production: {
     dialect: 'sqlite',
-    storage: storage('easystock.sqlite'),
+    storage: enDatos('easystock.sqlite'),
     seederStorage: 'sequelize',
     logging: false,
     transactionType,

@@ -12,6 +12,7 @@ const sesionRouter = require('./routes/sesion');
 const docsRouter = require('./routes/docs');
 const { requiereSesion } = require('./middlewares/sesionMiddleware');
 const ErrorHttp = require('./Excepciones/ErrorHttp');
+const { frontend } = require('./config/carpetas');
 
 const app = express();
 
@@ -34,6 +35,13 @@ app.use('/api/dashboard', dashboardRouter);
 app.use('/api/usuarios', usuariosRouter);
 app.use('/api/roles', rolesRouter);
 app.use('/api/permisos', permisosRouter);
+
+// Version de escritorio: el mismo servidor entrega la interfaz. En desarrollo
+// la entrega Vite, que redirige /api a este servidor (vite.config.js). Se
+// carga solo aca: express.static necesita la carpeta del build.
+if (frontend) {
+  app.use(require('./routes/interfaz'));
+}
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada' });

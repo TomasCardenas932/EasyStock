@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { Producto } = require('../models');
+const { Producto, Categoria } = require('../models');
 const ErrorHttp = require('../Excepciones/ErrorHttp');
 const { validar } = require('./validar');
 const {
@@ -82,6 +82,18 @@ const verificarCodigoLibre = async (req, res, next) => {
   next();
 };
 
+// La clave foranea frena igual una categoria que no existe, pero su error no
+// dice si fallo la categoria o el proveedor (app.js lo responde como del
+// proveedor): se corta antes para que el mensaje vaya al campo correcto.
+const verificarCategoria = async (req, res, next) => {
+  const { categoriaId } = req.body;
+  if (categoriaId != null && !(await Categoria.findByPk(categoriaId))) {
+    const mensaje = 'La categoria indicada no existe';
+    throw new ErrorHttp(409, mensaje, { detalles: [{ campo: 'categoriaId', mensaje }] });
+  }
+  next();
+};
+
 // Los articulos importados quedan todos con el mismo proveedor (o sin
 // proveedor): su codigo no puede estar ya cargado para ese proveedor ni
 // repetirse en la lista. Se juntan todos los casos, cada uno con su posicion
@@ -115,6 +127,7 @@ module.exports = {
   validarModificacion,
   cargarProducto,
   verificarCodigoLibre,
+  verificarCategoria,
   validarImportacion,
   verificarCodigosImportados,
 };

@@ -14,8 +14,15 @@ function Catalogo() {
   const [busquedaAplicada, setBusquedaAplicada] = useState('')
   const [modal, setModal] = useState(null)
   const [aviso, setAviso] = useState(null)
+  // Id del registro elegido con un click en la tabla: Modificar y Baja operan
+  // sobre el sin pedir la clave. Se guarda el id y no el registro, asi despues
+  // de recargar la lista toma los datos nuevos, y si el registro ya no esta
+  // (dado de baja, o fuera de la busqueda) no queda nada seleccionado.
+  const [idSeleccionado, setIdSeleccionado] = useState(null)
 
   const entidad = ENTIDADES.find((e) => e.clave === claveEntidad)
+  // Terminacion de los textos que concuerdan con la entidad: los/las, cargados/cargadas.
+  const o = entidad.femenino ? 'a' : 'o'
 
   useEffect(() => {
     const controller = new AbortController()
@@ -27,7 +34,7 @@ function Catalogo() {
       } catch (err) {
         if (err.name !== 'AbortError') {
           setError(
-            `No se pudieron cargar los ${entidad.plural}. Verifica que el backend este corriendo.`,
+            `No se pudieron cargar ${entidad.femenino ? 'las' : 'los'} ${entidad.plural}. Verifica que el backend este corriendo.`,
           )
         }
       } finally {
@@ -63,6 +70,8 @@ function Catalogo() {
     setModal(null)
     setAviso(null)
     setError(null)
+    // Los ids se repiten entre tablas.
+    setIdSeleccionado(null)
   }
 
   function handleExito(mensaje) {
@@ -72,6 +81,12 @@ function Catalogo() {
   }
 
   const ModalActivo = modal ? entidad.modales[modal] : null
+  const seleccionado = registros.find((r) => r.id === idSeleccionado) ?? null
+
+  // Click (o Enter / espacio) sobre una fila: la elige, o la suelta si ya estaba elegida.
+  function alternarSeleccion(id) {
+    setIdSeleccionado((actual) => (actual === id ? null : id))
+  }
   const sinRegistros = registros.length === 0
   const buscando = busquedaAplicada.trim() !== ''
 
@@ -97,8 +112,8 @@ function Catalogo() {
           {!cargando && !error && (
             <p>
               {buscando
-                ? `${registros.length} ${entidad.plural} encontrados`
-                : `${registros.length} ${entidad.plural} registrados`}
+                ? `${registros.length} ${entidad.plural} encontrad${o}s`
+                : `${registros.length} ${entidad.plural} registrad${o}s`}
             </p>
           )}
         </div>
@@ -167,14 +182,17 @@ function Catalogo() {
       {!cargando && !error && sinRegistros && (
         <p className="catalogo-estado">
           {buscando
-            ? `Ningun ${entidad.singular} coincide con "${busquedaAplicada}".`
-            : `No hay ${entidad.plural} cargados.`}
+            ? `Ningun${entidad.femenino ? 'a' : ''} ${entidad.singular} coincide con "${busquedaAplicada}".`
+            : `No hay ${entidad.plural} cargad${o}s.`}
         </p>
       )}
 
       {!cargando && !error && !sinRegistros && (
         <div className="tabla-contenedor catalogo-tabla">
           <table className="tabla">
+            <caption className="sr-only">
+              Elegi una fila con un click, o con Enter, para modificarla o darla de baja
+            </caption>
             <thead>
               <tr>
                 {entidad.columnas.map((columna) => (
@@ -186,7 +204,17 @@ function Catalogo() {
             </thead>
             <tbody>
               {registros.map((registro) => (
-                <tr key={registro.id}>
+                <tr
+                  key={registro.id}
+                  tabIndex={0}
+                  aria-selected={registro.id === idSeleccionado}
+                  onClick={() => alternarSeleccion(registro.id)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter' && e.key !== ' ') return
+                    e.preventDefault()
+                    alternarSeleccion(registro.id)
+                  }}
+                >
                   {entidad.columnas.map((columna) => (
                     <td key={columna.titulo} className={columna.clase}>
                       {columna.valor(registro)}
@@ -199,7 +227,13 @@ function Catalogo() {
         </div>
       )}
 
-      {ModalActivo && <ModalActivo onClose={() => setModal(null)} onExito={handleExito} />}
+      {ModalActivo && (
+        <ModalActivo
+          seleccionado={seleccionado}
+          onClose={() => setModal(null)}
+          onExito={handleExito}
+        />
+      )}
     </section>
   )
 }

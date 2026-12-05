@@ -16,6 +16,7 @@ const CAMPOS = {
   // Sin umbral el articulo no genera avisos de reposicion (BRD v1.3, AR-8).
   umbralMinimo: opcional('El umbral minimo'),
   proveedorId: opcional('El proveedor'),
+  categoriaId: opcional('La categoria'),
 };
 
 // Carga desde Excel: solo estos campos. Todos quedan con stock 0 y con el

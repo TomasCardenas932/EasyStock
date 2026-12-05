@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../../api/http.js'
 import { listarProveedores } from '../../api/proveedores.js'
+import { listarCategorias } from '../../api/categorias.js'
 import '../abm.css'
+
+// Selectores del formulario, por campo: de donde sale la lista y que dice la
+// opcion vacia.
+const SELECTORES = {
+  proveedorId: { listar: listarProveedores, plural: 'proveedores', vacio: 'Sin proveedor' },
+  categoriaId: { listar: listarCategorias, plural: 'categorias', vacio: 'Sin categoria' },
+}
 
 const CAMPOS = [
   { name: 'codigo', label: 'Codigo', placeholder: 'Ej: FIL-0002', span: 2 },
@@ -19,6 +27,7 @@ const CAMPOS = [
     span: 2,
   },
   { name: 'proveedorId', label: 'Proveedor', seleccion: true, opcional: true, span: 2 },
+  { name: 'categoriaId', label: 'Categoria', seleccion: true, opcional: true, span: 2 },
   // Opcional: sin umbral el articulo no genera avisos de reposicion (BRD v1.3, AR-8).
   {
     name: 'umbralMinimo',
@@ -61,6 +70,7 @@ function aDatos(valores) {
     precioPublico: valores.precioPublico.trim() === '' ? null : Number(valores.precioPublico),
     umbralMinimo: valores.umbralMinimo.trim() === '' ? null : Number(valores.umbralMinimo),
     proveedorId: valores.proveedorId === '' ? null : Number(valores.proveedorId),
+    categoriaId: valores.categoriaId === '' ? null : Number(valores.categoriaId),
   }
 }
 
@@ -70,9 +80,10 @@ function ProductoForm({ producto, textoGuardar, onGuardar, onCancelar }) {
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState(null)
   const [guardando, setGuardando] = useState(false)
-  // null mientras se cargan: el selector queda deshabilitado hasta tener lista.
-  const [proveedores, setProveedores] = useState(null)
-  const [errorProveedores, setErrorProveedores] = useState(null)
+  // Por campo de seleccion: sin lista mientras se carga, y el selector queda
+  // deshabilitado hasta tenerla.
+  const [opciones, setOpciones] = useState({})
+  const [erroresOpciones, setErroresOpciones] = useState({})
   const formRef = useRef(null)
 
   // Enfoca el primer campo tambien cuando el formulario aparece en un segundo paso.
@@ -83,18 +94,19 @@ function ProductoForm({ producto, textoGuardar, onGuardar, onCancelar }) {
   useEffect(() => {
     const controller = new AbortController()
 
-    async function cargarProveedores() {
+    async function cargarOpciones(name, { listar, plural }) {
       try {
-        setProveedores(await listarProveedores('', { signal: controller.signal }))
+        const lista = await listar('', { signal: controller.signal })
+        setOpciones((prev) => ({ ...prev, [name]: lista }))
       } catch (err) {
         if (err.name === 'AbortError') return
-        // El proveedor es opcional: el resto del formulario sigue usable.
-        setProveedores([])
-        setErrorProveedores('No se pudo cargar la lista de proveedores.')
+        // Son opcionales: el resto del formulario sigue usable.
+        setOpciones((prev) => ({ ...prev, [name]: [] }))
+        setErroresOpciones((prev) => ({ ...prev, [name]: `No se pudo cargar la lista de ${plural}.` }))
       }
     }
 
-    cargarProveedores()
+    Object.entries(SELECTORES).forEach(([name, selector]) => cargarOpciones(name, selector))
     return () => controller.abort()
   }, [])
 
@@ -139,13 +151,14 @@ function ProductoForm({ producto, textoGuardar, onGuardar, onCancelar }) {
     }
 
     if (campo.seleccion) {
-      const cargando = proveedores === null
+      const { plural, vacio } = SELECTORES[campo.name]
+      const lista = opciones[campo.name]
       return (
-        <select {...comunes} disabled={guardando || cargando}>
-          <option value="">{cargando ? 'Cargando proveedores...' : 'Sin proveedor'}</option>
-          {(proveedores ?? []).map((proveedor) => (
-            <option key={proveedor.id} value={String(proveedor.id)}>
-              {proveedor.nombre}
+        <select {...comunes} disabled={guardando || !lista}>
+          <option value="">{lista ? vacio : `Cargando ${plural}...`}</option>
+          {(lista ?? []).map((opcion) => (
+            <option key={opcion.id} value={String(opcion.id)}>
+              {opcion.nombre}
             </option>
           ))}
         </select>
@@ -171,7 +184,7 @@ function ProductoForm({ producto, textoGuardar, onGuardar, onCancelar }) {
         {CAMPOS.map((campo) => {
           const id = `producto-${campo.name}`
           const error = errores[campo.name]
-          const aviso = campo.seleccion ? errorProveedores : null
+          const aviso = erroresOpciones[campo.name]
           return (
             <div key={campo.name} className={`form-campo span-${campo.span}`}>
               <label htmlFor={id}>

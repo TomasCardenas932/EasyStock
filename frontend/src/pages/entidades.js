@@ -6,8 +6,12 @@ import PedidoExcel from '../components/productos/PedidoExcel.jsx'
 import AltaProveedor from '../components/proveedores/AltaProveedor.jsx'
 import ModificarProveedor from '../components/proveedores/ModificarProveedor.jsx'
 import BajaProveedor from '../components/proveedores/BajaProveedor.jsx'
+import AltaCategoria from '../components/categorias/AltaCategoria.jsx'
+import ModificarCategoria from '../components/categorias/ModificarCategoria.jsx'
+import BajaCategoria from '../components/categorias/BajaCategoria.jsx'
 import { listarProductos } from '../api/productos.js'
 import { listarProveedores } from '../api/proveedores.js'
+import { listarCategorias } from '../api/categorias.js'
 
 export const formatoPesos = new Intl.NumberFormat('es-AR', {
   style: 'currency',
@@ -19,7 +23,8 @@ export const formatoPesos = new Intl.NumberFormat('es-AR', {
 export const formatoPrecio = (precio) => (precio == null ? '-' : formatoPesos.format(precio))
 
 // Cada entidad describe como listarla, que columnas muestra y que modales abren
-// los botones de ABM. menuExcel (opcional): las opciones del menu "Importar
+// los botones de ABM. femenino (opcional): los textos de la pagina concuerdan
+// con una entidad femenina (las categorias). menuExcel (opcional): las opciones del menu "Importar
 // Excel", cada una con el modal que abre. La pagina es la misma para todas:
 // alcanza con agregar una entrada mas para sumar otra tabla.
 const ENTIDADES = [
@@ -45,6 +50,7 @@ const ENTIDADES = [
         valor: (a) => formatoPrecio(a.precioPublico),
       },
       { titulo: 'Proveedor', valor: (a) => a.proveedor?.nombre ?? '-' },
+      { titulo: 'Categoria', valor: (a) => a.categoria?.nombre ?? '-' },
     ],
     modales: {
       alta: AltaProducto,
@@ -74,6 +80,24 @@ const ENTIDADES = [
       { titulo: 'Articulos', clase: 'num', valor: (p) => p.cantidadArticulos },
     ],
     modales: { alta: AltaProveedor, modificar: ModificarProveedor, baja: BajaProveedor },
+  },
+  {
+    clave: 'categorias',
+    etiqueta: 'Categorias',
+    titulo: 'Categorias',
+    singular: 'categoria',
+    plural: 'categorias',
+    femenino: true,
+    listar: listarCategorias,
+    buscador: {
+      etiqueta: 'Buscar categorias',
+      placeholder: 'Buscar por nombre',
+    },
+    columnas: [
+      { titulo: 'Nombre', valor: (c) => c.nombre },
+      { titulo: 'Articulos', clase: 'num', valor: (c) => c.cantidadArticulos },
+    ],
+    modales: { alta: AltaCategoria, modificar: ModificarCategoria, baja: BajaCategoria },
   },
 ]
 

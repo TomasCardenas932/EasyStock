@@ -18,6 +18,7 @@ const {
   validarModificacion,
   cargarProducto,
   verificarCodigoLibre,
+  verificarCategoria,
   validarImportacion,
   verificarCodigosImportados,
 } = require('../middlewares/productosMiddleware');
@@ -38,7 +39,14 @@ router.get(
 router.get('/:codigo', requierePermiso(ARTICULOS), validarCodigo, cargarProducto, obtenerProdCodigo);
 
 // POST /api/productos -> alta
-router.post('/', requierePermiso(ARTICULOS), validarAlta, verificarCodigoLibre, crearProducto);
+router.post(
+  '/',
+  requierePermiso(ARTICULOS),
+  validarAlta,
+  verificarCodigoLibre,
+  verificarCategoria,
+  crearProducto
+);
 
 // POST /api/productos/importar -> alta de varios, desde un Excel
 router.post(
@@ -57,6 +65,7 @@ router.put(
   validarModificacion,
   cargarProducto,
   verificarCodigoLibre,
+  verificarCategoria,
   modificarProducto
 );
 

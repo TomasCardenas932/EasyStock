@@ -23,7 +23,7 @@ const TIPOS = {
   venta: 'Venta',
   entrada: 'Entrada',
 }
-const ENTIDADES = { producto: 'Articulo', proveedor: 'Proveedor' }
+const ENTIDADES = { producto: 'Articulo', proveedor: 'Proveedor', categoria: 'Categoria' }
 
 // Unidades de stock que sumo o resto el movimiento. Sin cantidad, el
 // movimiento no cambio el stock de ningun articulo.

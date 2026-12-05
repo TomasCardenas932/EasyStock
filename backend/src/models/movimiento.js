@@ -1,11 +1,11 @@
 const { Model } = require('sequelize');
 
 const TIPOS = ['alta', 'baja', 'modificacion', 'venta', 'entrada'];
-const ENTIDADES = ['producto', 'proveedor'];
+const ENTIDADES = ['producto', 'proveedor', 'categoria'];
 
 const INDICE_UNICO = 'movimientos_identificador_unico';
 
-// Los movimientos los generan los hooks de Producto, Proveedor y Venta cada
+// Los movimientos los generan los hooks de Producto, Proveedor, Categoria y Venta cada
 // vez que se guarda una de esas operaciones. El unico que se carga a mano es
 // la entrada de stock (controllers/movimientosController.js).
 module.exports = (sequelize, DataTypes) => {
@@ -69,7 +69,7 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
         validate: {
           notNull: { msg: 'La entidad del movimiento es obligatoria' },
-          isIn: { args: [ENTIDADES], msg: `La entidad debe ser ${ENTIDADES.join(' o ')}` },
+          isIn: { args: [ENTIDADES], msg: `La entidad debe ser ${ENTIDADES.join(', ')}` },
         },
       },
       detalle: {

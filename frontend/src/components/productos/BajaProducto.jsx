@@ -68,8 +68,10 @@ function ConfirmarBaja({ producto, onVolver, onConfirmar }) {
   )
 }
 
-function BajaProducto({ onClose, onExito }) {
-  const [producto, setProducto] = useState(null)
+// seleccionado: el elegido en la tabla. Con el se saltea la busqueda por clave,
+// y Volver cierra el modal en lugar de volver a la busqueda.
+function BajaProducto({ seleccionado, onClose, onExito }) {
+  const [producto, setProducto] = useState(seleccionado)
 
   async function handleConfirmar() {
     await eliminarProducto(producto.codigo, producto.proveedorId)
@@ -81,7 +83,7 @@ function BajaProducto({ onClose, onExito }) {
       {producto ? (
         <ConfirmarBaja
           producto={producto}
-          onVolver={() => setProducto(null)}
+          onVolver={seleccionado ? onClose : () => setProducto(null)}
           onConfirmar={handleConfirmar}
         />
       ) : (

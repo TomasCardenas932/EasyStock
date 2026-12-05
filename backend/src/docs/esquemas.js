@@ -80,6 +80,11 @@ const ESQUEMAS = {
     nullable: true,
     properties: { id: entero(), nombre: texto() },
   },
+  CategoriaResumen: {
+    type: 'object',
+    nullable: true,
+    properties: { id: entero(), nombre: texto() },
+  },
   Producto: {
     type: 'object',
     properties: {
@@ -91,8 +96,10 @@ const ESQUEMAS = {
       precioPublico: enteroOpcional('En pesos. Sin precio no se puede vender (regla 2).'),
       umbralMinimo: enteroOpcional('Sin umbral solo se sugiere reponer cuando no hay stock'),
       proveedorId: enteroOpcional(),
+      categoriaId: enteroOpcional(),
       ...FECHAS,
       proveedor: ref('ProveedorResumen'),
+      categoria: ref('CategoriaResumen'),
     },
   },
   ProductoAlta: {
@@ -106,6 +113,7 @@ const ESQUEMAS = {
       precioPublico: enteroOpcional('null (o vacio) lo deja sin precio'),
       umbralMinimo: enteroOpcional('null (o vacio) lo deja sin umbral'),
       proveedorId: enteroOpcional('null (o vacio) lo deja sin proveedor'),
+      categoriaId: enteroOpcional('null (o vacio) lo deja sin categoria'),
     },
   },
   ProductosImportacion: {
@@ -145,6 +153,7 @@ const ESQUEMAS = {
       precioPublico: enteroOpcional(),
       umbralMinimo: enteroOpcional(),
       proveedorId: enteroOpcional(),
+      categoriaId: enteroOpcional(),
     },
   },
 
@@ -163,6 +172,25 @@ const ESQUEMAS = {
     properties: { nombre: texto('No se puede repetir') },
   },
   ProveedorModificacion: {
+    type: 'object',
+    properties: { nombre: texto('No se puede repetir') },
+  },
+
+  Categoria: {
+    type: 'object',
+    properties: {
+      id: entero(),
+      nombre: texto(),
+      ...FECHAS,
+      cantidadArticulos: entero('Articulos de la categoria: al darla de baja quedan sin categoria'),
+    },
+  },
+  CategoriaDatos: {
+    type: 'object',
+    required: ['nombre'],
+    properties: { nombre: texto('No se puede repetir') },
+  },
+  CategoriaModificacion: {
     type: 'object',
     properties: { nombre: texto('No se puede repetir') },
   },
@@ -213,7 +241,7 @@ const ESQUEMAS = {
       id: entero(),
       identificador: texto('Tipo, "#" y numero dentro del tipo (alta#1, venta#3...)'),
       tipo: { type: 'string', enum: ['alta', 'baja', 'modificacion', 'venta', 'entrada'] },
-      entidad: { type: 'string', enum: ['producto', 'proveedor'] },
+      entidad: { type: 'string', enum: ['producto', 'proveedor', 'categoria'] },
       detalle: texto(),
       cantidad: enteroOpcional('Unidades que cambiaron en el stock'),
       referencia: { type: 'string', nullable: true, description: 'Factura o remito de una entrada' },

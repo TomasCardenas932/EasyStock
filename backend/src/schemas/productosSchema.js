@@ -18,6 +18,25 @@ const CAMPOS = {
   proveedorId: opcional('El proveedor'),
 };
 
+// Carga desde Excel: solo estos campos. Todos quedan con stock 0 y con el
+// proveedor elegido (sin el, sin proveedor); los codigos repetidos los frena
+// verificarCodigosImportados.
+const esquemaImportacion = Joi.object({
+  proveedorId: CAMPOS.proveedorId,
+  productos: Joi.array()
+    .items(
+      Joi.object({
+        codigo: CAMPOS.codigo,
+        nombre: CAMPOS.nombre,
+        costo: CAMPOS.costo,
+        precioPublico: CAMPOS.precioPublico,
+      })
+    )
+    .min(1)
+    .required()
+    .label('La lista de articulos'),
+});
+
 const esquemaCodigo = Joi.object({ codigo: texto('El codigo').required() });
 
 // Proveedor del articulo de :codigo, para cuando el codigo se repite entre
@@ -45,4 +64,5 @@ module.exports = {
   esquemaProveedorDelCodigo,
   esquemaAlta,
   esquemaModificacion,
+  esquemaImportacion,
 };

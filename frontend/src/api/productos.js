@@ -19,10 +19,23 @@ const obtenerProducto = (codigo, proveedorId) => request(urlProducto(codigo, pro
 
 const crearProducto = (datos) => request(BASE, { method: 'POST', body: datos })
 
+// Carga desde Excel: todos los articulos en un pedido, con stock 0 y el
+// proveedor proveedorId (null: sin proveedor).
+const importarProductos = (productos, proveedorId) =>
+  request(`${BASE}/importar`, { method: 'POST', body: { productos, proveedorId } })
+
 const actualizarProducto = (codigo, proveedorId, datos) =>
   request(urlProducto(codigo, proveedorId), { method: 'PUT', body: datos })
 
 const eliminarProducto = (codigo, proveedorId) =>
   request(urlProducto(codigo, proveedorId), { method: 'DELETE' })
 
-export { eliminarProducto, urlProducto, listarProductos, actualizarProducto, obtenerProducto, crearProducto }
+export {
+  eliminarProducto,
+  urlProducto,
+  listarProductos,
+  actualizarProducto,
+  obtenerProducto,
+  crearProducto,
+  importarProductos,
+}

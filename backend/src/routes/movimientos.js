@@ -1,10 +1,16 @@
 const { Router } = require('express');
 
-const { obtenerMovimientos, registrarEntrada } = require('../controllers/movimientosController');
+const {
+  obtenerMovimientos,
+  registrarEntrada,
+  registrarPedido,
+} = require('../controllers/movimientosController');
 const {
   validarBusqueda,
   validarEntrada,
   cargarProductoEntrada,
+  validarPedido,
+  cargarProductosPedido,
 } = require('../middlewares/movimientosMiddleware');
 const { requierePermiso } = require('../middlewares/sesionMiddleware');
 const { MOVIMIENTOS } = require('../config/permisos');
@@ -23,6 +29,16 @@ router.post(
   validarEntrada,
   cargarProductoEntrada,
   registrarEntrada
+);
+
+// POST /api/movimientos/pedidos -> pedido desde un Excel: suma las unidades al
+// stock de cada articulo y le pone el costo nuevo
+router.post(
+  '/pedidos',
+  requierePermiso(MOVIMIENTOS),
+  validarPedido,
+  cargarProductosPedido,
+  registrarPedido
 );
 
 module.exports = router;

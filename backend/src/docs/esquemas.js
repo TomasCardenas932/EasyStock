@@ -108,6 +108,32 @@ const ESQUEMAS = {
       proveedorId: enteroOpcional('null (o vacio) lo deja sin proveedor'),
     },
   },
+  ProductosImportacion: {
+    type: 'object',
+    required: ['productos'],
+    properties: {
+      proveedorId: enteroOpcional('Proveedor de todos los articulos. null (o sin el) los deja sin proveedor'),
+      productos: {
+        type: 'array',
+        minItems: 1,
+        description: 'Filas del Excel, en orden. Todos se dan de alta con stock 0.',
+        items: {
+          type: 'object',
+          required: ['codigo', 'nombre', 'costo'],
+          properties: {
+            codigo: texto(),
+            nombre: texto(),
+            costo: entero(),
+            precioPublico: enteroOpcional('null (o vacio) lo deja sin precio'),
+          },
+        },
+      },
+    },
+  },
+  ProductosImportados: {
+    type: 'object',
+    properties: { creados: entero('Cantidad de articulos dados de alta') },
+  },
   ProductoModificacion: {
     type: 'object',
     description: 'Solo los campos que cambian',
@@ -208,6 +234,30 @@ const ESQUEMAS = {
   EntradaRegistrada: {
     type: 'object',
     properties: { movimiento: ref('Movimiento'), producto: ref('Producto') },
+  },
+  Pedido: {
+    type: 'object',
+    required: ['productos'],
+    properties: {
+      productos: {
+        type: 'array',
+        minItems: 1,
+        description: 'Filas del Excel, en orden.',
+        items: {
+          type: 'object',
+          required: ['codigo', 'cantidad', 'costo'],
+          properties: {
+            codigo: texto('Codigo de un solo articulo'),
+            cantidad: entero('Unidades que se suman al stock, 1 o mas'),
+            costo: entero('Reemplaza al costo anterior'),
+          },
+        },
+      },
+    },
+  },
+  PedidoRegistrado: {
+    type: 'object',
+    properties: { actualizados: entero('Cantidad de articulos que sumaron stock') },
   },
 
   Dashboard: {

@@ -30,6 +30,22 @@ const crearProducto = async (req, res) => {
   res.status(201).json(await producto.reload({ include: INCLUIR_PROVEEDOR }));
 };
 
+// Carga desde Excel: entran todos o ninguno, asi el archivo corregido se puede
+// volver a cargar entero. Un proveedor que no existe lo frena la clave foranea
+// (app.js responde 409). Cada alta queda en Movimientos, como la de a una.
+const importarProductos = async (req, res) => {
+  const { productos, proveedorId = null } = req.body;
+  await sequelize.transaction(async (transaction) => {
+    for (const datos of productos) {
+      await Producto.create(
+        { ...datos, stock: 0, proveedorId },
+        { transaction, autor: req.sesion.autor() }
+      );
+    }
+  });
+  res.status(201).json({ creados: productos.length });
+};
+
 const modificarProducto = async (req, res) => {
   await sequelize.transaction((transaction) =>
     req.producto.update(req.body, { transaction, autor: req.sesion.autor() })
@@ -48,6 +64,7 @@ module.exports = {
   obtenerProductos,
   obtenerProdCodigo,
   crearProducto,
+  importarProductos,
   modificarProducto,
   bajaProducto,
 };

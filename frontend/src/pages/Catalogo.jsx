@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import ENTIDADES from './entidades.js'
+import MenuDesplegable from '../components/MenuDesplegable.jsx'
 import './Catalogo.css'
 
 
@@ -120,14 +121,14 @@ function Catalogo() {
           >
             Baja
           </button>
-          {entidad.modales.importar && (
-            <button
-              type="button"
-              className="btn btn-secundario"
-              onClick={() => setModal('importar')}
-            >
-              Importar Excel
-            </button>
+          {entidad.menuExcel && (
+            <MenuDesplegable
+              texto="Importar Excel"
+              opciones={entidad.menuExcel.map(({ texto, modal: clave }) => ({
+                texto,
+                onClick: () => setModal(clave),
+              }))}
+            />
           )}
         </div>
       </header>

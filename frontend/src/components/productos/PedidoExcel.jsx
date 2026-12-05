@@ -9,7 +9,8 @@ const COLUMNAS = [
 
 // Pedido recibido: a cada articulo le suma la cantidad al stock y le pone el
 // costo nuevo. Queda en Movimientos como entradas (y modificaciones del costo).
-function PedidoExcel({ onClose, onRegistrado }) {
+// Se abre desde el menu "Importar Excel" de Articulos.
+function PedidoExcel({ onClose, onExito }) {
   async function enviar(productos, archivo) {
     const { actualizados } = await registrarPedido(productos)
     return actualizados === 1
@@ -19,13 +20,13 @@ function PedidoExcel({ onClose, onRegistrado }) {
 
   return (
     <CargaExcel
-      titulo="Carga de pedido desde Excel"
+      titulo="Ingreso de pedido desde Excel"
       descripcion="La primera fila del archivo tiene que tener las columnas codigo, cantidad y costo. La cantidad se suma al stock de cada articulo y el costo reemplaza al anterior. Los importes van sin el signo $."
       columnas={COLUMNAS}
-      textoBoton="Cargar pedido"
+      textoBoton="Ingresar pedido"
       enviar={enviar}
       onClose={onClose}
-      onExito={onRegistrado}
+      onExito={onExito}
     />
   )
 }

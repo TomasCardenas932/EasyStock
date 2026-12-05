@@ -1,0 +1,48 @@
+/* La lista copia el aspecto del menu del usuario (Topbar.css). */
+.menu-desplegable {
+  position: relative;
+}
+
+.menu-desplegable-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.menu-desplegable-lista {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  min-width: 220px;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgb(var(--sombra) / 0.16);
+}
+
+.menu-desplegable-opcion {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.menu-desplegable-opcion:hover {
+  background: var(--accent-faint);
+}
+
+.menu-desplegable-opcion:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}

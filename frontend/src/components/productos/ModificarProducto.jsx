@@ -4,8 +4,9 @@ import BuscarProducto from './BuscarProducto.jsx'
 import ProductoForm from './ProductoForm.jsx'
 import { actualizarProducto } from '../../api/productos.js'
 
-function ModificarProducto({ onClose, onExito }) {
-  const [producto, setProducto] = useState(null)
+// seleccionado: el elegido en la tabla. Con el se saltea la busqueda por clave.
+function ModificarProducto({ seleccionado, onClose, onExito }) {
+  const [producto, setProducto] = useState(seleccionado)
 
   async function handleGuardar(datos) {
     // Con el proveedor que tenia, por si el codigo se repite (regla 13).

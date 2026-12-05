@@ -74,8 +74,10 @@ function ConfirmarBaja({ categoria, onVolver, onConfirmar }) {
   )
 }
 
-function BajaCategoria({ onClose, onExito }) {
-  const [categoria, setCategoria] = useState(null)
+// seleccionado: el elegido en la tabla. Con el se saltea la busqueda por clave,
+// y Volver cierra el modal en lugar de volver a la busqueda.
+function BajaCategoria({ seleccionado, onClose, onExito }) {
+  const [categoria, setCategoria] = useState(seleccionado)
 
   async function handleConfirmar() {
     await eliminarCategoria(categoria.nombre)
@@ -87,7 +89,7 @@ function BajaCategoria({ onClose, onExito }) {
       {categoria ? (
         <ConfirmarBaja
           categoria={categoria}
-          onVolver={() => setCategoria(null)}
+          onVolver={seleccionado ? onClose : () => setCategoria(null)}
           onConfirmar={handleConfirmar}
         />
       ) : (

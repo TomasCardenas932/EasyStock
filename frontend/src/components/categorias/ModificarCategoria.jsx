@@ -4,8 +4,9 @@ import BuscarPorClave from '../BuscarPorClave.jsx'
 import NombreForm from '../NombreForm.jsx'
 import { actualizarCategoria, obtenerCategoria } from '../../api/categorias.js'
 
-function ModificarCategoria({ onClose, onExito }) {
-  const [categoria, setCategoria] = useState(null)
+// seleccionado: el elegido en la tabla. Con el se saltea la busqueda por clave.
+function ModificarCategoria({ seleccionado, onClose, onExito }) {
+  const [categoria, setCategoria] = useState(seleccionado)
 
   async function handleGuardar(datos) {
     const actualizada = await actualizarCategoria(categoria.nombre, datos)

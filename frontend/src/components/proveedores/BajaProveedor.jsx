@@ -74,8 +74,10 @@ function ConfirmarBaja({ proveedor, onVolver, onConfirmar }) {
   )
 }
 
-function BajaProveedor({ onClose, onExito }) {
-  const [proveedor, setProveedor] = useState(null)
+// seleccionado: el elegido en la tabla. Con el se saltea la busqueda por clave,
+// y Volver cierra el modal en lugar de volver a la busqueda.
+function BajaProveedor({ seleccionado, onClose, onExito }) {
+  const [proveedor, setProveedor] = useState(seleccionado)
 
   async function handleConfirmar() {
     await eliminarProveedor(proveedor.nombre)
@@ -87,7 +89,7 @@ function BajaProveedor({ onClose, onExito }) {
       {proveedor ? (
         <ConfirmarBaja
           proveedor={proveedor}
-          onVolver={() => setProveedor(null)}
+          onVolver={seleccionado ? onClose : () => setProveedor(null)}
           onConfirmar={handleConfirmar}
         />
       ) : (

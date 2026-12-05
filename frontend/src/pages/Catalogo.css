@@ -21,6 +21,25 @@
   z-index: 1;
 }
 
+/* Filas seleccionables: Modificar y Baja operan sobre la elegida. */
+.catalogo-tabla tbody tr {
+  cursor: pointer;
+}
+
+.catalogo-tabla tbody tr[aria-selected='true'] td {
+  background: var(--accent-soft);
+}
+
+/* Barra a la izquierda: distingue la fila elegida de la que tiene el mouse encima. */
+.catalogo-tabla tbody tr[aria-selected='true'] td:first-child {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.catalogo-tabla tbody tr:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
 .catalogo-header {
   display: flex;
   align-items: flex-end;

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { listarMovimientos } from '../api/movimientos.js'
 import EntradaStock from '../components/movimientos/EntradaStock.jsx'
-import PedidoExcel from '../components/movimientos/PedidoExcel.jsx'
 import './Catalogo.css'
 import './Movimientos.css'
 
@@ -44,7 +43,6 @@ function Movimientos() {
   const [busqueda, setBusqueda] = useState('')
   const [busquedaAplicada, setBusquedaAplicada] = useState('')
   const [cargandoEntrada, setCargandoEntrada] = useState(false)
-  const [cargandoPedido, setCargandoPedido] = useState(false)
   const [aviso, setAviso] = useState(null)
 
   useEffect(() => {
@@ -113,13 +111,6 @@ function Movimientos() {
             onClick={() => setCargandoEntrada(true)}
           >
             + Entrada de stock
-          </button>
-          <button
-            type="button"
-            className="btn btn-secundario"
-            onClick={() => setCargandoPedido(true)}
-          >
-            Cargar pedido (Excel)
           </button>
         </div>
       </header>
@@ -202,16 +193,6 @@ function Movimientos() {
 
       {cargandoEntrada && (
         <EntradaStock onClose={() => setCargandoEntrada(false)} onRegistrada={handleEntrada} />
-      )}
-
-      {cargandoPedido && (
-        <PedidoExcel
-          onClose={() => setCargandoPedido(false)}
-          onRegistrado={(mensaje) => {
-            setCargandoPedido(false)
-            handleEntrada(mensaje)
-          }}
-        />
       )}
     </section>
   )

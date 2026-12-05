@@ -13,7 +13,7 @@ const {
   cargarProductosPedido,
 } = require('../middlewares/movimientosMiddleware');
 const { requierePermiso } = require('../middlewares/sesionMiddleware');
-const { MOVIMIENTOS } = require('../config/permisos');
+const { ARTICULOS, MOVIMIENTOS } = require('../config/permisos');
 
 const router = Router();
 
@@ -32,10 +32,11 @@ router.post(
 );
 
 // POST /api/movimientos/pedidos -> pedido desde un Excel: suma las unidades al
-// stock de cada articulo y le pone el costo nuevo
+// stock de cada articulo y le pone el costo nuevo. Pide el permiso de
+// Articulos, la pantalla desde la que se carga.
 router.post(
   '/pedidos',
-  requierePermiso(MOVIMIENTOS),
+  requierePermiso(ARTICULOS),
   validarPedido,
   cargarProductosPedido,
   registrarPedido

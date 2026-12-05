@@ -3,6 +3,7 @@
 const { ref, lista } = require('../esquemas');
 
 const MOVIMIENTOS = 'Movimientos';
+const ARTICULOS = 'Articulos';
 
 module.exports = {
   '/movimientos': {
@@ -259,11 +260,11 @@ module.exports = {
 
   '/movimientos/pedidos': {
     post: {
-      etiqueta: 'Movimientos',
+      etiqueta: 'Articulos',
       resumen: 'Pedido desde Excel',
       descripcion:
-        'A cada articulo, buscado por su codigo, le suma la cantidad al stock (una entrada en Movimientos) y le pone el costo nuevo (una modificacion, si cambio). Entran todos o ninguno: cada error trae en campo la posicion en la lista (productos.0.costo es la primera fila de datos).',
-      permisos: [MOVIMIENTOS],
+        'A cada articulo, buscado por su codigo, le suma la cantidad al stock (una entrada en Movimientos) y le pone el costo nuevo (una modificacion, si cambio). Entran todos o ninguno: cada error trae en campo la posicion en la lista (productos.0.costo es la primera fila de datos). Se carga desde la pantalla de Articulos.',
+      permisos: [ARTICULOS],
       cuerpo: ref('Pedido'),
       respuesta: ref('PedidoRegistrado'),
       casos: [

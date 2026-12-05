@@ -16,7 +16,8 @@ const { frontend } = require('./config/carpetas');
 
 const app = express();
 
-app.use(express.json());
+// La carga de articulos desde Excel manda la lista entera en un pedido.
+app.use(express.json({ limit: '5mb' }));
 
 app.use('/api/sesion', sesionRouter);
 
@@ -55,6 +56,10 @@ app.use((err, req, res, next) => {
 
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'El cuerpo de la solicitud no es JSON valido' });
+  }
+
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'Los datos enviados superan el tamano permitido' });
   }
 
   // Se intento apuntar a un proveedor que no existe, o dar de baja un

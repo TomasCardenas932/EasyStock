@@ -30,7 +30,7 @@ module.exports = {
           status: 200,
           respuesta: [
             {
-              id: 48,
+              id: 52,
               identificador: 'baja#3',
               tipo: 'baja',
               entidad: 'proveedor',
@@ -42,7 +42,7 @@ module.exports = {
               fecha: '2026-10-27T02:18:01.912Z',
             },
             {
-              id: 43,
+              id: 47,
               identificador: 'modificacion#3',
               tipo: 'modificacion',
               entidad: 'producto',
@@ -179,7 +179,7 @@ module.exports = {
           status: 201,
           respuesta: {
             movimiento: {
-              id: 53,
+              id: 57,
               identificador: 'entrada#1',
               tipo: 'entrada',
               entidad: 'producto',
@@ -211,7 +211,7 @@ module.exports = {
           status: 201,
           respuesta: {
             movimiento: {
-              id: 54,
+              id: 58,
               identificador: 'entrada#2',
               tipo: 'entrada',
               entidad: 'producto',
@@ -252,6 +252,87 @@ module.exports = {
           body: { productoId: 999, cantidad: 1 },
           status: 404,
           respuesta: { error: 'El articulo de la entrada ya no existe' },
+        },
+      ],
+    },
+  },
+
+  '/movimientos/pedidos': {
+    post: {
+      etiqueta: 'Movimientos',
+      resumen: 'Pedido desde Excel',
+      descripcion:
+        'A cada articulo, buscado por su codigo, le suma la cantidad al stock (una entrada en Movimientos) y le pone el costo nuevo (una modificacion, si cambio). Entran todos o ninguno: cada error trae en campo la posicion en la lista (productos.0.costo es la primera fila de datos).',
+      permisos: [MOVIMIENTOS],
+      cuerpo: ref('Pedido'),
+      respuesta: ref('PedidoRegistrado'),
+      casos: [
+        {
+          titulo: 'Pedido con costo nuevo',
+          sesion: 'admin',
+          body: {
+            productos: [
+              { codigo: 'LUB-0002', cantidad: 12, costo: 7200 },
+              // Mismo costo: solo suma stock.
+              { codigo: 'CAM-0001', cantidad: '10', costo: 6100 },
+            ],
+          },
+          status: 201,
+          respuesta: { actualizados: 2 },
+        },
+        {
+          titulo: 'Filas con errores',
+          sesion: 'admin',
+          body: {
+            productos: [
+              { codigo: 'LUB-0002', cantidad: 0, costo: 7200 },
+              { codigo: 'CAM-0001', cantidad: 5, costo: '$6100' },
+            ],
+          },
+          status: 400,
+          respuesta: {
+            error: 'La cantidad debe ser mayor a 0',
+            detalles: [
+              { campo: 'productos.0.cantidad', mensaje: 'La cantidad debe ser mayor a 0' },
+              { campo: 'productos.1.costo', mensaje: 'El costo debe ser un numero entero' },
+            ],
+          },
+        },
+        {
+          titulo: 'Codigos que no se pueden usar',
+          sesion: 'admin',
+          body: {
+            productos: [
+              { codigo: 'FIL-0001', cantidad: 4, costo: 3300 },
+              { codigo: 'XXX-9999', cantidad: 1, costo: 100 },
+              { codigo: 'LUB-0002', cantidad: 6, costo: 7200 },
+              { codigo: 'LUB-0002', cantidad: 2, costo: 7200 },
+            ],
+          },
+          status: 409,
+          respuesta: {
+            error: 'Hay 2 articulos con ese codigo, de distintos proveedores',
+            detalles: [
+              {
+                campo: 'productos.0.codigo',
+                mensaje: 'Hay 2 articulos con ese codigo, de distintos proveedores',
+              },
+              { campo: 'productos.1.codigo', mensaje: 'No existe un articulo con ese codigo' },
+              { campo: 'productos.3.codigo', mensaje: 'El codigo esta repetido en la lista' },
+            ],
+          },
+        },
+        {
+          titulo: 'Lista vacia',
+          sesion: 'admin',
+          body: { productos: [] },
+          status: 400,
+          respuesta: {
+            error: 'La lista de articulos no puede estar vacia',
+            detalles: [
+              { campo: 'productos', mensaje: 'La lista de articulos no puede estar vacia' },
+            ],
+          },
         },
       ],
     },

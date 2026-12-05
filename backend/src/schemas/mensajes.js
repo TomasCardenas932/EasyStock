@@ -10,6 +10,8 @@ const MENSAJES = {
   'number.unsafe': '{#label} es demasiado grande',
   'number.min': '{#label} no puede ser negativo',
   'object.base': 'El formato de los datos no es valido',
+  'array.base': 'El formato de los datos no es valido',
+  'array.min': '{#label} no puede estar vacia',
 };
 
 module.exports = MENSAJES;

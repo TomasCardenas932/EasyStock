@@ -68,7 +68,7 @@ module.exports = {
               nombre: 'Frenos Patagonia',
               createdAt: '2026-10-26T19:26:29.378Z',
               updatedAt: '2026-10-26T19:26:29.378Z',
-              cantidadArticulos: 4,
+              cantidadArticulos: 5,
             },
             {
               id: 3,

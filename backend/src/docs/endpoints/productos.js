@@ -309,6 +309,135 @@ module.exports = {
     },
   },
 
+  '/productos/importar': {
+    post: {
+      etiqueta: 'Articulos',
+      resumen: 'Carga de articulos desde Excel',
+      descripcion:
+        'Da de alta todos los articulos de la lista con stock 0 y con el proveedor indicado (sin proveedor si no viene), o ninguno si alguno tiene un error. Cada error trae en campo la posicion en la lista (productos.0.costo es la primera fila de datos). Registra cada alta en Movimientos con el usuario de la sesion.',
+      permisos: [ARTICULOS],
+      cuerpo: ref('ProductosImportacion'),
+      respuesta: ref('ProductosImportados'),
+      casos: [
+        {
+          titulo: 'Carga con y sin precio',
+          sesion: 'admin',
+          body: {
+            productos: [
+              { codigo: 'RUL-0001', nombre: 'Ruleman 6201', costo: 3100, precioPublico: 5200 },
+              { codigo: 'RUL-0002', nombre: 'Ruleman 6202', costo: '3400', precioPublico: null },
+              // Otro proveedor ya lo tiene: sin proveedor se puede repetir (regla 13).
+              { codigo: 'ZAP-0001', nombre: 'Zapatas de freno Honda Wave 110', costo: 4700 },
+            ],
+          },
+          status: 201,
+          respuesta: { creados: 3 },
+        },
+        {
+          titulo: 'Carga para un proveedor',
+          sesion: 'admin',
+          body: {
+            proveedorId: 4,
+            productos: [
+              {
+                codigo: 'PAS-0003',
+                nombre: 'Pastillas de freno delanteras Honda Wave 110',
+                costo: 4900,
+                precioPublico: 8200,
+              },
+            ],
+          },
+          status: 201,
+          respuesta: { creados: 1 },
+        },
+        {
+          titulo: 'Codigo ocupado en el proveedor',
+          sesion: 'admin',
+          body: {
+            proveedorId: 4,
+            productos: [{ codigo: 'LIQ-0001', nombre: 'Liquido de frenos DOT 4 500 ml', costo: 7300 }],
+          },
+          status: 409,
+          respuesta: {
+            error: 'Ya existe un producto con ese codigo para ese proveedor',
+            detalles: [
+              {
+                campo: 'productos.0.codigo',
+                mensaje: 'Ya existe un producto con ese codigo para ese proveedor',
+              },
+            ],
+          },
+        },
+        {
+          titulo: 'Proveedor inexistente',
+          sesion: 'admin',
+          body: {
+            proveedorId: 99,
+            productos: [{ codigo: 'RUL-0010', nombre: 'Ruleman 6301', costo: 3900 }],
+          },
+          status: 409,
+          respuesta: {
+            error: 'El proveedor indicado no existe o todavia tiene articulos asociados',
+            detalles: [{ campo: 'proveedorId', mensaje: 'Selecciona un proveedor valido' }],
+          },
+        },
+        {
+          titulo: 'Filas con errores',
+          sesion: 'admin',
+          body: {
+            productos: [
+              { codigo: 'RUL-0003', nombre: 'Ruleman 6203', costo: '$3600' },
+              { codigo: 'RUL-0004', nombre: '', costo: 3900, precioPublico: -1 },
+            ],
+          },
+          status: 400,
+          respuesta: {
+            error: 'El costo debe ser un numero entero',
+            detalles: [
+              { campo: 'productos.0.costo', mensaje: 'El costo debe ser un numero entero' },
+              { campo: 'productos.1.nombre', mensaje: 'El nombre es obligatorio' },
+              { campo: 'productos.1.precioPublico', mensaje: 'El precio publico no puede ser negativo' },
+            ],
+          },
+        },
+        {
+          titulo: 'Codigos repetidos',
+          sesion: 'admin',
+          body: {
+            productos: [
+              { codigo: 'GEN-0001', nombre: 'Precintos plasticos x100', costo: 1500 },
+              { codigo: 'RUL-0005', nombre: 'Ruleman 6205', costo: 4200 },
+              { codigo: 'RUL-0005', nombre: 'Ruleman 6205 2RS', costo: 4500 },
+            ],
+          },
+          status: 409,
+          respuesta: {
+            error: 'Ya existe un producto con ese codigo sin proveedor',
+            detalles: [
+              {
+                campo: 'productos.0.codigo',
+                mensaje: 'Ya existe un producto con ese codigo sin proveedor',
+              },
+              { campo: 'productos.2.codigo', mensaje: 'El codigo esta repetido en la lista' },
+            ],
+          },
+        },
+        {
+          titulo: 'Lista vacia',
+          sesion: 'admin',
+          body: { productos: [] },
+          status: 400,
+          respuesta: {
+            error: 'La lista de articulos no puede estar vacia',
+            detalles: [
+              { campo: 'productos', mensaje: 'La lista de articulos no puede estar vacia' },
+            ],
+          },
+        },
+      ],
+    },
+  },
+
   '/productos/{codigo}': {
     get: {
       etiqueta: 'Articulos',

@@ -120,6 +120,15 @@ function Catalogo() {
           >
             Baja
           </button>
+          {entidad.modales.importar && (
+            <button
+              type="button"
+              className="btn btn-secundario"
+              onClick={() => setModal('importar')}
+            >
+              Importar Excel
+            </button>
+          )}
         </div>
       </header>
 

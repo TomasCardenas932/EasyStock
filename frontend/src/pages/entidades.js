@@ -1,6 +1,7 @@
 import AltaProducto from '../components/productos/AltaProducto.jsx'
 import ModificarProducto from '../components/productos/ModificarProducto.jsx'
 import BajaProducto from '../components/productos/BajaProducto.jsx'
+import ImportarProductos from '../components/productos/ImportarProductos.jsx'
 import AltaProveedor from '../components/proveedores/AltaProveedor.jsx'
 import ModificarProveedor from '../components/proveedores/ModificarProveedor.jsx'
 import BajaProveedor from '../components/proveedores/BajaProveedor.jsx'
@@ -43,7 +44,12 @@ const ENTIDADES = [
       },
       { titulo: 'Proveedor', valor: (a) => a.proveedor?.nombre ?? '-' },
     ],
-    modales: { alta: AltaProducto, modificar: ModificarProducto, baja: BajaProducto },
+    modales: {
+      alta: AltaProducto,
+      modificar: ModificarProducto,
+      baja: BajaProducto,
+      importar: ImportarProductos,
+    },
   },
   {
     clave: 'proveedores',

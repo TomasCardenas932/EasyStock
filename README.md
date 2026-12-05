@@ -87,7 +87,3 @@ Si se agrega una dependencia al backend, también hay que agregarla en el `packa
 **Tomás Cárdenas**  Análisis, diseño y desarrollo del proyecto.
 
 ---
-
-<div align="center">
-<sub>Proyecto Integrador · Release Noviembre 2026</sub>
-</div>

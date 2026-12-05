@@ -7,6 +7,7 @@ const {
   esquemaProveedorDelCodigo,
   esquemaAlta,
   esquemaModificacion,
+  esquemaImportacion,
 } = require('../schemas/productosSchema');
 
 const validarCodigo = validar({ params: esquemaCodigo, query: esquemaProveedorDelCodigo });
@@ -14,6 +15,8 @@ const validarCodigo = validar({ params: esquemaCodigo, query: esquemaProveedorDe
 const validarAlta = validar({ body: esquemaAlta });
 
 const validarModificacion = validar({ body: esquemaModificacion });
+
+const validarImportacion = validar({ body: esquemaImportacion });
 
 // Busca el articulo de :codigo y lo deja en req.producto. Si el codigo se
 // repite entre proveedores (BRD, regla 13), ?proveedorId= indica cual es.
@@ -79,10 +82,39 @@ const verificarCodigoLibre = async (req, res, next) => {
   next();
 };
 
+// Los articulos importados quedan todos con el mismo proveedor (o sin
+// proveedor): su codigo no puede estar ya cargado para ese proveedor ni
+// repetirse en la lista. Se juntan todos los casos, cada uno con su posicion
+// en la lista, para corregir el archivo de una vez.
+const verificarCodigosImportados = async (req, res, next) => {
+  const { proveedorId = null } = req.body;
+  const delProveedor = await Producto.findAll({ where: { proveedorId }, attributes: ['codigo'] });
+  const ocupados = new Set(delProveedor.map((producto) => producto.codigo));
+  const mensajeOcupado =
+    proveedorId === null
+      ? 'Ya existe un producto con ese codigo sin proveedor'
+      : 'Ya existe un producto con ese codigo para ese proveedor';
+  const vistos = new Set();
+  const detalles = [];
+
+  req.body.productos.forEach(({ codigo }, posicion) => {
+    const mensaje = ocupados.has(codigo)
+      ? mensajeOcupado
+      : vistos.has(codigo) && 'El codigo esta repetido en la lista';
+    if (mensaje) detalles.push({ campo: `productos.${posicion}.codigo`, mensaje });
+    vistos.add(codigo);
+  });
+
+  if (detalles.length > 0) throw new ErrorHttp(409, detalles[0].mensaje, { detalles });
+  next();
+};
+
 module.exports = {
   validarCodigo,
   validarAlta,
   validarModificacion,
   cargarProducto,
   verificarCodigoLibre,
+  validarImportacion,
+  verificarCodigosImportados,
 };

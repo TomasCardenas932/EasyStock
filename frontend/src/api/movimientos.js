@@ -14,4 +14,9 @@ const listarMovimientos = (buscar = '', options) => {
 const registrarEntrada = (entrada) =>
   request(`${BASE}/entradas`, { method: 'POST', body: entrada })
 
-export { listarMovimientos, registrarEntrada }
+// Pedido desde Excel: [{ codigo, cantidad, costo }]. Suma las cantidades al
+// stock y reemplaza los costos; responde con cuantos articulos actualizo.
+const registrarPedido = (productos) =>
+  request(`${BASE}/pedidos`, { method: 'POST', body: { productos } })
+
+export { listarMovimientos, registrarEntrada, registrarPedido }

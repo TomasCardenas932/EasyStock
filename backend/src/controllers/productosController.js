@@ -11,10 +11,16 @@ const INCLUIR_RELACIONES = [
 
 // El JOIN con proveedores y categorias trae otras columnas `nombre`: sin
 // calificar, SQLite las rechaza por ambiguas.
+// categoriaId y proveedorId, si vienen, dejan solo los articulos de esa
+// categoria o de ese proveedor.
 const obtenerProductos = async (req, res) => {
-  const { buscar } = req.query;
+  const { buscar, categoriaId, proveedorId } = req.query;
   const productos = await Producto.findAll({
-    where: { [Op.or]: [contiene('Producto.codigo', buscar), contiene('Producto.nombre', buscar)] },
+    where: {
+      [Op.or]: [contiene('Producto.codigo', buscar), contiene('Producto.nombre', buscar)],
+      ...(categoriaId && { categoriaId }),
+      ...(proveedorId && { proveedorId }),
+    },
     include: INCLUIR_RELACIONES,
     order: [['nombre', 'ASC']],
   });

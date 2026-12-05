@@ -19,8 +19,15 @@ function Catalogo() {
   // de recargar la lista toma los datos nuevos, y si el registro ya no esta
   // (dado de baja, o fuera de la busqueda) no queda nada seleccionado.
   const [idSeleccionado, setIdSeleccionado] = useState(null)
+  // Filtro del listado (entidades con filtros, como Articulos): campo por el
+  // que se filtra ('' sin filtro), id elegido en el desplegable ('' ninguno
+  // todavia) y la lista del desplegable (null mientras se carga).
+  const [campoFiltro, setCampoFiltro] = useState('')
+  const [idFiltro, setIdFiltro] = useState('')
+  const [opcionesFiltro, setOpcionesFiltro] = useState(null)
 
   const entidad = ENTIDADES.find((e) => e.clave === claveEntidad)
+  const filtro = entidad.filtros?.find((f) => f.campo === campoFiltro)
   // Terminacion de los textos que concuerdan con la entidad: los/las, cargados/cargadas.
   const o = entidad.femenino ? 'a' : 'o'
 
@@ -29,7 +36,10 @@ function Catalogo() {
 
     async function cargarRegistros() {
       try {
-        setRegistros(await entidad.listar(busquedaAplicada, { signal: controller.signal }))
+        const filtros = campoFiltro && idFiltro ? { [campoFiltro]: idFiltro } : {}
+        setRegistros(
+          await entidad.listar(busquedaAplicada, { signal: controller.signal }, filtros),
+        )
         setError(null)
       } catch (err) {
         if (err.name !== 'AbortError') {
@@ -44,7 +54,21 @@ function Catalogo() {
 
     cargarRegistros()
     return () => controller.abort()
-  }, [entidad, version, busquedaAplicada])
+  }, [entidad, version, busquedaAplicada, campoFiltro, idFiltro])
+
+  // Lista del desplegable del filtro elegido. Si falla queda vacia: el resto
+  // de la pantalla sigue usable.
+  useEffect(() => {
+    if (!filtro) return
+    const controller = new AbortController()
+    filtro
+      .listar('', { signal: controller.signal })
+      .then(setOpcionesFiltro)
+      .catch((err) => {
+        if (err.name !== 'AbortError') setOpcionesFiltro([])
+      })
+    return () => controller.abort()
+  }, [filtro])
 
   // Espera a que el usuario deje de escribir antes de consultar al backend.
   useEffect(() => {
@@ -72,6 +96,15 @@ function Catalogo() {
     setError(null)
     // Los ids se repiten entre tablas.
     setIdSeleccionado(null)
+    setCampoFiltro('')
+    setIdFiltro('')
+  }
+
+  // Cambiar entre categoria y proveedor descarta lo elegido en el desplegable.
+  function cambiarCampoFiltro(campo) {
+    setCampoFiltro(campo)
+    setIdFiltro('')
+    setOpcionesFiltro(null)
   }
 
   function handleExito(mensaje) {
@@ -89,6 +122,8 @@ function Catalogo() {
   }
   const sinRegistros = registros.length === 0
   const buscando = busquedaAplicada.trim() !== ''
+  const filtrando = Boolean(filtro && idFiltro)
+  const ningun = `Ningun${entidad.femenino ? 'a' : ''} ${entidad.singular}`
 
   return (
     <section className="catalogo">
@@ -111,7 +146,7 @@ function Catalogo() {
           <h1>{entidad.titulo}</h1>
           {!cargando && !error && (
             <p>
-              {buscando
+              {buscando || filtrando
                 ? `${registros.length} ${entidad.plural} encontrad${o}s`
                 : `${registros.length} ${entidad.plural} registrad${o}s`}
             </p>
@@ -160,6 +195,51 @@ function Catalogo() {
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
         />
+        {entidad.filtros && (
+          <>
+            <label className="sr-only" htmlFor="filtro-campo">
+              Filtrar por
+            </label>
+            <select
+              id="filtro-campo"
+              value={campoFiltro}
+              onChange={(e) => cambiarCampoFiltro(e.target.value)}
+            >
+              <option value="">Sin filtro</option>
+              {entidad.filtros.map((f) => (
+                <option key={f.campo} value={f.campo}>
+                  Filtrar por {f.etiqueta.toLowerCase()}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
+        {filtro && (
+          <>
+            <label className="sr-only" htmlFor="filtro-valor">
+              {filtro.etiqueta}
+            </label>
+            <select
+              id="filtro-valor"
+              value={idFiltro}
+              disabled={!opcionesFiltro}
+              onChange={(e) => setIdFiltro(e.target.value)}
+            >
+              <option value="">
+                {!opcionesFiltro
+                  ? 'Cargando...'
+                  : opcionesFiltro.length === 0
+                    ? `No hay ${filtro.plural} cargad${filtro.femenino ? 'a' : 'o'}s`
+                    : filtro.elegir}
+              </option>
+              {(opcionesFiltro ?? []).map((opcion) => (
+                <option key={opcion.id} value={String(opcion.id)}>
+                  {opcion.nombre}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         {busqueda && (
           <button
             type="button"
@@ -181,9 +261,10 @@ function Catalogo() {
 
       {!cargando && !error && sinRegistros && (
         <p className="catalogo-estado">
-          {buscando
-            ? `Ningun${entidad.femenino ? 'a' : ''} ${entidad.singular} coincide con "${busquedaAplicada}".`
-            : `No hay ${entidad.plural} cargad${o}s.`}
+          {buscando &&
+            `${ningun} coincide con "${busquedaAplicada}"${filtrando ? ' y el filtro elegido' : ''}.`}
+          {!buscando && filtrando && `${ningun} coincide con el filtro elegido.`}
+          {!buscando && !filtrando && `No hay ${entidad.plural} cargad${o}s.`}
         </p>
       )}
 

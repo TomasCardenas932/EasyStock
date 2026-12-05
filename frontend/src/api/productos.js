@@ -10,9 +10,13 @@ const urlProducto = (codigo, proveedorId) => {
   return proveedorId === undefined ? url : `${url}?proveedorId=${proveedorId ?? 'ninguno'}`
 }
 
-const listarProductos = (buscar = '', options) => {
-  const query = buscar.trim() ? `?buscar=${encodeURIComponent(buscar.trim())}` : ''
-  return request(BASE + query, options)
+// filtros: { categoriaId } o { proveedorId }, para traer solo los articulos de
+// esa categoria o de ese proveedor.
+const listarProductos = (buscar = '', options, filtros = {}) => {
+  const params = new URLSearchParams(filtros)
+  if (buscar.trim()) params.set('buscar', buscar.trim())
+  const query = params.toString()
+  return request(query ? `${BASE}?${query}` : BASE, options)
 }
 
 const obtenerProducto = (codigo, proveedorId) => request(urlProducto(codigo, proveedorId))

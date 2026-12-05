@@ -1,4 +1,5 @@
 const Joi = require('joi');
+const { esquemaBusqueda } = require('./busquedaSchema');
 
 const texto = (etiqueta) => Joi.string().trim().label(etiqueta);
 const enteroNoNegativo = (etiqueta) => Joi.number().integer().min(0).label(etiqueta);
@@ -38,6 +39,15 @@ const esquemaImportacion = Joi.object({
     .label('La lista de articulos'),
 });
 
+// Listado: el texto del buscador y, opcional, solo los articulos de una
+// categoria o de un proveedor (su id).
+const idFiltro = (etiqueta) =>
+  Joi.number().integer().min(1).label(etiqueta).messages({ 'number.min': '{#label} no es valido' });
+const esquemaListado = esquemaBusqueda.keys({
+  categoriaId: idFiltro('La categoria'),
+  proveedorId: idFiltro('El proveedor'),
+});
+
 const esquemaCodigo = Joi.object({ codigo: texto('El codigo').required() });
 
 // Proveedor del articulo de :codigo, para cuando el codigo se repite entre
@@ -61,6 +71,7 @@ const esquemaModificacion = esquemaAlta.fork(['codigo', 'nombre', 'costo'], (cam
 );
 
 module.exports = {
+  esquemaListado,
   esquemaCodigo,
   esquemaProveedorDelCodigo,
   esquemaAlta,

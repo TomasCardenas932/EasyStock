@@ -131,8 +131,30 @@
 
 .catalogo-buscador {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 16px;
+}
+
+/* Filtro por categoria o proveedor: mismo aspecto que el buscador. */
+.catalogo-buscador select {
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+}
+
+.catalogo-buscador select:disabled {
+  color: var(--text-muted);
+}
+
+.catalogo-buscador select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+  border-color: var(--focus);
 }
 
 .catalogo-buscador input {

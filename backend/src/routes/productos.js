@@ -1,5 +1,4 @@
 const { Router } = require('express');
-const { validarBusqueda } = require('../middlewares/validar');
 const { requierePermiso } = require('../middlewares/sesionMiddleware');
 const { ARTICULOS, VENTAS, MOVIMIENTOS } = require('../config/permisos');
 
@@ -13,6 +12,7 @@ const {
 } = require('../controllers/productosController');
 
 const {
+  validarListado,
   validarCodigo,
   validarAlta,
   validarModificacion,
@@ -25,13 +25,14 @@ const {
 
 const router = Router();
 
-// GET /api/productos?buscar=texto -> lista de articulos, filtrada por codigo o nombre.
+// GET /api/productos?buscar=texto&categoriaId=1&proveedorId=2 -> lista de
+// articulos, filtrada por codigo o nombre y, opcional, por categoria o proveedor.
 // Tambien la usan la pantalla de Ventas para elegir que vender y la entrada de
 // stock de Movimientos para elegir el articulo.
 router.get(
   '/',
   requierePermiso(ARTICULOS, VENTAS, MOVIMIENTOS),
-  validarBusqueda,
+  validarListado,
   obtenerProductos
 );
 

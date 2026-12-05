@@ -3,12 +3,15 @@ const { Producto, Categoria } = require('../models');
 const ErrorHttp = require('../Excepciones/ErrorHttp');
 const { validar } = require('./validar');
 const {
+  esquemaListado,
   esquemaCodigo,
   esquemaProveedorDelCodigo,
   esquemaAlta,
   esquemaModificacion,
   esquemaImportacion,
 } = require('../schemas/productosSchema');
+
+const validarListado = validar({ query: esquemaListado });
 
 const validarCodigo = validar({ params: esquemaCodigo, query: esquemaProveedorDelCodigo });
 
@@ -122,6 +125,7 @@ const verificarCodigosImportados = async (req, res, next) => {
 };
 
 module.exports = {
+  validarListado,
   validarCodigo,
   validarAlta,
   validarModificacion,

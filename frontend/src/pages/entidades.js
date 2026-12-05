@@ -23,7 +23,8 @@ export const formatoPesos = new Intl.NumberFormat('es-AR', {
 export const formatoPrecio = (precio) => (precio == null ? '-' : formatoPesos.format(precio))
 
 // Cada entidad describe como listarla, que columnas muestra y que modales abren
-// los botones de ABM. femenino (opcional): los textos de la pagina concuerdan
+// los botones de ABM. filtros (opcional): por que campos se puede filtrar el
+// listado, cada uno con la lista de su desplegable. femenino (opcional): los textos de la pagina concuerdan
 // con una entidad femenina (las categorias). menuExcel (opcional): las opciones del menu "Importar
 // Excel", cada una con el modal que abre. La pagina es la misma para todas:
 // alcanza con agregar una entrada mas para sumar otra tabla.
@@ -39,6 +40,23 @@ const ENTIDADES = [
       etiqueta: 'Buscar articulos',
       placeholder: 'Buscar por codigo o nombre',
     },
+    filtros: [
+      {
+        campo: 'categoriaId',
+        etiqueta: 'Categoria',
+        plural: 'categorias',
+        femenino: true,
+        elegir: 'Elegi una categoria',
+        listar: listarCategorias,
+      },
+      {
+        campo: 'proveedorId',
+        etiqueta: 'Proveedor',
+        plural: 'proveedores',
+        elegir: 'Elegi un proveedor',
+        listar: listarProveedores,
+      },
+    ],
     columnas: [
       { titulo: 'Codigo', clase: 'mono', valor: (a) => a.codigo },
       { titulo: 'Nombre', valor: (a) => a.nombre },

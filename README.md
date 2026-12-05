@@ -2,9 +2,9 @@
 
 # EasyStock
 
-**Sistema de gestión de inventario para una casa de repuestos de motos**
+**Sistema de gestión para comercios: stock, ventas, facturación y análisis del negocio**
 
-[Tablero de Trello](https://trello.com/b/iBgxIsqn/proyecto-integradoreasystock) 
+React · Vite · Node.js · Express · Sequelize · SQLite · Electron
 
 </div>
 
@@ -12,18 +12,45 @@
 
 ## Descripción
 
-EasyStock centraliza el control de stock de un comercio de repuestos de motos que hoy se
-administra de forma manual. El negocio maneja varios miles de referencias filtros, kits de
-transmisión, pastillas de freno, lubricantes, cubiertas y repuestos de motor provenientes de
-distintos proveedores, cada uno con su propia codificación, lo que genera diferencias entre el
-stock registrado y el stock físico.
+EasyStock es un sistema de gestión para que un comercio controle su stock, venda y entienda
+cómo le va al negocio desde un solo lugar. Reúne el catálogo de artículos, proveedores y
+precios en una única base de datos, actualiza las existencias con cada venta y cada entrada de
+mercadería, y avisa qué hay que reponer antes de que falte.
 
-El sistema unifica el catálogo de artículos, proveedores y precios en una única base de datos,
-actualiza las existencias a partir de las ventas y de las entradas de mercadería, y anticipa los
-faltantes con un Dashboard que muestra los artículos sin stock, los que hay que reponer según un
-umbral mínimo por artículo y los que no tienen precio al público. Cada usuario ingresa con su
-email y su contraseña, y su rol define qué pantallas puede usar. La interfaz se puede usar en
-modo claro o en modo oscuro.
+La idea es que crezca junto con el negocio: además del control de stock, suma el panel de
+ventas, la facturación electrónica en ARCA, informes y análisis del negocio y otras herramientas
+para ordenar el día a día y llevar el comercio a otro nivel.
+
+### Funciones
+
+- **Control de stock:** artículos con código, costo, precio al público, umbral mínimo de
+  reposición, proveedor y categoría. Búsqueda por código o nombre y filtro por categoría o
+  proveedor. Carga de listas de artículos y de pedidos desde Excel.
+- **Proveedores y categorías:** ABM de cada uno, con la cantidad de artículos asociados.
+- **Panel de ventas:** registra las ventas y descuenta el stock al instante.
+- **Dashboard:** artículos sin stock, artículos para reponer según su umbral, con la cantidad
+  sugerida, y artículos sin precio al público.
+- **Movimientos:** registro de cada operación con su fecha y el usuario que la hizo, y entradas
+  de stock con su factura o remito.
+- **Usuarios y roles:** cada usuario ingresa con su email y su contraseña, y su rol define qué
+  pantallas puede usar.
+- Modo claro y modo oscuro, y una versión de escritorio para Windows.
+
+### En desarrollo
+
+- Facturación electrónica en ARCA.
+- Informes y análisis del negocio, con gráficos de ingresos y egresos.
+- Caja diaria.
+- Cuentas corrientes de clientes.
+
+## Tecnologías
+
+- **Frontend:** React 19, Vite y React Router. read-excel-file para leer las planillas de Excel.
+- **Backend:** Node.js con Express 5, Sequelize 6 sobre SQLite, Joi para validar los datos y
+  JSON Web Tokens para las sesiones.
+- **Documentación y pruebas de la API:** Swagger UI y el test runner de Node.js (`node:test`).
+- **Escritorio:** Electron y electron-builder, que arma el instalador de Windows.
+- **Calidad de código:** ESLint.
 
 
 ## Como usar
@@ -35,7 +62,7 @@ Para poder usar el sistema se debe entrar a la terminal de windows y en la carpe
     npm i
     ```
 
-2. Usar los siguientes comandos para tener la base de datos al dia y con articulso de prueva
+2. Usar los siguientes comandos para tener la base de datos al dia y con artículos de prueba
     ```
     npm run db:migrate && npm run db:seed
     ```

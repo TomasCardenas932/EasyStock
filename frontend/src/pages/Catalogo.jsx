@@ -16,6 +16,8 @@ function Catalogo() {
   const [aviso, setAviso] = useState(null)
 
   const entidad = ENTIDADES.find((e) => e.clave === claveEntidad)
+  // Terminacion de los textos que concuerdan con la entidad: los/las, cargados/cargadas.
+  const o = entidad.femenino ? 'a' : 'o'
 
   useEffect(() => {
     const controller = new AbortController()
@@ -27,7 +29,7 @@ function Catalogo() {
       } catch (err) {
         if (err.name !== 'AbortError') {
           setError(
-            `No se pudieron cargar los ${entidad.plural}. Verifica que el backend este corriendo.`,
+            `No se pudieron cargar ${entidad.femenino ? 'las' : 'los'} ${entidad.plural}. Verifica que el backend este corriendo.`,
           )
         }
       } finally {
@@ -97,8 +99,8 @@ function Catalogo() {
           {!cargando && !error && (
             <p>
               {buscando
-                ? `${registros.length} ${entidad.plural} encontrados`
-                : `${registros.length} ${entidad.plural} registrados`}
+                ? `${registros.length} ${entidad.plural} encontrad${o}s`
+                : `${registros.length} ${entidad.plural} registrad${o}s`}
             </p>
           )}
         </div>
@@ -167,8 +169,8 @@ function Catalogo() {
       {!cargando && !error && sinRegistros && (
         <p className="catalogo-estado">
           {buscando
-            ? `Ningun ${entidad.singular} coincide con "${busquedaAplicada}".`
-            : `No hay ${entidad.plural} cargados.`}
+            ? `Ningun${entidad.femenino ? 'a' : ''} ${entidad.singular} coincide con "${busquedaAplicada}".`
+            : `No hay ${entidad.plural} cargad${o}s.`}
         </p>
       )}
 

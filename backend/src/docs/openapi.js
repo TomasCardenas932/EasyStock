@@ -10,6 +10,7 @@ const ETIQUETAS = [
   { name: 'Sesion', description: 'Inicio de sesion (pantalla SC000)' },
   { name: 'Articulos', description: 'ABM de articulos (pantalla SC002)' },
   { name: 'Proveedores', description: 'ABM de proveedores (pantalla SC002)' },
+  { name: 'Categorias', description: 'ABM de categorias de articulos (pantalla SC002)' },
   { name: 'Ventas', description: 'Registro de ventas (pantalla SC003)' },
   { name: 'Movimientos', description: 'Registro de operaciones y entradas de stock (pantalla SC004)' },
   { name: 'Dashboard', description: 'Resumen del stock (pantalla SC001)' },

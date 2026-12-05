@@ -1,17 +1,21 @@
 const { Op } = require('sequelize');
-const { sequelize, Producto, Proveedor } = require('../models');
+const { sequelize, Producto, Proveedor, Categoria } = require('../models');
 const { contiene } = require('../utils/busqueda');
 
-// El proveedor viaja como objeto anidado: la tabla del ABM muestra el nombre.
-const INCLUIR_PROVEEDOR = { model: Proveedor, as: 'proveedor', attributes: ['id', 'nombre'] };
+// El proveedor y la categoria viajan como objetos anidados: la tabla del ABM
+// muestra sus nombres.
+const INCLUIR_RELACIONES = [
+  { model: Proveedor, as: 'proveedor', attributes: ['id', 'nombre'] },
+  { model: Categoria, as: 'categoria', attributes: ['id', 'nombre'] },
+];
 
-// El JOIN con proveedores trae otra columna `nombre`: sin calificar, SQLite la
-// rechaza por ambigua.
+// El JOIN con proveedores y categorias trae otras columnas `nombre`: sin
+// calificar, SQLite las rechaza por ambiguas.
 const obtenerProductos = async (req, res) => {
   const { buscar } = req.query;
   const productos = await Producto.findAll({
     where: { [Op.or]: [contiene('Producto.codigo', buscar), contiene('Producto.nombre', buscar)] },
-    include: INCLUIR_PROVEEDOR,
+    include: INCLUIR_RELACIONES,
     order: [['nombre', 'ASC']],
   });
 
@@ -19,7 +23,7 @@ const obtenerProductos = async (req, res) => {
 };
 
 const obtenerProdCodigo = async (req, res) => {
-  res.json(await req.producto.reload({ include: INCLUIR_PROVEEDOR }));
+  res.json(await req.producto.reload({ include: INCLUIR_RELACIONES }));
 };
 
 // El usuario de la sesion queda en el movimiento de cada operacion.
@@ -27,7 +31,7 @@ const crearProducto = async (req, res) => {
   const producto = await sequelize.transaction((transaction) =>
     Producto.create(req.body, { transaction, autor: req.sesion.autor() })
   );
-  res.status(201).json(await producto.reload({ include: INCLUIR_PROVEEDOR }));
+  res.status(201).json(await producto.reload({ include: INCLUIR_RELACIONES }));
 };
 
 // Carga desde Excel: entran todos o ninguno, asi el archivo corregido se puede
@@ -50,7 +54,7 @@ const modificarProducto = async (req, res) => {
   await sequelize.transaction((transaction) =>
     req.producto.update(req.body, { transaction, autor: req.sesion.autor() })
   );
-  res.json(await req.producto.reload({ include: INCLUIR_PROVEEDOR }));
+  res.json(await req.producto.reload({ include: INCLUIR_RELACIONES }));
 };
 
 const bajaProducto = async (req, res) => {

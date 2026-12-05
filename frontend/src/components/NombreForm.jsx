@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { ApiError } from '../../api/http.js'
-import '../abm.css'
+import { ApiError } from '../api/http.js'
+import './abm.css'
 
-// Un proveedor solo guarda su nombre: el formulario pide ese unico dato.
-const CAMPOS = [
-  { name: 'nombre', label: 'Nombre', placeholder: 'Ej: Distribuidora Moto Sur', span: 6 },
-]
+// Proveedores y categorias solo guardan su nombre: el formulario pide ese
+// unico dato.
+const CAMPOS = [{ name: 'nombre', label: 'Nombre', span: 6 }]
 
-function valoresIniciales(proveedor) {
+function valoresIniciales(registro) {
   return Object.fromEntries(
-    CAMPOS.map(({ name }) => [name, proveedor?.[name] == null ? '' : String(proveedor[name])]),
+    CAMPOS.map(({ name }) => [name, registro?.[name] == null ? '' : String(registro[name])]),
   )
 }
 
@@ -27,9 +26,10 @@ function aDatos(valores) {
   return { nombre: valores.nombre.trim() }
 }
 
-// Formulario compartido por el alta y la modificacion de proveedores.
-function ProveedorForm({ proveedor, textoGuardar, onGuardar, onCancelar }) {
-  const [valores, setValores] = useState(() => valoresIniciales(proveedor))
+// Formulario compartido por el alta y la modificacion de proveedores y de
+// categorias. registro: el que se modifica; placeholder: ejemplo de nombre.
+function NombreForm({ registro, placeholder, textoGuardar, onGuardar, onCancelar }) {
+  const [valores, setValores] = useState(() => valoresIniciales(registro))
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState(null)
   const [guardando, setGuardando] = useState(false)
@@ -74,7 +74,7 @@ function ProveedorForm({ proveedor, textoGuardar, onGuardar, onCancelar }) {
     <form ref={formRef} className="abm-form" onSubmit={handleSubmit} noValidate>
       <div className="form-grid">
         {CAMPOS.map((campo) => {
-          const id = `proveedor-${campo.name}`
+          const id = `nombre-form-${campo.name}`
           const error = errores[campo.name]
           return (
             <div key={campo.name} className={`form-campo span-${campo.span}`}>
@@ -87,7 +87,7 @@ function ProveedorForm({ proveedor, textoGuardar, onGuardar, onCancelar }) {
                 name={campo.name}
                 type="text"
                 autoComplete="off"
-                placeholder={campo.placeholder}
+                placeholder={placeholder}
                 value={valores[campo.name]}
                 onChange={handleChange}
                 disabled={guardando}
@@ -123,4 +123,4 @@ function ProveedorForm({ proveedor, textoGuardar, onGuardar, onCancelar }) {
   )
 }
 
-export default ProveedorForm
+export default NombreForm

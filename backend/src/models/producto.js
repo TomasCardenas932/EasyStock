@@ -14,6 +14,7 @@ module.exports = (sequelize, DataTypes) => {
   class Producto extends Model {
     static associate(models) {
       Producto.belongsTo(models.Proveedor, { foreignKey: 'proveedorId', as: 'proveedor' });
+      Producto.belongsTo(models.Categoria, { foreignKey: 'categoriaId', as: 'categoria' });
     }
   }
 
@@ -76,6 +77,13 @@ module.exports = (sequelize, DataTypes) => {
         field: 'proveedor_id',
         unique: INDICE_UNICO,
         validate: enteroNoNegativo('El proveedor'),
+      },
+      categoriaId: {
+        // Clave foranea contra `categorias`, opcional.
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        field: 'categoria_id',
+        validate: enteroNoNegativo('La categoria'),
       },
     },
     {

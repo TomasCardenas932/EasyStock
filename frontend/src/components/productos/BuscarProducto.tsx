@@ -1,31 +1,40 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react'
 import BuscarPorClave from '../BuscarPorClave.jsx'
-import { obtenerProducto } from '../../api/productos.js'
+import { ApiError } from '../../api/http.js'
+import { obtenerProducto, type Candidato, type Producto } from '../../api/productos.js'
 import '../abm.css'
+
+type ElegirProps = {
+  codigo: string
+  candidatos: Candidato[]
+  onEncontrado: (producto: Producto) => void
+  onVolver: () => void
+}
 
 // Segundo paso cuando el codigo esta en mas de un proveedor: se elige de cual
 // es el articulo y se lo busca con ese proveedor.
-function ElegirProveedor({ codigo, candidatos, onEncontrado, onVolver }) {
+const ElegirProveedor = ({ codigo, candidatos, onEncontrado, onVolver }: ElegirProps) => {
   const [elegido, setElegido] = useState(String(candidatos[0].id))
-  const [error, setError] = useState(null)
+  const [error, setError] = useState<string | null>(null)
   const [buscando, setBuscando] = useState(false)
-  const selectRef = useRef(null)
+  const selectRef = useRef<HTMLSelectElement>(null)
   const id = useId()
 
   useEffect(() => {
-    selectRef.current.focus()
+    selectRef.current?.focus()
   }, [])
 
-  async function handleSubmit(event) {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const candidato = candidatos.find((c) => String(c.id) === elegido)
+    // elegido sale de las opciones del selector, que son los candidatos.
+    const candidato = candidatos.find((c) => String(c.id) === elegido)!
 
     setBuscando(true)
     setError(null)
     try {
       onEncontrado(await obtenerProducto(codigo, candidato.proveedorId))
     } catch (err) {
-      setError(err.message)
+      setError((err as Error).message)
       setBuscando(false)
     }
   }
@@ -72,19 +81,26 @@ function ElegirProveedor({ codigo, candidatos, onEncontrado, onVolver }) {
   )
 }
 
+type Props = {
+  descripcion: string
+  onEncontrado: (producto: Producto) => void
+  onCancelar: () => void
+}
+
 // Busca el articulo por codigo para modificarlo o darlo de baja. Si el codigo
 // se repite entre proveedores, el backend no opera sobre ninguno y devuelve
 // los candidatos (BRD, regla 13): se pide elegir el proveedor.
-function BuscarProducto({ descripcion, onEncontrado, onCancelar }) {
-  // { codigo, candidatos } mientras se elige el proveedor.
-  const [repetido, setRepetido] = useState(null)
+const BuscarProducto = ({ descripcion, onEncontrado, onCancelar }: Props) => {
+  // Mientras se elige el proveedor.
+  const [repetido, setRepetido] = useState<{ codigo: string; candidatos: Candidato[] } | null>(null)
 
-  async function obtener(codigo) {
+  const obtener = async (codigo: string) => {
     try {
       return await obtenerProducto(codigo)
     } catch (err) {
-      if (!err.datos?.candidatos) throw err
-      setRepetido({ codigo: codigo.trim(), candidatos: err.datos.candidatos })
+      const datos = err instanceof ApiError ? (err.datos as { candidatos?: Candidato[] } | null) : null
+      if (!datos?.candidatos) throw err
+      setRepetido({ codigo: codigo.trim(), candidatos: datos.candidatos })
       return null
     }
   }

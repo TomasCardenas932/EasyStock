@@ -2,14 +2,25 @@ import { useState } from 'react'
 import Modal from '../Modal.jsx'
 import BuscarPorClave from '../BuscarPorClave.jsx'
 import NombreForm from '../NombreForm.jsx'
-import { actualizarProveedor, obtenerProveedor } from '../../api/proveedores.js'
+import {
+  actualizarProveedor,
+  obtenerProveedor,
+  type DatosProveedor,
+  type Proveedor,
+} from '../../api/proveedores.js'
+
+type Props = {
+  seleccionado: Proveedor | null
+  onClose: () => void
+  onExito: (mensaje: string) => void
+}
 
 // seleccionado: el elegido en la tabla. Con el se saltea la busqueda por clave.
-function ModificarProveedor({ seleccionado, onClose, onExito }) {
+const ModificarProveedor = ({ seleccionado, onClose, onExito }: Props) => {
   const [proveedor, setProveedor] = useState(seleccionado)
 
-  async function handleGuardar(datos) {
-    const actualizado = await actualizarProveedor(proveedor.nombre, datos)
+  const handleGuardar = async ({ nombre }: Proveedor, datos: DatosProveedor) => {
+    const actualizado = await actualizarProveedor(nombre, datos)
     onExito(`Proveedor ${actualizado.nombre} modificado`)
   }
 
@@ -20,7 +31,7 @@ function ModificarProveedor({ seleccionado, onClose, onExito }) {
           registro={proveedor}
           placeholder="Ej: Distribuidora Moto Sur"
           textoGuardar="Guardar cambios"
-          onGuardar={handleGuardar}
+          onGuardar={(datos) => handleGuardar(proveedor, datos)}
           onCancelar={onClose}
         />
       ) : (

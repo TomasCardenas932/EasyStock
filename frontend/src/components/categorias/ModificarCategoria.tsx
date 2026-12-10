@@ -2,14 +2,25 @@ import { useState } from 'react'
 import Modal from '../Modal.jsx'
 import BuscarPorClave from '../BuscarPorClave.jsx'
 import NombreForm from '../NombreForm.jsx'
-import { actualizarCategoria, obtenerCategoria } from '../../api/categorias.js'
+import {
+  actualizarCategoria,
+  obtenerCategoria,
+  type Categoria,
+  type DatosCategoria,
+} from '../../api/categorias.js'
+
+type Props = {
+  seleccionado: Categoria | null
+  onClose: () => void
+  onExito: (mensaje: string) => void
+}
 
 // seleccionado: el elegido en la tabla. Con el se saltea la busqueda por clave.
-function ModificarCategoria({ seleccionado, onClose, onExito }) {
+const ModificarCategoria = ({ seleccionado, onClose, onExito }: Props) => {
   const [categoria, setCategoria] = useState(seleccionado)
 
-  async function handleGuardar(datos) {
-    const actualizada = await actualizarCategoria(categoria.nombre, datos)
+  const handleGuardar = async ({ nombre }: Categoria, datos: DatosCategoria) => {
+    const actualizada = await actualizarCategoria(nombre, datos)
     onExito(`Categoria ${actualizada.nombre} modificada`)
   }
 
@@ -20,7 +31,7 @@ function ModificarCategoria({ seleccionado, onClose, onExito }) {
           registro={categoria}
           placeholder="Ej: Frenos"
           textoGuardar="Guardar cambios"
-          onGuardar={handleGuardar}
+          onGuardar={(datos) => handleGuardar(categoria, datos)}
           onCancelar={onClose}
         />
       ) : (

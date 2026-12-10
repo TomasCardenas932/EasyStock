@@ -50,7 +50,7 @@ para ordenar el día a día y llevar el comercio a otro nivel.
   JSON Web Tokens para las sesiones.
 - **Documentación y pruebas de la API:** Swagger UI y el test runner de Node.js (`node:test`).
 - **Escritorio:** Electron y electron-builder, que arma el instalador de Windows.
-- **Calidad de código:** ESLint.
+- **Calidad de código:** Oxlint.
 
 
 ## Como usar

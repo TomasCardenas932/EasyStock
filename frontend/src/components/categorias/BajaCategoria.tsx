@@ -1,26 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
 import Modal from '../Modal.jsx'
 import BuscarPorClave from '../BuscarPorClave.jsx'
-import { eliminarCategoria, obtenerCategoria } from '../../api/categorias.js'
+import { eliminarCategoria, obtenerCategoria, type Categoria } from '../../api/categorias.js'
 import '../abm.css'
 
-function ConfirmarBaja({ categoria, onVolver, onConfirmar }) {
+type ConfirmarProps = {
+  categoria: Categoria
+  onVolver: () => void
+  onConfirmar: () => Promise<void>
+}
+
+const ConfirmarBaja = ({ categoria, onVolver, onConfirmar }: ConfirmarProps) => {
   const [eliminando, setEliminando] = useState(false)
-  const [error, setError] = useState(null)
-  const volverRef = useRef(null)
+  const [error, setError] = useState<string | null>(null)
+  const volverRef = useRef<HTMLButtonElement>(null)
 
   // Foco en "Volver": la opcion segura ante una accion irreversible.
   useEffect(() => {
-    volverRef.current.focus()
+    volverRef.current?.focus()
   }, [])
 
-  async function handleConfirmar() {
+  const handleConfirmar = async () => {
     setEliminando(true)
     setError(null)
     try {
       await onConfirmar()
     } catch (err) {
-      setError(err.message)
+      setError((err as Error).message)
       setEliminando(false)
     }
   }
@@ -74,14 +80,20 @@ function ConfirmarBaja({ categoria, onVolver, onConfirmar }) {
   )
 }
 
+type Props = {
+  seleccionado: Categoria | null
+  onClose: () => void
+  onExito: (mensaje: string) => void
+}
+
 // seleccionado: el elegido en la tabla. Con el se saltea la busqueda por clave,
 // y Volver cierra el modal en lugar de volver a la busqueda.
-function BajaCategoria({ seleccionado, onClose, onExito }) {
+const BajaCategoria = ({ seleccionado, onClose, onExito }: Props) => {
   const [categoria, setCategoria] = useState(seleccionado)
 
-  async function handleConfirmar() {
-    await eliminarCategoria(categoria.nombre)
-    onExito(`Categoria ${categoria.nombre} dada de baja`)
+  const handleConfirmar = async ({ nombre }: Categoria) => {
+    await eliminarCategoria(nombre)
+    onExito(`Categoria ${nombre} dada de baja`)
   }
 
   return (
@@ -90,7 +102,7 @@ function BajaCategoria({ seleccionado, onClose, onExito }) {
         <ConfirmarBaja
           categoria={categoria}
           onVolver={seleccionado ? onClose : () => setCategoria(null)}
-          onConfirmar={handleConfirmar}
+          onConfirmar={() => handleConfirmar(categoria)}
         />
       ) : (
         <BuscarPorClave

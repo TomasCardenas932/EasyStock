@@ -1,29 +1,35 @@
 import { useEffect, useRef, useState } from 'react'
 import Modal from '../Modal.jsx'
 import BuscarPorClave from '../BuscarPorClave.jsx'
-import { eliminarProveedor, obtenerProveedor } from '../../api/proveedores.js'
+import { eliminarProveedor, obtenerProveedor, type Proveedor } from '../../api/proveedores.js'
 import '../abm.css'
 
-function ConfirmarBaja({ proveedor, onVolver, onConfirmar }) {
+type ConfirmarProps = {
+  proveedor: Proveedor
+  onVolver: () => void
+  onConfirmar: () => Promise<void>
+}
+
+const ConfirmarBaja = ({ proveedor, onVolver, onConfirmar }: ConfirmarProps) => {
   const [eliminando, setEliminando] = useState(false)
-  const [error, setError] = useState(null)
-  const volverRef = useRef(null)
+  const [error, setError] = useState<string | null>(null)
+  const volverRef = useRef<HTMLButtonElement>(null)
 
   // El backend rechaza la baja si quedan articulos: se avisa antes de intentarla.
   const conArticulos = proveedor.cantidadArticulos > 0
 
   // Foco en "Volver": la opcion segura ante una accion irreversible.
   useEffect(() => {
-    volverRef.current.focus()
+    volverRef.current?.focus()
   }, [])
 
-  async function handleConfirmar() {
+  const handleConfirmar = async () => {
     setEliminando(true)
     setError(null)
     try {
       await onConfirmar()
     } catch (err) {
-      setError(err.message)
+      setError((err as Error).message)
       setEliminando(false)
     }
   }
@@ -74,14 +80,20 @@ function ConfirmarBaja({ proveedor, onVolver, onConfirmar }) {
   )
 }
 
+type Props = {
+  seleccionado: Proveedor | null
+  onClose: () => void
+  onExito: (mensaje: string) => void
+}
+
 // seleccionado: el elegido en la tabla. Con el se saltea la busqueda por clave,
 // y Volver cierra el modal en lugar de volver a la busqueda.
-function BajaProveedor({ seleccionado, onClose, onExito }) {
+const BajaProveedor = ({ seleccionado, onClose, onExito }: Props) => {
   const [proveedor, setProveedor] = useState(seleccionado)
 
-  async function handleConfirmar() {
-    await eliminarProveedor(proveedor.nombre)
-    onExito(`Proveedor ${proveedor.nombre} dado de baja`)
+  const handleConfirmar = async ({ nombre }: Proveedor) => {
+    await eliminarProveedor(nombre)
+    onExito(`Proveedor ${nombre} dado de baja`)
   }
 
   return (
@@ -90,7 +102,7 @@ function BajaProveedor({ seleccionado, onClose, onExito }) {
         <ConfirmarBaja
           proveedor={proveedor}
           onVolver={seleccionado ? onClose : () => setProveedor(null)}
-          onConfirmar={handleConfirmar}
+          onConfirmar={() => handleConfirmar(proveedor)}
         />
       ) : (
         <BuscarPorClave

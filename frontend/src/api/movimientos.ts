@@ -1,0 +1,44 @@
+import { request, type OpcionesRequest } from './http.js'
+import type { FilaExcel, Producto } from './productos.js'
+
+const BASE = '/api/movimientos'
+
+export type Movimiento = {
+  id: number
+  // Tipo, "#" y numero dentro del tipo (alta#1, venta#3...).
+  identificador: string
+  tipo: 'alta' | 'baja' | 'modificacion' | 'venta' | 'entrada'
+  entidad: 'producto' | 'proveedor' | 'categoria'
+  detalle: string
+  // Unidades que cambiaron en el stock.
+  cantidad: number | null
+  // Factura o remito de una entrada.
+  referencia: string | null
+  usuarioId: number | null
+  usuarioNombre: string | null
+  fecha: string
+}
+
+export type Entrada = { productoId: number; cantidad: number; referencia?: string | null }
+
+// Busca solo por fecha (dd/mm/aaaa o su principio) o por numero de
+// identificador (#302).
+const listarMovimientos = (buscar = '', options?: OpcionesRequest) => {
+  const query = buscar.trim() ? `?buscar=${encodeURIComponent(buscar.trim())}` : ''
+  return request<Movimiento[]>(BASE + query, options)
+}
+
+// Suma unidades al stock de un articulo. Responde con el movimiento y el
+// articulo con su stock nuevo.
+const registrarEntrada = (entrada: Entrada) =>
+  request<{ movimiento: Movimiento; producto: Producto }>(`${BASE}/entradas`, {
+    method: 'POST',
+    body: entrada,
+  })
+
+// Pedido desde Excel: [{ codigo, cantidad, costo }]. Suma las cantidades al
+// stock y reemplaza los costos; responde con cuantos articulos actualizo.
+const registrarPedido = (productos: FilaExcel[]) =>
+  request<{ actualizados: number }>(`${BASE}/pedidos`, { method: 'POST', body: { productos } })
+
+export { listarMovimientos, registrarEntrada, registrarPedido }

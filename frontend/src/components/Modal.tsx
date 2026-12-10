@@ -1,23 +1,24 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, type ReactNode, type SyntheticEvent } from 'react'
 import './Modal.css'
 
+type Props = { titulo: string; onClose: () => void; children: ReactNode }
 
-function Modal({ titulo, onClose, children }) {
-  const ref = useRef(null)
+const Modal = ({ titulo, onClose, children }: Props) => {
+  const ref = useRef<HTMLDialogElement>(null)
   const tituloId = useId()
 
   useEffect(() => {
-    const dialog = ref.current
-    const focoPrevio = document.activeElement
+    const dialog = ref.current!
+    const focoPrevio = document.activeElement as HTMLElement | null
     dialog.showModal()
-    dialog.querySelector('[data-autofocus]')?.focus()
+    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
     return () => {
       dialog.close()
       focoPrevio?.focus?.()
     }
   }, [])
 
-  function handleCancel(event) {
+  const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
     event.preventDefault()
     onClose()
   }

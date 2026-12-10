@@ -1,9 +1,11 @@
 import Modal from '../Modal.jsx'
 import NombreForm from '../NombreForm.jsx'
-import { crearProveedor } from '../../api/proveedores.js'
+import { crearProveedor, type DatosProveedor } from '../../api/proveedores.js'
 
-function AltaProveedor({ onClose, onExito }) {
-  async function handleGuardar(datos) {
+type Props = { onClose: () => void; onExito: (mensaje: string) => void }
+
+const AltaProveedor = ({ onClose, onExito }: Props) => {
+  const handleGuardar = async (datos: DatosProveedor) => {
     const creado = await crearProveedor(datos)
     onExito(`Proveedor ${creado.nombre} dado de alta`)
   }

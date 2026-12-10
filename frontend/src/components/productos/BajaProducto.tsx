@@ -1,26 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
 import Modal from '../Modal.jsx'
 import BuscarProducto from './BuscarProducto.jsx'
-import { eliminarProducto } from '../../api/productos.js'
+import { eliminarProducto, type Producto } from '../../api/productos.js'
 import '../abm.css'
 
-function ConfirmarBaja({ producto, onVolver, onConfirmar }) {
+type ConfirmarProps = {
+  producto: Producto
+  onVolver: () => void
+  onConfirmar: () => Promise<void>
+}
+
+const ConfirmarBaja = ({ producto, onVolver, onConfirmar }: ConfirmarProps) => {
   const [eliminando, setEliminando] = useState(false)
-  const [error, setError] = useState(null)
-  const volverRef = useRef(null)
+  const [error, setError] = useState<string | null>(null)
+  const volverRef = useRef<HTMLButtonElement>(null)
 
   // Foco en "Volver": la opcion segura ante una accion irreversible.
   useEffect(() => {
-    volverRef.current.focus()
+    volverRef.current?.focus()
   }, [])
 
-  async function handleConfirmar() {
+  const handleConfirmar = async () => {
     setEliminando(true)
     setError(null)
     try {
       await onConfirmar()
     } catch (err) {
-      setError(err.message)
+      setError((err as Error).message)
       setEliminando(false)
     }
   }
@@ -68,14 +74,20 @@ function ConfirmarBaja({ producto, onVolver, onConfirmar }) {
   )
 }
 
+type Props = {
+  seleccionado: Producto | null
+  onClose: () => void
+  onExito: (mensaje: string) => void
+}
+
 // seleccionado: el elegido en la tabla. Con el se saltea la busqueda por clave,
 // y Volver cierra el modal en lugar de volver a la busqueda.
-function BajaProducto({ seleccionado, onClose, onExito }) {
+const BajaProducto = ({ seleccionado, onClose, onExito }: Props) => {
   const [producto, setProducto] = useState(seleccionado)
 
-  async function handleConfirmar() {
-    await eliminarProducto(producto.codigo, producto.proveedorId)
-    onExito(`Articulo ${producto.codigo} dado de baja`)
+  const handleConfirmar = async ({ codigo, proveedorId }: Producto) => {
+    await eliminarProducto(codigo, proveedorId)
+    onExito(`Articulo ${codigo} dado de baja`)
   }
 
   return (
@@ -84,7 +96,7 @@ function BajaProducto({ seleccionado, onClose, onExito }) {
         <ConfirmarBaja
           producto={producto}
           onVolver={seleccionado ? onClose : () => setProducto(null)}
-          onConfirmar={handleConfirmar}
+          onConfirmar={() => handleConfirmar(producto)}
         />
       ) : (
         <BuscarProducto

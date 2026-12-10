@@ -1,17 +1,36 @@
-import { useEffect, useRef, useState } from 'react'
-import { ApiError } from '../../api/http.js'
+import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
+import { ApiError, type OpcionesRequest } from '../../api/http.js'
+import type { DatosProducto, Producto } from '../../api/productos.js'
 import { listarProveedores } from '../../api/proveedores.js'
 import { listarCategorias } from '../../api/categorias.js'
 import '../abm.css'
 
+type Opcion = { id: number; nombre: string }
+type Selector = {
+  listar: (buscar: string, options?: OpcionesRequest) => Promise<Opcion[]>
+  plural: string
+  vacio: string
+}
+type Campo = {
+  name: keyof DatosProducto
+  label: string
+  placeholder?: string
+  numerico?: boolean
+  seleccion?: boolean
+  opcional?: boolean
+  span: number
+}
+type Valores = Record<string, string>
+type Errores = Record<string, string | undefined>
+
 // Selectores del formulario, por campo: de donde sale la lista y que dice la
 // opcion vacia.
-const SELECTORES = {
+const SELECTORES: Record<string, Selector> = {
   proveedorId: { listar: listarProveedores, plural: 'proveedores', vacio: 'Sin proveedor' },
   categoriaId: { listar: listarCategorias, plural: 'categorias', vacio: 'Sin categoria' },
 }
 
-const CAMPOS = [
+const CAMPOS: Campo[] = [
   { name: 'codigo', label: 'Codigo', placeholder: 'Ej: FIL-0002', span: 2 },
   { name: 'nombre', label: 'Nombre', placeholder: 'Ej: Filtro de aire Honda Wave 110', span: 4 },
   { name: 'stock', label: 'Stock', placeholder: 'Ej: 12', numerico: true, span: 2 },
@@ -41,14 +60,13 @@ const CAMPOS = [
 
 const ENTERO_NO_NEGATIVO = /^\d+$/
 
-function valoresIniciales(producto) {
-  return Object.fromEntries(
+const valoresIniciales = (producto?: Producto): Valores =>
+  Object.fromEntries(
     CAMPOS.map(({ name }) => [name, producto?.[name] == null ? '' : String(producto[name])]),
   )
-}
 
-function validar(valores) {
-  const errores = {}
+const validar = (valores: Valores) => {
+  const errores: Errores = {}
   for (const campo of CAMPOS) {
     const valor = valores[campo.name].trim()
     if (!valor) {
@@ -60,46 +78,51 @@ function validar(valores) {
   return errores
 }
 
-function aDatos(valores) {
-  return {
-    codigo: valores.codigo.trim(),
-    nombre: valores.nombre.trim(),
-    stock: Number(valores.stock),
-    costo: Number(valores.costo),
-    // Vacio viaja como null: Number('') daria 0 y guardaria un precio de $0.
-    precioPublico: valores.precioPublico.trim() === '' ? null : Number(valores.precioPublico),
-    umbralMinimo: valores.umbralMinimo.trim() === '' ? null : Number(valores.umbralMinimo),
-    proveedorId: valores.proveedorId === '' ? null : Number(valores.proveedorId),
-    categoriaId: valores.categoriaId === '' ? null : Number(valores.categoriaId),
-  }
+const aDatos = (valores: Valores): DatosProducto => ({
+  codigo: valores.codigo.trim(),
+  nombre: valores.nombre.trim(),
+  stock: Number(valores.stock),
+  costo: Number(valores.costo),
+  // Vacio viaja como null: Number('') daria 0 y guardaria un precio de $0.
+  precioPublico: valores.precioPublico.trim() === '' ? null : Number(valores.precioPublico),
+  umbralMinimo: valores.umbralMinimo.trim() === '' ? null : Number(valores.umbralMinimo),
+  proveedorId: valores.proveedorId === '' ? null : Number(valores.proveedorId),
+  categoriaId: valores.categoriaId === '' ? null : Number(valores.categoriaId),
+})
+
+type Props = {
+  producto?: Producto
+  textoGuardar: string
+  onGuardar: (datos: DatosProducto) => Promise<void>
+  onCancelar: () => void
 }
 
 // Formulario compartido por el alta y la modificacion de productos.
-function ProductoForm({ producto, textoGuardar, onGuardar, onCancelar }) {
+const ProductoForm = ({ producto, textoGuardar, onGuardar, onCancelar }: Props) => {
   const [valores, setValores] = useState(() => valoresIniciales(producto))
-  const [errores, setErrores] = useState({})
-  const [errorGeneral, setErrorGeneral] = useState(null)
+  const [errores, setErrores] = useState<Errores>({})
+  const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
   // Por campo de seleccion: sin lista mientras se carga, y el selector queda
   // deshabilitado hasta tenerla.
-  const [opciones, setOpciones] = useState({})
-  const [erroresOpciones, setErroresOpciones] = useState({})
-  const formRef = useRef(null)
+  const [opciones, setOpciones] = useState<Record<string, Opcion[]>>({})
+  const [erroresOpciones, setErroresOpciones] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
 
   // Enfoca el primer campo tambien cuando el formulario aparece en un segundo paso.
   useEffect(() => {
-    formRef.current.querySelector('[data-autofocus]')?.focus()
+    formRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus()
   }, [])
 
   useEffect(() => {
     const controller = new AbortController()
 
-    async function cargarOpciones(name, { listar, plural }) {
+    const cargarOpciones = async (name: string, { listar, plural }: Selector) => {
       try {
         const lista = await listar('', { signal: controller.signal })
         setOpciones((prev) => ({ ...prev, [name]: lista }))
       } catch (err) {
-        if (err.name === 'AbortError') return
+        if ((err as Error).name === 'AbortError') return
         // Son opcionales: el resto del formulario sigue usable.
         setOpciones((prev) => ({ ...prev, [name]: [] }))
         setErroresOpciones((prev) => ({ ...prev, [name]: `No se pudo cargar la lista de ${plural}.` }))
@@ -110,13 +133,13 @@ function ProductoForm({ producto, textoGuardar, onGuardar, onCancelar }) {
     return () => controller.abort()
   }, [])
 
-  function handleChange(event) {
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = event.target
     setValores((prev) => ({ ...prev, [name]: value }))
     setErrores((prev) => ({ ...prev, [name]: undefined }))
   }
 
-  async function handleSubmit(event) {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     setErrorGeneral(null)
 
@@ -128,19 +151,19 @@ function ProductoForm({ producto, textoGuardar, onGuardar, onCancelar }) {
     try {
       await onGuardar(aDatos(valores))
     } catch (err) {
-      const deCampo = {}
+      const deCampo: Errores = {}
       if (err instanceof ApiError) {
         for (const { campo, mensaje } of err.detalles) {
-          if (campo in valores) deCampo[campo] ??= mensaje
+          if (campo !== null && campo in valores) deCampo[campo] ??= mensaje
         }
       }
       setErrores(deCampo)
-      if (Object.keys(deCampo).length === 0) setErrorGeneral(err.message)
+      if (Object.keys(deCampo).length === 0) setErrorGeneral((err as Error).message)
       setGuardando(false)
     }
   }
 
-  function renderCampo(campo, id, error) {
+  const renderCampo = (campo: Campo, id: string, error: string | undefined) => {
     const comunes = {
       id,
       name: campo.name,

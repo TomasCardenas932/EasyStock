@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import CargaExcel from '../CargaExcel.jsx'
-import { importarProductos } from '../../api/productos.js'
-import { listarProveedores } from '../../api/proveedores.js'
+import { importarProductos, type FilaExcel } from '../../api/productos.js'
+import { listarProveedores, type Proveedor } from '../../api/proveedores.js'
 
 // El precio al publico es opcional: la columna puede no estar.
 const COLUMNAS = [
@@ -11,11 +11,13 @@ const COLUMNAS = [
   { titulo: 'precio al publico', campo: 'precioPublico' },
 ]
 
+type Props = { onClose: () => void; onExito: (mensaje: string) => void }
+
 // Todos los articulos del archivo quedan con el proveedor que se elige aca.
-function ImportarProductos({ onClose, onExito }) {
+const ImportarProductos = ({ onClose, onExito }: Props) => {
   // null mientras se cargan: el selector queda deshabilitado hasta tener lista.
-  const [proveedores, setProveedores] = useState(null)
-  const [errorProveedores, setErrorProveedores] = useState(null)
+  const [proveedores, setProveedores] = useState<Proveedor[] | null>(null)
+  const [errorProveedores, setErrorProveedores] = useState<string | null>(null)
   // '' es sin proveedor, como en el alta de a uno.
   const [proveedorId, setProveedorId] = useState('')
   const id = useId()
@@ -23,11 +25,11 @@ function ImportarProductos({ onClose, onExito }) {
   useEffect(() => {
     const controller = new AbortController()
 
-    async function cargarProveedores() {
+    const cargarProveedores = async () => {
       try {
         setProveedores(await listarProveedores('', { signal: controller.signal }))
       } catch (err) {
-        if (err.name === 'AbortError') return
+        if ((err as Error).name === 'AbortError') return
         // Sin la lista se puede cargar igual, sin proveedor.
         setProveedores([])
         setErrorProveedores('No se pudo cargar la lista de proveedores.')
@@ -38,8 +40,9 @@ function ImportarProductos({ onClose, onExito }) {
     return () => controller.abort()
   }, [])
 
-  async function enviar(productos, archivo) {
-    const proveedor = proveedores.find((opcion) => String(opcion.id) === proveedorId)
+  const enviar = async (productos: FilaExcel[], archivo: string) => {
+    // Sin la lista, proveedorId es '' (el selector esta deshabilitado).
+    const proveedor = proveedores?.find((opcion) => String(opcion.id) === proveedorId)
     const { creados } = await importarProductos(productos, proveedor?.id ?? null)
     const cargados = creados === 1 ? '1 articulo cargado' : `${creados} articulos cargados`
     return proveedor

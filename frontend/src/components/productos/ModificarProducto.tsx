@@ -2,15 +2,21 @@ import { useState } from 'react'
 import Modal from '../Modal.jsx'
 import BuscarProducto from './BuscarProducto.jsx'
 import ProductoForm from './ProductoForm.jsx'
-import { actualizarProducto } from '../../api/productos.js'
+import { actualizarProducto, type DatosProducto, type Producto } from '../../api/productos.js'
+
+type Props = {
+  seleccionado: Producto | null
+  onClose: () => void
+  onExito: (mensaje: string) => void
+}
 
 // seleccionado: el elegido en la tabla. Con el se saltea la busqueda por clave.
-function ModificarProducto({ seleccionado, onClose, onExito }) {
+const ModificarProducto = ({ seleccionado, onClose, onExito }: Props) => {
   const [producto, setProducto] = useState(seleccionado)
 
-  async function handleGuardar(datos) {
+  const handleGuardar = async ({ codigo, proveedorId }: Producto, datos: DatosProducto) => {
     // Con el proveedor que tenia, por si el codigo se repite (regla 13).
-    const actualizado = await actualizarProducto(producto.codigo, producto.proveedorId, datos)
+    const actualizado = await actualizarProducto(codigo, proveedorId, datos)
     onExito(`Articulo ${actualizado.codigo} modificado`)
   }
 
@@ -20,7 +26,7 @@ function ModificarProducto({ seleccionado, onClose, onExito }) {
         <ProductoForm
           producto={producto}
           textoGuardar="Guardar cambios"
-          onGuardar={handleGuardar}
+          onGuardar={(datos) => handleGuardar(producto, datos)}
           onCancelar={onClose}
         />
       ) : (

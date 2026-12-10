@@ -1,8 +1,18 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react'
 import './abm.css'
 
+// T: lo que devuelve obtener (el registro encontrado).
+type Props<T> = {
+  descripcion: string
+  etiqueta: string
+  placeholder: string
+  mensajeVacio: string
+  obtener: (clave: string) => Promise<T>
+  onEncontrado: (registro: T) => void
+  onCancelar: () => void
+}
 
-function BuscarPorClave({
+const BuscarPorClave = <T,>({
   descripcion,
   etiqueta,
   placeholder,
@@ -10,19 +20,19 @@ function BuscarPorClave({
   obtener,
   onEncontrado,
   onCancelar,
-}) {
+}: Props<T>) => {
   const [clave, setClave] = useState('')
-  const [error, setError] = useState(null)
+  const [error, setError] = useState<string | null>(null)
   const [buscando, setBuscando] = useState(false)
-  const inputRef = useRef(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const id = useId()
 
   // Enfoca el campo tambien al volver desde la confirmacion de baja.
   useEffect(() => {
-    inputRef.current.focus()
+    inputRef.current?.focus()
   }, [])
 
-  async function handleSubmit(event) {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!clave.trim()) {
       setError(mensajeVacio)
@@ -34,7 +44,7 @@ function BuscarPorClave({
     try {
       onEncontrado(await obtener(clave))
     } catch (err) {
-      setError(err.message)
+      setError((err as Error).message)
       setBuscando(false)
     }
   }

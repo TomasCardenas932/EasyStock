@@ -1,9 +1,11 @@
 import Modal from '../Modal.jsx'
 import ProductoForm from './ProductoForm.jsx'
-import { crearProducto } from '../../api/productos.js'
+import { crearProducto, type DatosProducto } from '../../api/productos.js'
 
-function AltaProducto({ onClose, onExito }) {
-  async function handleGuardar(datos) {
+type Props = { onClose: () => void; onExito: (mensaje: string) => void }
+
+const AltaProducto = ({ onClose, onExito }: Props) => {
+  const handleGuardar = async (datos: DatosProducto) => {
     const creado = await crearProducto(datos)
     onExito(`Articulo ${creado.codigo} dado de alta`)
   }

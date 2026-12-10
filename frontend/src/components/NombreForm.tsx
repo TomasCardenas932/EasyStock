@@ -1,19 +1,24 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { ApiError } from '../api/http.js'
 import './abm.css'
 
+// Lo unico que guardan proveedores y categorias.
+type Datos = { nombre: string }
+type Campo = { name: keyof Datos; label: string; span: number; opcional?: boolean }
+type Valores = Record<string, string>
+type Errores = Record<string, string | undefined>
+
 // Proveedores y categorias solo guardan su nombre: el formulario pide ese
 // unico dato.
-const CAMPOS = [{ name: 'nombre', label: 'Nombre', span: 6 }]
+const CAMPOS: Campo[] = [{ name: 'nombre', label: 'Nombre', span: 6 }]
 
-function valoresIniciales(registro) {
-  return Object.fromEntries(
+const valoresIniciales = (registro?: Datos): Valores =>
+  Object.fromEntries(
     CAMPOS.map(({ name }) => [name, registro?.[name] == null ? '' : String(registro[name])]),
   )
-}
 
-function validar(valores) {
-  const errores = {}
+const validar = (valores: Valores) => {
+  const errores: Errores = {}
   for (const campo of CAMPOS) {
     if (!valores[campo.name].trim() && !campo.opcional) {
       errores[campo.name] = `${campo.label} es obligatorio`
@@ -22,31 +27,37 @@ function validar(valores) {
   return errores
 }
 
-function aDatos(valores) {
-  return { nombre: valores.nombre.trim() }
+const aDatos = (valores: Valores): Datos => ({ nombre: valores.nombre.trim() })
+
+type Props = {
+  registro?: Datos
+  placeholder: string
+  textoGuardar: string
+  onGuardar: (datos: Datos) => Promise<void>
+  onCancelar: () => void
 }
 
 // Formulario compartido por el alta y la modificacion de proveedores y de
 // categorias. registro: el que se modifica; placeholder: ejemplo de nombre.
-function NombreForm({ registro, placeholder, textoGuardar, onGuardar, onCancelar }) {
+const NombreForm = ({ registro, placeholder, textoGuardar, onGuardar, onCancelar }: Props) => {
   const [valores, setValores] = useState(() => valoresIniciales(registro))
-  const [errores, setErrores] = useState({})
-  const [errorGeneral, setErrorGeneral] = useState(null)
+  const [errores, setErrores] = useState<Errores>({})
+  const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
-  const formRef = useRef(null)
+  const formRef = useRef<HTMLFormElement>(null)
 
   // Enfoca el primer campo tambien cuando el formulario aparece en un segundo paso.
   useEffect(() => {
-    formRef.current.querySelector('[data-autofocus]')?.focus()
+    formRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus()
   }, [])
 
-  function handleChange(event) {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target
     setValores((prev) => ({ ...prev, [name]: value }))
     setErrores((prev) => ({ ...prev, [name]: undefined }))
   }
 
-  async function handleSubmit(event) {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     setErrorGeneral(null)
 
@@ -58,14 +69,14 @@ function NombreForm({ registro, placeholder, textoGuardar, onGuardar, onCancelar
     try {
       await onGuardar(aDatos(valores))
     } catch (err) {
-      const deCampo = {}
+      const deCampo: Errores = {}
       if (err instanceof ApiError) {
         for (const { campo, mensaje } of err.detalles) {
-          if (campo in valores) deCampo[campo] ??= mensaje
+          if (campo !== null && campo in valores) deCampo[campo] ??= mensaje
         }
       }
       setErrores(deCampo)
-      if (Object.keys(deCampo).length === 0) setErrorGeneral(err.message)
+      if (Object.keys(deCampo).length === 0) setErrorGeneral((err as Error).message)
       setGuardando(false)
     }
   }

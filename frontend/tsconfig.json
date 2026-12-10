@@ -1,0 +1,16 @@
+{
+  // Solo verifica tipos (npm run build corre tsc antes de Vite): Vite compila
+  // cada archivo por separado, por eso verbatimModuleSyntax. Los .js/.jsx
+  // todavia no migrados quedan afuera.
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "include": ["src"]
+}

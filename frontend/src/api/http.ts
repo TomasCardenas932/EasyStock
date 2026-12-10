@@ -8,7 +8,7 @@ const SIN_CONEXION =
 // volver a iniciar sesion. Si el navegador bloquea el storage, la sesion dura
 // hasta recargar.
 const CLAVE_TOKEN = 'easystock.token'
-let tokenEnMemoria = null
+let tokenEnMemoria: string | null = null
 
 const leerToken = () => {
   try {
@@ -20,7 +20,7 @@ const leerToken = () => {
 
 export const hayToken = () => leerToken() !== null
 
-export const guardarToken = (token) => {
+export const guardarToken = (token: string) => {
   tokenEnMemoria = token
   try {
     sessionStorage.setItem(CLAVE_TOKEN, token)
@@ -42,14 +42,21 @@ export const borrarToken = () => {
 // (vencido o invalido) la app vuelve a la pantalla de inicio de sesion.
 let avisarSesionVencida = () => {}
 
-export const alVencerSesion = (callback) => {
+export const alVencerSesion = (callback: () => void) => {
   avisarSesionVencida = callback
 }
+
+// Un error por campo invalido. campo es null cuando la base no dice cual fue.
+export type DetalleError = { campo: string | null; mensaje: string }
 
 // datos: el cuerpo completo de la respuesta, para los errores que traen algo
 // mas que el mensaje (por ejemplo, los candidatos de un codigo repetido).
 export class ApiError extends Error {
-  constructor(mensaje, status, detalles = [], datos = null) {
+  status: number
+  detalles: DetalleError[]
+  datos: unknown
+
+  constructor(mensaje: string, status: number, detalles: DetalleError[] = [], datos: unknown = null) {
     super(mensaje)
     this.name = 'ApiError'
     this.status = status
@@ -58,13 +65,19 @@ export class ApiError extends Error {
   }
 }
 
-export const request = async (url, { body, ...options } = {}) => {
+// Las de fetch, salvo los headers (los arma request) y body: un objeto que
+// viaja como JSON.
+export type OpcionesRequest = Omit<RequestInit, 'body' | 'headers'> & { body?: unknown }
+
+// T: lo que devuelve el endpoint. Un 204 no trae cuerpo: el que lo espera pide
+// request<null>.
+export const request = async <T>(url: string, { body, ...options }: OpcionesRequest = {}): Promise<T> => {
   const token = leerToken()
-  const headers = {}
+  const headers: Record<string, string> = {}
   if (body) headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
 
-  let res
+  let res: Response
   try {
     res = await fetch(url, {
       ...options,
@@ -72,7 +85,7 @@ export const request = async (url, { body, ...options } = {}) => {
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch (err) {
-    if (err.name === 'AbortError') throw err
+    if (err instanceof Error && err.name === 'AbortError') throw err
     throw new ApiError(SIN_CONEXION, 0)
   }
 
@@ -83,7 +96,7 @@ export const request = async (url, { body, ...options } = {}) => {
     avisarSesionVencida()
   }
 
-  if (res.status === 204) return null
+  if (res.status === 204) return null as T
 
   const data = await res.json().catch(() => null)
   if (!res.ok) {

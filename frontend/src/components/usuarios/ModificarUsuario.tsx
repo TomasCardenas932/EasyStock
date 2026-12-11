@@ -1,11 +1,18 @@
 import Modal from '../Modal.jsx'
 import UsuarioForm from './UsuarioForm.jsx'
-import { actualizarUsuario } from '../../api/usuarios.js'
+import { actualizarUsuario, type DatosUsuario, type Usuario } from '../../api/usuarios.js'
+
+type Props = {
+  usuario: Usuario
+  propio: boolean
+  onClose: () => void
+  onExito: (mensaje: string) => void
+}
 
 // El usuario llega elegido desde su fila del listado. propio: es el de la
 // sesion, que no puede cambiarse el rol.
-function ModificarUsuario({ usuario, propio, onClose, onExito }) {
-  async function handleGuardar(datos) {
+const ModificarUsuario = ({ usuario, propio, onClose, onExito }: Props) => {
+  const handleGuardar = async (datos: Partial<DatosUsuario>) => {
     const actualizado = await actualizarUsuario(usuario.id, datos)
     onExito(`Usuario ${actualizado.nombre} ${actualizado.apellido} modificado`)
   }

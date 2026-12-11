@@ -28,10 +28,10 @@ const listarMovimientos = (buscar = '', options?: OpcionesRequest) => {
   return request<Movimiento[]>(BASE + query, options)
 }
 
-// Suma unidades al stock de un articulo. Responde con el movimiento y el
-// articulo con su stock nuevo.
+// Suma unidades al stock de un articulo. Responde con el movimiento (el de
+// una entrada siempre trae cantidad) y el articulo con su stock nuevo.
 const registrarEntrada = (entrada: Entrada) =>
-  request<{ movimiento: Movimiento; producto: Producto }>(`${BASE}/entradas`, {
+  request<{ movimiento: Movimiento & { cantidad: number }; producto: Producto }>(`${BASE}/entradas`, {
     method: 'POST',
     body: entrada,
   })

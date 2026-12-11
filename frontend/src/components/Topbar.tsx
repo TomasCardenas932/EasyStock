@@ -3,12 +3,20 @@ import { Link } from 'react-router'
 import { TEMA_CLARO, TEMA_OSCURO, elegirTema, temaActual } from '../tema.js'
 import './Topbar.css'
 
+type OpcionMenu = { id: string; path: string; texto: string }
+type Props = {
+  appName?: string
+  userName?: string
+  menu?: OpcionMenu[]
+  onCerrarSesion?: () => void
+}
+
 // Arranca con el tema que aplico main.jsx: el login y la app muestran el
 // mismo estado aunque cada uno tenga su topbar.
-function SwitchTema() {
+const SwitchTema = () => {
   const [oscuro, setOscuro] = useState(() => temaActual() === TEMA_OSCURO)
 
-  function alternar() {
+  const alternar = () => {
     elegirTema(oscuro ? TEMA_CLARO : TEMA_OSCURO)
     setOscuro(!oscuro)
   }
@@ -48,10 +56,10 @@ function SwitchTema() {
 // switch de tema. El nombre del usuario abre un menu con las pantallas de
 // menu (cada una: { id, path, texto }) y, al final, la opcion de cerrar
 // sesion.
-function Topbar({ appName = 'EasyStock', userName, menu = [], onCerrarSesion }) {
+const Topbar = ({ appName = 'EasyStock', userName, menu = [], onCerrarSesion }: Props) => {
   const [abierto, setAbierto] = useState(false)
-  const menuRef = useRef(null)
-  const botonRef = useRef(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const botonRef = useRef<HTMLButtonElement>(null)
   const conMenu = menu.length > 0 || Boolean(onCerrarSesion)
 
   // El menu se cierra con un click afuera o con Escape, que devuelve el foco
@@ -59,13 +67,13 @@ function Topbar({ appName = 'EasyStock', userName, menu = [], onCerrarSesion }) 
   useEffect(() => {
     if (!abierto) return
 
-    function handleClick(event) {
-      if (!menuRef.current.contains(event.target)) setAbierto(false)
+    const handleClick = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setAbierto(false)
     }
-    function handleTecla(event) {
+    const handleTecla = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       setAbierto(false)
-      botonRef.current.focus()
+      botonRef.current?.focus()
     }
 
     document.addEventListener('mousedown', handleClick)

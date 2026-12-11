@@ -1,22 +1,29 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import Modal from '../Modal.jsx'
-import { listarProductos } from '../../api/productos.js'
+import { listarProductos, type Producto } from '../../api/productos.js'
 import { registrarEntrada } from '../../api/movimientos.js'
 import { ApiError } from '../../api/http.js'
 import { cantidadSugerida, estadoStock } from '../../pages/reposicion.js'
 import '../abm.css'
 
+type NombreCampo = 'articulo' | 'cantidad' | 'referencia'
+type Errores = Partial<Record<NombreCampo, string>>
+
 // Campos del backend que corresponden a cada campo del formulario.
-const CAMPOS_API = { productoId: 'articulo', cantidad: 'cantidad', referencia: 'referencia' }
+const CAMPOS_API: Record<string, NombreCampo> = {
+  productoId: 'articulo',
+  cantidad: 'cantidad',
+  referencia: 'referencia',
+}
 
 // El proveedor distingue articulos con el mismo codigo.
-const etiqueta = (producto) =>
+const etiqueta = (producto: Producto) =>
   `${producto.codigo} - ${producto.nombre}` +
   (producto.proveedor ? ` (${producto.proveedor.nombre})` : '')
 
 // Toma el articulo elegido de la lista o, si se escribio solo el codigo, el
 // unico articulo que lo tiene.
-function buscarArticulo(productos, texto) {
+const buscarArticulo = (productos: Producto[], texto: string) => {
   const buscado = texto.trim()
   const porEtiqueta = productos.find((producto) => etiqueta(producto) === buscado)
   if (porEtiqueta) return porEtiqueta
@@ -27,47 +34,49 @@ function buscarArticulo(productos, texto) {
 }
 
 // Con el stock en el umbral o por debajo, sugiere cuanto reponer.
-function ayudaArticulo(producto) {
+const ayudaArticulo = (producto: Producto) => {
   const { umbralMinimo } = producto
   if (umbralMinimo == null) return 'Sin umbral minimo asignado.'
   const sugerida = cantidadSugerida(producto)
-  return estadoStock(producto) && sugerida > 0
+  return estadoStock(producto) && (sugerida ?? 0) > 0
     ? `Umbral minimo ${umbralMinimo}. Cantidad sugerida para reponer: ${sugerida}.`
     : `Umbral minimo ${umbralMinimo}.`
 }
 
-const unidades = (cantidad) => (cantidad === 1 ? '1 unidad' : `${cantidad} unidades`)
+const unidades = (cantidad: number) => (cantidad === 1 ? '1 unidad' : `${cantidad} unidades`)
 
 const AYUDA_REFERENCIA =
   '"Registrar y cargar otro" conserva la referencia para seguir con el resto de la factura.'
 
+type Props = { onClose: () => void; onRegistrada: (mensaje: string) => void }
+
 // FRD, SC004.1: suma unidades al stock de un articulo. "Registrar y cargar
 // otro" deja el cuadro abierto y conserva la referencia, para seguir con el
 // resto de la factura o el remito.
-function EntradaStock({ onClose, onRegistrada }) {
+const EntradaStock = ({ onClose, onRegistrada }: Props) => {
   // null mientras se carga la lista de articulos.
-  const [productos, setProductos] = useState(null)
-  const [errorProductos, setErrorProductos] = useState(null)
+  const [productos, setProductos] = useState<Producto[] | null>(null)
+  const [errorProductos, setErrorProductos] = useState<string | null>(null)
   const [texto, setTexto] = useState('')
   const [cantidad, setCantidad] = useState('')
   const [referencia, setReferencia] = useState('')
-  const [errores, setErrores] = useState({})
-  const [errorGeneral, setErrorGeneral] = useState(null)
+  const [errores, setErrores] = useState<Errores>({})
+  const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   // Ultima entrada registrada sin cerrar el cuadro: { mensaje }. Un objeto
   // nuevo por entrada, para que el efecto de abajo corra cada vez.
-  const [registrada, setRegistrada] = useState(null)
+  const [registrada, setRegistrada] = useState<{ mensaje: string } | null>(null)
   const [guardando, setGuardando] = useState(false)
-  const articuloRef = useRef(null)
+  const articuloRef = useRef<HTMLInputElement>(null)
   const id = useId()
 
   useEffect(() => {
     const controller = new AbortController()
 
-    async function cargarProductos() {
+    const cargarProductos = async () => {
       try {
         setProductos(await listarProductos('', { signal: controller.signal }))
       } catch (err) {
-        if (err.name === 'AbortError') return
+        if ((err as Error).name === 'AbortError') return
         setProductos([])
         setErrorProductos('No se pudo cargar la lista de articulos.')
       }
@@ -80,7 +89,7 @@ function EntradaStock({ onClose, onRegistrada }) {
   // Despues de "Registrar y cargar otro" se sigue por el articulo. Corre una
   // vez habilitados los campos: deshabilitados no toman el foco.
   useEffect(() => {
-    if (registrada) articuloRef.current.focus()
+    if (registrada) articuloRef.current?.focus()
   }, [registrada])
 
   const articulo = productos ? buscarArticulo(productos, texto) : null
@@ -92,31 +101,31 @@ function EntradaStock({ onClose, onRegistrada }) {
     cantidad: errores.cantidad,
     referencia: errores.referencia ?? AYUDA_REFERENCIA,
   }
-  const esError = (nombre) =>
+  const esError = (nombre: NombreCampo) =>
     Boolean(errores[nombre] || (nombre === 'articulo' && errorProductos))
 
-  function cambiar(setter, campo) {
-    return (e) => {
+  const cambiar =
+    (setter: (valor: string) => void, campo: NombreCampo) => (e: ChangeEvent<HTMLInputElement>) => {
       setter(e.target.value)
       setErrores((prev) => ({ ...prev, [campo]: undefined }))
     }
-  }
 
-  function validar() {
-    const nuevos = {}
+  const validar = () => {
+    const nuevos: Errores = {}
     if (!texto.trim()) nuevos.articulo = 'Elegi el articulo al que se le suma el stock'
     else if (!articulo) nuevos.articulo = 'Elegi un articulo de la lista'
     if (!cantidadValida) nuevos.cantidad = 'Ingresa una cantidad entera mayor a 0'
     return nuevos
   }
 
-  async function registrar(seguir) {
+  const registrar = async (seguir: boolean) => {
     setErrorGeneral(null)
     setRegistrada(null)
 
     const locales = validar()
     setErrores(locales)
-    if (Object.keys(locales).length > 0) return
+    // validar ya exige el articulo; !articulo solo lo confirma para los tipos.
+    if (Object.keys(locales).length > 0 || !articulo) return
 
     setGuardando(true)
     try {
@@ -135,7 +144,7 @@ function EntradaStock({ onClose, onRegistrada }) {
         return
       }
       setProductos((actuales) =>
-        actuales.map((actual) =>
+        actuales && actuales.map((actual) =>
           actual.id === producto.id ? { ...actual, stock: producto.stock } : actual,
         ),
       )
@@ -144,25 +153,25 @@ function EntradaStock({ onClose, onRegistrada }) {
       setRegistrada({ mensaje })
       setGuardando(false)
     } catch (err) {
-      const deCampo = {}
+      const deCampo: Errores = {}
       if (err instanceof ApiError) {
         for (const { campo, mensaje } of err.detalles) {
-          if (CAMPOS_API[campo]) deCampo[CAMPOS_API[campo]] ??= mensaje
+          if (campo !== null && CAMPOS_API[campo]) deCampo[CAMPOS_API[campo]] ??= mensaje
         }
       }
       setErrores(deCampo)
-      if (Object.keys(deCampo).length === 0) setErrorGeneral(err.message)
+      if (Object.keys(deCampo).length === 0) setErrorGeneral((err as Error).message)
       setGuardando(false)
     }
   }
 
-  function handleSubmit(e) {
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     registrar(false)
   }
 
   // Atributos que unen cada campo con su nota.
-  function campo(nombre) {
+  const campo = (nombre: NombreCampo) => {
     return {
       id: `${id}-${nombre}`,
       'aria-invalid': errores[nombre] ? true : undefined,
@@ -170,7 +179,7 @@ function EntradaStock({ onClose, onRegistrada }) {
     }
   }
 
-  function nota(nombre) {
+  const nota = (nombre: NombreCampo) => {
     if (!notas[nombre]) return null
     return (
       <span id={`${id}-${nombre}-nota`} className={esError(nombre) ? 'form-error' : 'form-ayuda'}>

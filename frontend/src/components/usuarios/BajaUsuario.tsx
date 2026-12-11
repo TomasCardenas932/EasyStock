@@ -1,27 +1,33 @@
 import { useEffect, useRef, useState } from 'react'
 import Modal from '../Modal.jsx'
-import { eliminarUsuario } from '../../api/usuarios.js'
+import { eliminarUsuario, type Usuario } from '../../api/usuarios.js'
 import '../abm.css'
 
+type Props = {
+  usuario: Usuario
+  onClose: () => void
+  onExito: (mensaje: string) => void
+}
+
 // El usuario llega elegido desde su fila del listado.
-function BajaUsuario({ usuario, onClose, onExito }) {
+const BajaUsuario = ({ usuario, onClose, onExito }: Props) => {
   const [eliminando, setEliminando] = useState(false)
-  const [error, setError] = useState(null)
-  const volverRef = useRef(null)
+  const [error, setError] = useState<string | null>(null)
+  const volverRef = useRef<HTMLButtonElement>(null)
 
   // Foco en "Volver": la opcion segura ante una accion irreversible.
   useEffect(() => {
-    volverRef.current.focus()
+    volverRef.current?.focus()
   }, [])
 
-  async function handleConfirmar() {
+  const handleConfirmar = async () => {
     setEliminando(true)
     setError(null)
     try {
       await eliminarUsuario(usuario.id)
       onExito(`Usuario ${usuario.nombre} ${usuario.apellido} dado de baja`)
     } catch (err) {
-      setError(err.message)
+      setError((err as Error).message)
       setEliminando(false)
     }
   }

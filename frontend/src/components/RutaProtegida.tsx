@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { useSesion } from '../sesion/SesionContext.js'
 
 // FRD, regla 15: sin sesion iniciada, cualquier pantalla redirige al login.
 // La ruta pedida viaja en el state para volver a ella despues de ingresar,
 // salvo que la sesion se haya cerrado a mano.
-function RutaProtegida({ children }) {
+const RutaProtegida = ({ children }: { children: ReactNode }) => {
   const { usuario, cerradaAMano } = useSesion()
   const location = useLocation()
 

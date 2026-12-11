@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { ApiError } from '../../api/http.js'
-import { listarRoles } from '../../api/roles.js'
+import { listarRoles, type Rol } from '../../api/roles.js'
+import type { DatosUsuario, Usuario } from '../../api/usuarios.js'
 import '../abm.css'
 
 // Mismo formato que valida el backend: codigo de area de 2 digitos, un
@@ -13,22 +14,21 @@ const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const AYUDA_EMAIL = 'Es con el que inicia sesion; no puede ser el de otro usuario.'
 
-const CAMPOS = ['nombre', 'apellido', 'email', 'telefono', 'rolId', 'contrasena']
+const valoresIniciales = (usuario?: Usuario) => ({
+  nombre: usuario?.nombre ?? '',
+  apellido: usuario?.apellido ?? '',
+  email: usuario?.email ?? '',
+  telefono: usuario?.telefono ?? '',
+  rolId: usuario?.rolId == null ? '' : String(usuario.rolId),
+  contrasena: '',
+})
 
-function valoresIniciales(usuario) {
-  return {
-    nombre: usuario?.nombre ?? '',
-    apellido: usuario?.apellido ?? '',
-    email: usuario?.email ?? '',
-    telefono: usuario?.telefono ?? '',
-    rolId: usuario?.rolId == null ? '' : String(usuario.rolId),
-    contrasena: '',
-  }
-}
+type Valores = ReturnType<typeof valoresIniciales>
+type Errores = Record<string, string | undefined>
 
 // En la modificacion la contrasena es opcional: vacia, se conserva.
-function validar(valores, { contrasenaOpcional }) {
-  const errores = {}
+const validar = (valores: Valores, { contrasenaOpcional }: { contrasenaOpcional: boolean }) => {
+  const errores: Errores = {}
   if (!valores.nombre.trim()) errores.nombre = 'El nombre es obligatorio'
   if (!valores.apellido.trim()) errores.apellido = 'El apellido es obligatorio'
   if (!valores.email.trim()) errores.email = 'El email es obligatorio'
@@ -42,42 +42,48 @@ function validar(valores, { contrasenaOpcional }) {
 
 // La contrasena va solo si se escribio una, y el rol solo si se puede cambiar.
 // Sin rol viaja null.
-function aDatos(valores, { conRol }) {
-  return {
-    nombre: valores.nombre.trim(),
-    apellido: valores.apellido.trim(),
-    email: valores.email.trim(),
-    telefono: valores.telefono.trim(),
-    ...(conRol && { rolId: valores.rolId === '' ? null : Number(valores.rolId) }),
-    ...(valores.contrasena && { contrasena: valores.contrasena }),
-  }
+const aDatos = (valores: Valores, { conRol }: { conRol: boolean }): Partial<DatosUsuario> => ({
+  nombre: valores.nombre.trim(),
+  apellido: valores.apellido.trim(),
+  email: valores.email.trim(),
+  telefono: valores.telefono.trim(),
+  ...(conRol && { rolId: valores.rolId === '' ? null : Number(valores.rolId) }),
+  ...(valores.contrasena && { contrasena: valores.contrasena }),
+})
+
+type Props = {
+  usuario?: Usuario
+  rolFijo?: boolean
+  textoGuardar: string
+  onGuardar: (datos: Partial<DatosUsuario>) => Promise<void>
+  onCancelar: () => void
 }
 
 // Formulario compartido por el alta y la modificacion de usuarios. rolFijo:
 // el usuario es el de la sesion, que no puede cambiarse el rol.
-function UsuarioForm({ usuario, rolFijo = false, textoGuardar, onGuardar, onCancelar }) {
+const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCancelar }: Props) => {
   const [valores, setValores] = useState(() => valoresIniciales(usuario))
-  const [errores, setErrores] = useState({})
-  const [errorGeneral, setErrorGeneral] = useState(null)
+  const [errores, setErrores] = useState<Errores>({})
+  const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
   // null mientras se cargan: el selector queda deshabilitado hasta tener lista.
-  const [roles, setRoles] = useState(null)
-  const [errorRoles, setErrorRoles] = useState(null)
-  const formRef = useRef(null)
+  const [roles, setRoles] = useState<Rol[] | null>(null)
+  const [errorRoles, setErrorRoles] = useState<string | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
   const contrasenaOpcional = Boolean(usuario)
 
   useEffect(() => {
-    formRef.current.querySelector('[data-autofocus]')?.focus()
+    formRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus()
   }, [])
 
   useEffect(() => {
     const controller = new AbortController()
 
-    async function cargarRoles() {
+    const cargarRoles = async () => {
       try {
         setRoles(await listarRoles({ signal: controller.signal }))
       } catch (err) {
-        if (err.name === 'AbortError') return
+        if ((err as Error).name === 'AbortError') return
         setRoles([])
         setErrorRoles('No se pudo cargar la lista de roles.')
       }
@@ -87,13 +93,13 @@ function UsuarioForm({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
     return () => controller.abort()
   }, [])
 
-  function handleChange(event) {
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = event.target
     setValores((prev) => ({ ...prev, [name]: value }))
     setErrores((prev) => ({ ...prev, [name]: undefined }))
   }
 
-  async function handleSubmit(event) {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     setErrorGeneral(null)
 
@@ -105,20 +111,20 @@ function UsuarioForm({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
     try {
       await onGuardar(aDatos(valores, { conRol: !rolFijo }))
     } catch (err) {
-      const deCampo = {}
+      const deCampo: Errores = {}
       if (err instanceof ApiError) {
         for (const { campo, mensaje } of err.detalles) {
-          if (CAMPOS.includes(campo)) deCampo[campo] ??= mensaje
+          if (campo !== null && campo in valores) deCampo[campo] ??= mensaje
         }
       }
       setErrores(deCampo)
-      if (Object.keys(deCampo).length === 0) setErrorGeneral(err.message)
+      if (Object.keys(deCampo).length === 0) setErrorGeneral((err as Error).message)
       setGuardando(false)
     }
   }
 
   // Atributos comunes de cada campo, con su nota (error o ayuda) debajo.
-  function campo(name, ayuda) {
+  const campo = (name: keyof Valores, ayuda?: string | null) => {
     return {
       id: `usuario-${name}`,
       name,
@@ -129,7 +135,7 @@ function UsuarioForm({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
     }
   }
 
-  function nota(name, ayuda) {
+  const nota = (name: keyof Valores, ayuda?: string | null) => {
     const texto = errores[name] ?? ayuda
     if (!texto) return null
     return (

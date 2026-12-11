@@ -7,7 +7,9 @@ const CLAVE_TEMA = 'easystock.tema'
 export const TEMA_CLARO = 'claro'
 export const TEMA_OSCURO = 'oscuro'
 
-export function temaInicial() {
+type Tema = typeof TEMA_CLARO | typeof TEMA_OSCURO
+
+export const temaInicial = () => {
   try {
     const guardado = localStorage.getItem(CLAVE_TEMA)
     if (guardado === TEMA_CLARO || guardado === TEMA_OSCURO) return guardado
@@ -18,13 +20,13 @@ export function temaInicial() {
 }
 
 // index.css redefine los colores segun el atributo data-tema del <html>.
-export function aplicarTema(tema) {
+export const aplicarTema = (tema: Tema) => {
   document.documentElement.dataset.tema = tema
 }
 
 export const temaActual = () => document.documentElement.dataset.tema
 
-export function elegirTema(tema) {
+export const elegirTema = (tema: Tema) => {
   aplicarTema(tema)
   try {
     localStorage.setItem(CLAVE_TEMA, tema)

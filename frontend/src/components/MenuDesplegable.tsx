@@ -1,24 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
 import './MenuDesplegable.css'
 
+type Opcion = { texto: string; onClick: () => void }
+type Props = { texto: string; opciones: Opcion[] }
+
 // Boton que abre una lista de opciones ({ texto, onClick }). Se cierra al
 // elegir, con un click afuera o con Escape, que devuelve el foco al boton,
 // igual que el menu del usuario del Topbar.
-function MenuDesplegable({ texto, opciones }) {
+const MenuDesplegable = ({ texto, opciones }: Props) => {
   const [abierto, setAbierto] = useState(false)
-  const menuRef = useRef(null)
-  const botonRef = useRef(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const botonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!abierto) return
 
-    function handleClick(event) {
-      if (!menuRef.current.contains(event.target)) setAbierto(false)
+    const handleClick = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setAbierto(false)
     }
-    function handleTecla(event) {
+    const handleTecla = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       setAbierto(false)
-      botonRef.current.focus()
+      botonRef.current?.focus()
     }
 
     document.addEventListener('mousedown', handleClick)

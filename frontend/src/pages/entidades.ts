@@ -9,9 +9,9 @@ import BajaProveedor from '../components/proveedores/BajaProveedor.jsx'
 import AltaCategoria from '../components/categorias/AltaCategoria.jsx'
 import ModificarCategoria from '../components/categorias/ModificarCategoria.jsx'
 import BajaCategoria from '../components/categorias/BajaCategoria.jsx'
-import { listarProductos } from '../api/productos.js'
-import { listarProveedores } from '../api/proveedores.js'
-import { listarCategorias } from '../api/categorias.js'
+import { listarProductos, type Producto } from '../api/productos.js'
+import { listarProveedores, type Proveedor } from '../api/proveedores.js'
+import { listarCategorias, type Categoria } from '../api/categorias.js'
 
 export const formatoPesos = new Intl.NumberFormat('es-AR', {
   style: 'currency',
@@ -20,7 +20,7 @@ export const formatoPesos = new Intl.NumberFormat('es-AR', {
 })
 
 // El precio publico es opcional: sin precio se muestra un guion.
-export const formatoPrecio = (precio) => (precio == null ? '-' : formatoPesos.format(precio))
+export const formatoPrecio = (precio: number | null) => (precio == null ? '-' : formatoPesos.format(precio))
 
 // Cada entidad describe como listarla, que columnas muestra y que modales abren
 // los botones de ABM. filtros (opcional): por que campos se puede filtrar el
@@ -58,17 +58,17 @@ const ENTIDADES = [
       },
     ],
     columnas: [
-      { titulo: 'Codigo', clase: 'mono', valor: (a) => a.codigo },
-      { titulo: 'Nombre', valor: (a) => a.nombre },
-      { titulo: 'Stock', clase: 'num', valor: (a) => a.stock },
-      { titulo: 'Costo', clase: 'num', valor: (a) => formatoPesos.format(a.costo) },
+      { titulo: 'Codigo', clase: 'mono', valor: (a: Producto) => a.codigo },
+      { titulo: 'Nombre', valor: (a: Producto) => a.nombre },
+      { titulo: 'Stock', clase: 'num', valor: (a: Producto) => a.stock },
+      { titulo: 'Costo', clase: 'num', valor: (a: Producto) => formatoPesos.format(a.costo) },
       {
         titulo: 'Precio publico',
         clase: 'num',
-        valor: (a) => formatoPrecio(a.precioPublico),
+        valor: (a: Producto) => formatoPrecio(a.precioPublico),
       },
-      { titulo: 'Proveedor', valor: (a) => a.proveedor?.nombre ?? '-' },
-      { titulo: 'Categoria', valor: (a) => a.categoria?.nombre ?? '-' },
+      { titulo: 'Proveedor', valor: (a: Producto) => a.proveedor?.nombre ?? '-' },
+      { titulo: 'Categoria', valor: (a: Producto) => a.categoria?.nombre ?? '-' },
     ],
     modales: {
       alta: AltaProducto,
@@ -94,8 +94,8 @@ const ENTIDADES = [
       placeholder: 'Buscar por nombre',
     },
     columnas: [
-      { titulo: 'Nombre', valor: (p) => p.nombre },
-      { titulo: 'Articulos', clase: 'num', valor: (p) => p.cantidadArticulos },
+      { titulo: 'Nombre', valor: (p: Proveedor) => p.nombre },
+      { titulo: 'Articulos', clase: 'num', valor: (p: Proveedor) => p.cantidadArticulos },
     ],
     modales: { alta: AltaProveedor, modificar: ModificarProveedor, baja: BajaProveedor },
   },
@@ -112,8 +112,8 @@ const ENTIDADES = [
       placeholder: 'Buscar por nombre',
     },
     columnas: [
-      { titulo: 'Nombre', valor: (c) => c.nombre },
-      { titulo: 'Articulos', clase: 'num', valor: (c) => c.cantidadArticulos },
+      { titulo: 'Nombre', valor: (c: Categoria) => c.nombre },
+      { titulo: 'Articulos', clase: 'num', valor: (c: Categoria) => c.cantidadArticulos },
     ],
     modales: { alta: AltaCategoria, modificar: ModificarCategoria, baja: BajaCategoria },
   },

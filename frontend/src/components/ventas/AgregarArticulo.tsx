@@ -1,20 +1,27 @@
-import { useState } from 'react'
+import { useState, type KeyboardEvent, type SubmitEvent } from 'react'
 import Modal from '../Modal.jsx'
+import type { Producto } from '../../api/productos.js'
 import { formatoPrecio } from '../../pages/entidades.js'
 import '../abm.css'
 
 const CAMPO_CANTIDAD = 'agregar-cantidad'
 
+type Props = {
+  articulo: Producto
+  onClose: () => void
+  onConfirmar: (cantidad: number) => void
+}
+
 // Confirmacion antes de sumar un articulo a la venta: muestra que se va a
 // agregar y pide la cantidad (1 por defecto).
-function AgregarArticulo({ articulo, onClose, onConfirmar }) {
+const AgregarArticulo = ({ articulo, onClose, onConfirmar }: Props) => {
   const [cantidad, setCantidad] = useState('1')
-  const [error, setError] = useState(null)
+  const [error, setError] = useState<string | null>(null)
 
   const numero = Number(cantidad)
   const cantidadValida = Number.isInteger(numero) && numero >= 1
 
-  function handleSubmit(e) {
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!cantidadValida) {
       setError('Ingresa una cantidad entera mayor a 0')
@@ -25,7 +32,7 @@ function AgregarArticulo({ articulo, onClose, onConfirmar }) {
 
   // Si se mantiene apretado el Enter que abrio el cuadro, las repeticiones
   // llegan a este campo y confirmarian sin que el usuario elija la cantidad.
-  function handleTecla(e) {
+  const handleTecla = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && e.repeat) e.preventDefault()
   }
 

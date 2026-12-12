@@ -1,4 +1,4 @@
-const { sequelize, Categoria } = require('../models');
+const { sequelize, Categoria, Producto } = require('../models');
 const { fn, col } = require('sequelize');
 const { contiene } = require('../utils/busqueda');
 
@@ -52,10 +52,33 @@ const bajaCategoria = async (req, res) => {
   res.status(204).end();
 };
 
+// Cada articulo de la categoria sube el porcentaje pedido, redondeado a pesos
+// enteros, y queda en Movimientos como modificacion si su costo cambio. Entran
+// todos o ninguno, como en el pedido desde Excel.
+const aumentarCosto = async (req, res) => {
+  const { porcentaje } = req.body;
+  const actualizados = await sequelize.transaction(async (transaction) => {
+    const opciones = { transaction, autor: req.sesion.autor() };
+    const productos = await Producto.findAll({
+      where: { categoriaId: req.categoria.id },
+      transaction,
+    });
+    for (const producto of productos) {
+      // Multiplica antes de dividir: con un porcentaje entero la cuenta es
+      // exacta y un ,5 redondea siempre para arriba.
+      const costo = Math.round((producto.costo * (100 + porcentaje)) / 100);
+      await producto.update({ costo }, opciones);
+    }
+    return productos.length;
+  });
+  res.json({ actualizados });
+};
+
 module.exports = {
   obtenerCategorias,
   obtenerCategoriaNombre,
   crearCategoria,
   modificarCategoria,
   bajaCategoria,
+  aumentarCosto,
 };

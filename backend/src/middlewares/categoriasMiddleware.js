@@ -1,13 +1,20 @@
 const { Categoria } = require('../models');
 const ErrorHttp = require('../Excepciones/ErrorHttp');
 const { validar } = require('./validar');
-const { esquemaNombre, esquemaAlta, esquemaModificacion } = require('../schemas/categoriasSchema');
+const {
+  esquemaNombre,
+  esquemaAlta,
+  esquemaModificacion,
+  esquemaAumento,
+} = require('../schemas/categoriasSchema');
 
 const validarNombre = validar({ params: esquemaNombre });
 
 const validarAlta = validar({ body: esquemaAlta });
 
 const validarModificacion = validar({ body: esquemaModificacion });
+
+const validarAumento = validar({ body: esquemaAumento });
 
 const cargarCategoria = async (req, res, next) => {
   const { nombre } = req.params;
@@ -25,5 +32,6 @@ module.exports = {
   validarNombre,
   validarAlta,
   validarModificacion,
+  validarAumento,
   cargarCategoria,
 };

@@ -281,6 +281,11 @@ function Catalogo() {
                     {columna.titulo}
                   </th>
                 ))}
+                {entidad.acciones && (
+                  <th className="acciones">
+                    <span className="sr-only">Acciones</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -291,6 +296,8 @@ function Catalogo() {
                   aria-selected={registro.id === idSeleccionado}
                   onClick={() => alternarSeleccion(registro.id)}
                   onKeyDown={(e) => {
+                    // Las teclas sobre el menu de la fila son del menu.
+                    if (e.target !== e.currentTarget) return
                     if (e.key !== 'Enter' && e.key !== ' ') return
                     e.preventDefault()
                     alternarSeleccion(registro.id)
@@ -301,6 +308,21 @@ function Catalogo() {
                       {columna.valor(registro)}
                     </td>
                   ))}
+                  {entidad.acciones && (
+                    // Un click en el menu no elige ni suelta la fila.
+                    <td className="acciones" onClick={(e) => e.stopPropagation()}>
+                      <MenuDesplegable
+                        etiqueta={`Acciones de ${registro.nombre}`}
+                        opciones={entidad.acciones.map(({ texto, modal: clave }) => ({
+                          texto,
+                          onClick: () => {
+                            setIdSeleccionado(registro.id)
+                            setModal(clave)
+                          },
+                        }))}
+                      />
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

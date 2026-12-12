@@ -124,6 +124,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Menu de tres puntos de cada fila: la columna se ajusta al boton. */
+.tabla .acciones {
+  width: 1%;
+  padding-block: 6px;
+  text-align: right;
+}
+
 .tabla .mono {
   font-family: ui-monospace, Consolas, monospace;
   color: var(--text-soft);

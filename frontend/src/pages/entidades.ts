@@ -9,6 +9,7 @@ import BajaProveedor from '../components/proveedores/BajaProveedor.jsx'
 import AltaCategoria from '../components/categorias/AltaCategoria.jsx'
 import ModificarCategoria from '../components/categorias/ModificarCategoria.jsx'
 import BajaCategoria from '../components/categorias/BajaCategoria.jsx'
+import AumentoCategoria from '../components/categorias/AumentoCategoria.jsx'
 import { listarProductos, type Producto } from '../api/productos.js'
 import { listarProveedores, type Proveedor } from '../api/proveedores.js'
 import { listarCategorias, type Categoria } from '../api/categorias.js'
@@ -24,10 +25,12 @@ export const formatoPrecio = (precio: number | null) => (precio == null ? '-' : 
 
 // Cada entidad describe como listarla, que columnas muestra y que modales abren
 // los botones de ABM. filtros (opcional): por que campos se puede filtrar el
-// listado, cada uno con la lista de su desplegable. femenino (opcional): los textos de la pagina concuerdan
-// con una entidad femenina (las categorias). menuExcel (opcional): las opciones del menu "Importar
-// Excel", cada una con el modal que abre. La pagina es la misma para todas:
-// alcanza con agregar una entrada mas para sumar otra tabla.
+// listado, cada uno con la lista de su desplegable. femenino (opcional): los
+// textos de la pagina concuerdan con una entidad femenina (las categorias).
+// menuExcel (opcional): las opciones del menu "Importar Excel", cada una con el
+// modal que abre. acciones (opcional): las opciones del menu de tres puntos de
+// cada fila; cada una elige la fila y abre su modal. La pagina es la misma para
+// todas: alcanza con agregar una entrada mas para sumar otra tabla.
 const ENTIDADES = [
   {
     clave: 'productos',
@@ -115,7 +118,13 @@ const ENTIDADES = [
       { titulo: 'Nombre', valor: (c: Categoria) => c.nombre },
       { titulo: 'Articulos', clase: 'num', valor: (c: Categoria) => c.cantidadArticulos },
     ],
-    modales: { alta: AltaCategoria, modificar: ModificarCategoria, baja: BajaCategoria },
+    modales: {
+      alta: AltaCategoria,
+      modificar: ModificarCategoria,
+      baja: BajaCategoria,
+      aumento: AumentoCategoria,
+    },
+    acciones: [{ texto: 'Aumentar costo', modal: 'aumento' }],
   },
 ]
 

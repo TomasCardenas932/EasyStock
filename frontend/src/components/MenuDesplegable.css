@@ -9,10 +9,34 @@
   gap: 6px;
 }
 
+/* Boton de tres puntos: el menu de cada fila de una tabla. */
+.menu-desplegable-puntos {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.menu-desplegable-puntos:hover,
+.menu-desplegable-puntos[aria-expanded='true'] {
+  color: var(--text);
+  background: var(--border);
+}
+
+.menu-desplegable-puntos:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Fija en la pantalla: MenuDesplegable.jsx calcula top y right. */
 .menu-desplegable-lista {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
+  position: fixed;
   z-index: 20;
   min-width: 220px;
   margin: 0;

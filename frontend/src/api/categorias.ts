@@ -32,7 +32,15 @@ const actualizarCategoria = (nombre: string, datos: DatosCategoria) =>
 const eliminarCategoria = (nombre: string) =>
   request<null>(urlCategoria(nombre), { method: 'DELETE' })
 
+// Sube el costo de todos los articulos de la categoria; responde { actualizados }.
+const aumentarCostoCategoria = (nombre: string, porcentaje: number) =>
+  request<{ actualizados: number }>(`${urlCategoria(nombre)}/aumento`, {
+    method: 'POST',
+    body: { porcentaje },
+  })
+
 export {
+  aumentarCostoCategoria,
   eliminarCategoria,
   urlCategoria,
   listarCategorias,

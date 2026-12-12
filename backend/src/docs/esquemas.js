@@ -194,6 +194,20 @@ const ESQUEMAS = {
     type: 'object',
     properties: { nombre: texto('No se puede repetir') },
   },
+  Aumento: {
+    type: 'object',
+    required: ['porcentaje'],
+    properties: {
+      porcentaje: {
+        type: 'number',
+        description: 'Porcentaje que sube el costo, mayor a 0 y hasta 1000. Acepta decimales.',
+      },
+    },
+  },
+  AumentoAplicado: {
+    type: 'object',
+    properties: { actualizados: entero('Cantidad de articulos de la categoria') },
+  },
 
   Venta: {
     type: 'object',

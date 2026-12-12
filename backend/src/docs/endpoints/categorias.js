@@ -235,4 +235,57 @@ module.exports = {
       ],
     },
   },
+
+  '/categorias/{nombre}/aumento': {
+    post: {
+      etiqueta: 'Categorias',
+      resumen: 'Aumento de costo de los articulos de una categoria',
+      descripcion:
+        'Sube el costo de cada articulo de la categoria el porcentaje indicado, redondeado a pesos enteros. Cada costo que cambia queda en Movimientos como modificacion, con el usuario de la sesion. Se aplica a todos o a ninguno.',
+      permisos: [ARTICULOS],
+      parametros: [NOMBRE],
+      cuerpo: ref('Aumento'),
+      respuesta: ref('AumentoAplicado'),
+      casos: [
+        {
+          titulo: 'Categoria sin articulos',
+          sesion: 'admin',
+          params: { nombre: 'Frenos' },
+          body: { porcentaje: 10 },
+          status: 200,
+          respuesta: { actualizados: 0 },
+        },
+        {
+          titulo: 'Falta el porcentaje',
+          sesion: 'admin',
+          params: { nombre: 'Frenos' },
+          body: {},
+          status: 400,
+          respuesta: {
+            error: 'El porcentaje es obligatorio',
+            detalles: [{ campo: 'porcentaje', mensaje: 'El porcentaje es obligatorio' }],
+          },
+        },
+        {
+          titulo: 'Porcentaje no valido',
+          sesion: 'admin',
+          params: { nombre: 'Frenos' },
+          body: { porcentaje: 0 },
+          status: 400,
+          respuesta: {
+            error: 'El porcentaje debe ser mayor a 0',
+            detalles: [{ campo: 'porcentaje', mensaje: 'El porcentaje debe ser mayor a 0' }],
+          },
+        },
+        {
+          titulo: 'Nombre inexistente',
+          sesion: 'admin',
+          params: { nombre: 'Cubiertas' },
+          body: { porcentaje: 10 },
+          status: 404,
+          respuesta: { error: 'No existe una categoria con el nombre Cubiertas' },
+        },
+      ],
+    },
+  },
 };

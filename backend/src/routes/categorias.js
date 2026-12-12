@@ -6,6 +6,7 @@ const {
   crearCategoria,
   modificarCategoria,
   bajaCategoria,
+  aumentarCosto,
 } = require('../controllers/categoriasController');
 const { validarBusqueda } = require('../middlewares/validar');
 const { requierePermiso } = require('../middlewares/sesionMiddleware');
@@ -14,6 +15,7 @@ const {
   validarNombre,
   validarAlta,
   validarModificacion,
+  validarAumento,
   cargarCategoria,
 } = require('../middlewares/categoriasMiddleware');
 
@@ -41,5 +43,16 @@ router.put(
 
 // DELETE /api/categorias/:nombre -> baja: sus articulos quedan sin categoria.
 router.delete('/:nombre', requierePermiso(ARTICULOS), validarNombre, cargarCategoria, bajaCategoria);
+
+// POST /api/categorias/:nombre/aumento { porcentaje } -> sube el costo de
+// todos sus articulos.
+router.post(
+  '/:nombre/aumento',
+  requierePermiso(ARTICULOS),
+  validarNombre,
+  validarAumento,
+  cargarCategoria,
+  aumentarCosto
+);
 
 module.exports = router;

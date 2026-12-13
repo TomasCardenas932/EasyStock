@@ -1,6 +1,7 @@
 const Joi = require('joi');
+const { esquemasNombre } = require('./nombreSchema');
 
-const nombre = () => Joi.string().trim().label('El nombre del rol');
+const { esquemaNombre, esquemaAlta, esquemaModificacion } = esquemasNombre('El nombre del rol');
 
 // Ids de los permisos del rol. La lista reemplaza a la anterior entera.
 const permisoIds = () =>
@@ -20,23 +21,13 @@ const permisoIds = () =>
       'any.required': 'Hay que indicar los permisos del rol',
     });
 
-const esquemaNombre = Joi.object({ nombre: nombre().required() });
-
-// Sin permisos, el rol se da de alta sin ninguno.
-const esquemaAlta = Joi.object({
-  nombre: nombre().required(),
-  permisoIds: permisoIds().default([]),
-});
-
-// En la modificacion viajan solo los campos que cambian. Los permisos se
-// cambian aparte, con esquemaPermisos.
-const esquemaModificacion = Joi.object({ nombre: nombre() });
-
 const esquemaPermisos = Joi.object({ permisoIds: permisoIds().required() });
 
 module.exports = {
   esquemaNombre,
-  esquemaAlta,
+  // Sin permisos, el rol se da de alta sin ninguno.
+  esquemaAlta: esquemaAlta.keys({ permisoIds: permisoIds().default([]) }),
+  // Los permisos se cambian aparte, con esquemaPermisos.
   esquemaModificacion,
   esquemaPermisos,
 };

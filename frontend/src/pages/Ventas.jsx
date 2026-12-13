@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { listarProductos } from '../api/productos.js'
+import { useListado } from './listado.js'
 import { registrarVenta } from '../api/ventas.js'
 import AgregarArticulo from '../components/ventas/AgregarArticulo.jsx'
 import iconoCarrito from '../media/carro-de-la-compra.png'
@@ -38,11 +39,14 @@ const TITULO = 'mb-2 block text-sm font-semibold text-fg'
 
 // Listado de consulta para el mostrador: solo lo que hace falta para vender.
 function Ventas() {
-  const [articulos, setArticulos] = useState([])
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState(null)
-  const [busqueda, setBusqueda] = useState('')
-  const [busquedaAplicada, setBusquedaAplicada] = useState('')
+  const {
+    lista: articulos,
+    cargando,
+    error,
+    busqueda,
+    setBusqueda,
+    busquedaAplicada,
+  } = useListado(listarProductos)
   const [seleccionadoId, setSeleccionadoId] = useState(null)
   // La venta en curso vive solo en esta pantalla: cerrar la sesion la descarta
   // sin pedir confirmacion (regla 4).
@@ -52,32 +56,6 @@ function Ventas() {
   const [registrando, setRegistrando] = useState(false)
   // Resultado del ultimo intento de registrar la venta: { tipo, texto }.
   const [resultado, setResultado] = useState(null)
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    async function cargarArticulos() {
-      try {
-        setArticulos(await listarProductos(busquedaAplicada, { signal: controller.signal }))
-        setError(null)
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          setError('No se pudieron cargar los articulos. Verifica que el backend este corriendo.')
-        }
-      } finally {
-        if (!controller.signal.aborted) setCargando(false)
-      }
-    }
-
-    cargarArticulos()
-    return () => controller.abort()
-  }, [busquedaAplicada])
-
-  // Espera a que el usuario deje de escribir antes de consultar al backend.
-  useEffect(() => {
-    const timer = setTimeout(() => setBusquedaAplicada(busqueda), 300)
-    return () => clearTimeout(timer)
-  }, [busqueda])
 
   // Solo cuenta como seleccionado si esta a la vista
   const seleccionado = articulos.find((articulo) => articulo.id === seleccionadoId)

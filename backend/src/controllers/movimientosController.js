@@ -9,6 +9,11 @@ const NUMERO = fn('substr', col('identificador'), fn('instr', col('identificador
 // por su comienzo (25/10).
 const FECHA = fn('strftime', '%d/%m/%Y', col('fecha'), 'localtime');
 
+// Movimientos que devuelve como mucho el listado: cada articulo vendido suma
+// uno y la tabla crece sin parar. Los anteriores se encuentran buscando por
+// fecha. La pantalla usa el mismo numero (frontend/src/api/movimientos.ts).
+const LIMITE = 500;
+
 // El id desempata movimientos guardados en el mismo instante (los articulos de
 // una misma venta).
 const obtenerMovimientos = async (req, res) => {
@@ -19,6 +24,7 @@ const obtenerMovimientos = async (req, res) => {
       ['fecha', 'DESC'],
       ['id', 'DESC'],
     ],
+    limit: LIMITE,
   });
 
   res.json(movimientos);

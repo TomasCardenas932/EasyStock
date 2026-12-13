@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import ENTIDADES from './entidades.js'
+import { useAviso, useListado } from './listado.js'
 import MenuDesplegable from '../components/MenuDesplegable.jsx'
 import Boton from '../components/Boton.jsx'
 import {
@@ -37,14 +38,8 @@ const OPCION_TABLA =
 
 function Catalogo() {
   const [claveEntidad, setClaveEntidad] = useState(ENTIDADES[0].clave)
-  const [registros, setRegistros] = useState([])
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState(null)
-  const [version, setVersion] = useState(0)
-  const [busqueda, setBusqueda] = useState('')
-  const [busquedaAplicada, setBusquedaAplicada] = useState('')
   const [modal, setModal] = useState(null)
-  const [aviso, setAviso] = useState(null)
+  const [aviso, setAviso] = useAviso()
   // Id del registro elegido con un click en la tabla: Modificar y Baja operan
   // sobre el sin pedir la clave. Se guarda el id y no el registro, asi despues
   // de recargar la lista toma los datos nuevos, y si el registro ya no esta
@@ -62,30 +57,21 @@ function Catalogo() {
   // Terminacion de los textos que concuerdan con la entidad: los/las, cargados/cargadas.
   const o = entidad.femenino ? 'a' : 'o'
 
-  useEffect(() => {
-    const controller = new AbortController()
-
-    async function cargarRegistros() {
-      try {
-        const filtros = campoFiltro && idFiltro ? { [campoFiltro]: idFiltro } : {}
-        setRegistros(
-          await entidad.listar(busquedaAplicada, { signal: controller.signal }, filtros),
-        )
-        setError(null)
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          setError(
-            `No se pudieron cargar ${entidad.femenino ? 'las' : 'los'} ${entidad.plural}. Verifica que el backend este corriendo.`,
-          )
-        }
-      } finally {
-        if (!controller.signal.aborted) setCargando(false)
-      }
-    }
-
-    cargarRegistros()
-    return () => controller.abort()
-  }, [entidad, version, busquedaAplicada, campoFiltro, idFiltro])
+  const listar = useCallback(
+    (buscar, opciones) =>
+      entidad.listar(buscar, opciones, campoFiltro && idFiltro ? { [campoFiltro]: idFiltro } : {}),
+    [entidad, campoFiltro, idFiltro],
+  )
+  const {
+    lista: registros,
+    cargando,
+    error,
+    busqueda,
+    setBusqueda,
+    busquedaAplicada,
+    recargar,
+    reiniciar,
+  } = useListado(listar)
 
   // Lista del desplegable del filtro elegido. Si falla queda vacia: el resto
   // de la pantalla sigue usable.
@@ -101,30 +87,14 @@ function Catalogo() {
     return () => controller.abort()
   }, [filtro])
 
-  // Espera a que el usuario deje de escribir antes de consultar al backend.
-  useEffect(() => {
-    const timer = setTimeout(() => setBusquedaAplicada(busqueda), 300)
-    return () => clearTimeout(timer)
-  }, [busqueda])
-
-  useEffect(() => {
-    if (!aviso) return
-    const timer = setTimeout(() => setAviso(null), 4000)
-    return () => clearTimeout(timer)
-  }, [aviso])
-
   // Al cambiar de tabla la busqueda anterior no aplica: se limpia junto con el
-  // aviso, y el efecto de carga vuelve a pedir la lista nueva.
+  // aviso, y useListado vuelve a pedir la lista nueva.
   function cambiarEntidad(clave) {
     if (clave === claveEntidad) return
     setClaveEntidad(clave)
-    setRegistros([])
-    setCargando(true)
-    setBusqueda('')
-    setBusquedaAplicada('')
+    reiniciar()
     setModal(null)
     setAviso(null)
-    setError(null)
     // Los ids se repiten entre tablas.
     setIdSeleccionado(null)
     setCampoFiltro('')
@@ -141,7 +111,7 @@ function Catalogo() {
   function handleExito(mensaje) {
     setModal(null)
     setAviso(mensaje)
-    setVersion((v) => v + 1)
+    recargar()
   }
 
   const ModalActivo = modal ? entidad.modales[modal] : null

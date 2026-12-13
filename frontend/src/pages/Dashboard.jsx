@@ -172,9 +172,8 @@ function Dashboard() {
         const datos = await obtenerResumen({ signal: controller.signal })
         setResumen({ ...datos, fecha: new Date() })
       } catch (err) {
-        if (err.name !== 'AbortError') {
-          setError('No se pudo cargar el estado del inventario. Verifica que el backend este corriendo.')
-        }
+        // El mensaje lo arma http.ts: el del backend, o el de sin conexion.
+        if (err.name !== 'AbortError') setError(err.message)
       }
     }
 

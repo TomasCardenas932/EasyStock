@@ -21,8 +21,12 @@ export type Movimiento = {
 
 export type Entrada = { productoId: number; cantidad: number; referencia?: string | null }
 
+// Movimientos que devuelve como mucho el listado: el backend corta en el
+// mismo numero (LIMITE en controllers/movimientosController.js).
+export const LIMITE_MOVIMIENTOS = 500
+
 // Busca solo por fecha (dd/mm/aaaa o su principio) o por numero de
-// identificador (#302).
+// identificador (#302). Trae los LIMITE_MOVIMIENTOS mas recientes.
 const listarMovimientos = (buscar = '', options?: OpcionesRequest) => {
   const query = buscar.trim() ? `?buscar=${encodeURIComponent(buscar.trim())}` : ''
   return request<Movimiento[]>(BASE + query, options)

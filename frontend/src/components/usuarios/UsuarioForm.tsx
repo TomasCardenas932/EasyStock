@@ -15,6 +15,10 @@ const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const AYUDA_EMAIL = 'Es con el que inicia sesion; no puede ser el de otro usuario.'
 
+// Mismas reglas que valida el backend.
+const LARGO_CONTRASENA = 6
+const AYUDA_CONTRASENA = `Al menos ${LARGO_CONTRASENA} caracteres, sin espacios.`
+
 const valoresIniciales = (usuario?: Usuario) => ({
   nombre: usuario?.nombre ?? '',
   apellido: usuario?.apellido ?? '',
@@ -37,7 +41,13 @@ const validar = (valores: Valores, { contrasenaOpcional }: { contrasenaOpcional:
   if (!FORMATO_TELEFONO.test(valores.telefono.trim())) {
     errores.telefono = 'El telefono debe tener el formato "11 12345678"'
   }
-  if (!contrasenaOpcional && !valores.contrasena) errores.contrasena = 'La contrasena es obligatoria'
+  if (!valores.contrasena) {
+    if (!contrasenaOpcional) errores.contrasena = 'La contrasena es obligatoria'
+  } else if (valores.contrasena.length < LARGO_CONTRASENA) {
+    errores.contrasena = `La contrasena debe tener al menos ${LARGO_CONTRASENA} caracteres`
+  } else if (/\s/.test(valores.contrasena)) {
+    errores.contrasena = 'La contrasena no puede tener espacios'
+  }
   return errores
 }
 
@@ -149,7 +159,9 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
 
   const cargandoRoles = roles === null
   const ayudaRol = rolFijo ? 'No podes cambiar tu propio rol.' : errorRoles
-  const ayudaContrasena = contrasenaOpcional ? 'Dejala vacia para no cambiarla.' : null
+  const ayudaContrasena = contrasenaOpcional
+    ? `Dejala vacia para no cambiarla. ${AYUDA_CONTRASENA}`
+    : AYUDA_CONTRASENA
 
   return (
     <form ref={formRef} className={FORM} onSubmit={handleSubmit} noValidate>

@@ -1,6 +1,6 @@
 const { Categoria } = require('../models');
-const ErrorHttp = require('../Excepciones/ErrorHttp');
 const { validar } = require('./validar');
+const { cargarPorNombre } = require('./cargarPorNombre');
 const {
   esquemaNombre,
   esquemaAlta,
@@ -16,17 +16,7 @@ const validarModificacion = validar({ body: esquemaModificacion });
 
 const validarAumento = validar({ body: esquemaAumento });
 
-const cargarCategoria = async (req, res, next) => {
-  const { nombre } = req.params;
-  const categoria = await Categoria.findOne({ where: { nombre } });
-
-  if (!categoria) {
-    throw new ErrorHttp(404, `No existe una categoria con el nombre ${nombre}`);
-  }
-
-  req.categoria = categoria;
-  next();
-};
+const cargarCategoria = cargarPorNombre(Categoria, 'categoria', 'una categoria');
 
 module.exports = {
   validarNombre,

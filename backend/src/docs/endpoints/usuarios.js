@@ -190,6 +190,40 @@ module.exports = {
           },
         },
         {
+          titulo: 'Contrasena corta',
+          sesion: 'admin',
+          body: {
+            nombre: 'Lucia',
+            apellido: 'Fernandez',
+            email: 'lfernandez@example.com',
+            telefono: '11 47852236',
+            contrasena: '12345',
+          },
+          status: 400,
+          respuesta: {
+            error: 'La contrasena debe tener al menos 6 caracteres',
+            detalles: [
+              { campo: 'contrasena', mensaje: 'La contrasena debe tener al menos 6 caracteres' },
+            ],
+          },
+        },
+        {
+          titulo: 'Contrasena con espacios',
+          sesion: 'admin',
+          body: {
+            nombre: 'Lucia',
+            apellido: 'Fernandez',
+            email: 'lfernandez@example.com',
+            telefono: '11 47852236',
+            contrasena: 'mostrador 2026',
+          },
+          status: 400,
+          respuesta: {
+            error: 'La contrasena no puede tener espacios',
+            detalles: [{ campo: 'contrasena', mensaje: 'La contrasena no puede tener espacios' }],
+          },
+        },
+        {
           titulo: 'Rol inexistente',
           sesion: 'admin',
           body: {
@@ -352,6 +386,19 @@ module.exports = {
           respuesta: {
             error: 'El nombre es obligatorio',
             detalles: [{ campo: 'nombre', mensaje: 'El nombre es obligatorio' }],
+          },
+        },
+        {
+          titulo: 'Contrasena nueva corta',
+          sesion: 'admin',
+          params: { id: 6 },
+          body: { contrasena: 'abc' },
+          status: 400,
+          respuesta: {
+            error: 'La contrasena debe tener al menos 6 caracteres',
+            detalles: [
+              { campo: 'contrasena', mensaje: 'La contrasena debe tener al menos 6 caracteres' },
+            ],
           },
         },
         {

@@ -19,13 +19,19 @@ const CAMPOS = {
     .pattern(FORMATO_TELEFONO)
     .required()
     .messages({ 'string.pattern.base': 'El telefono debe tener el formato "11 12345678"' }),
-  // Sin trim: los espacios son parte de la contrasena.
+  // Al menos 6 caracteres y sin espacios. Sin trim: una contrasena con
+  // espacios se rechaza en vez de guardarse distinta de como se escribio. El
+  // inicio de sesion no lo exige: las contrasenas anteriores siguen valiendo.
   contrasena: Joi.string()
+    .min(6)
+    .pattern(/^\S+$/)
     .required()
     .label('La contrasena')
     .messages({
       'any.required': '{#label} es obligatoria',
       'string.empty': '{#label} es obligatoria',
+      'string.min': '{#label} debe tener al menos {#limit} caracteres',
+      'string.pattern.base': '{#label} no puede tener espacios',
     }),
   // Opcional: null (o '') deja al usuario sin rol.
   rolId: Joi.number()

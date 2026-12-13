@@ -2,6 +2,7 @@ const { Rol, Permiso, Usuario } = require('../models');
 const ErrorHttp = require('../Excepciones/ErrorHttp');
 const { USUARIOS } = require('../config/permisos');
 const { validar } = require('./validar');
+const { cargarPorNombre } = require('./cargarPorNombre');
 const {
   esquemaNombre,
   esquemaAlta,
@@ -18,17 +19,7 @@ const validarModificacion = validar({ body: esquemaModificacion });
 const validarPermisos = validar({ body: esquemaPermisos });
 
 // Busca el rol de :nombre y lo deja en req.rol.
-const cargarRol = async (req, res, next) => {
-  const { nombre } = req.params;
-  const rol = await Rol.findOne({ where: { nombre } });
-
-  if (!rol) {
-    throw new ErrorHttp(404, `No existe un rol con el nombre ${nombre}`);
-  }
-
-  req.rol = rol;
-  next();
-};
+const cargarRol = cargarPorNombre(Rol, 'rol', 'un rol');
 
 // Busca los permisos de req.body.permisoIds y los deja en req.permisos. Si
 // alguno no existe no se asigna ninguno.

@@ -11,14 +11,14 @@ module.exports = {
       etiqueta: 'Movimientos',
       resumen: 'Registro de operaciones',
       descripcion:
-        'Del mas nuevo al mas viejo, filtrado por fecha o por numero de identificador. Cada movimiento guarda el usuario que hizo la operacion.',
+        'Del mas nuevo al mas viejo, filtrado por fecha o por numero de identificador, y como mucho los 500 mas recientes. Cada movimiento guarda el usuario que hizo la operacion.',
       permisos: [MOVIMIENTOS],
       parametros: [
         {
           name: 'buscar',
           in: 'query',
           description:
-            'Fecha (dd/mm/aaaa, o el comienzo: "24/10") o numero de identificador ("#3"). El dia y el mes de un digito se completan con un cero. Sin texto trae todos.',
+            'Fecha (dd/mm/aaaa, o el comienzo: "24/10") o numero de identificador ("#3"). El dia y el mes de un digito se completan con un cero. Sin texto trae los mas recientes.',
           schema: { type: 'string' },
         },
       ],

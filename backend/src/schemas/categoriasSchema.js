@@ -1,13 +1,5 @@
 const Joi = require('joi');
-
-const nombre = () => Joi.string().trim().label('El nombre');
-
-const esquemaNombre = Joi.object({ nombre: nombre().required() });
-
-const esquemaAlta = Joi.object({ nombre: nombre().required() });
-
-// En la modificacion viajan solo los campos que cambian.
-const esquemaModificacion = Joi.object({ nombre: nombre() });
+const { esquemasNombre } = require('./nombreSchema');
 
 // Aumento del costo de los articulos de una categoria, en porcentaje: mayor a
 // 0 y con decimales. El tope frena un error de tipeo (1000 en vez de 10).
@@ -25,8 +17,6 @@ const esquemaAumento = Joi.object({
 });
 
 module.exports = {
-  esquemaNombre,
-  esquemaAlta,
-  esquemaModificacion,
+  ...esquemasNombre('El nombre'),
   esquemaAumento,
 };

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { listarUsuarios } from '../api/usuarios.js'
+import { useAviso, useListado } from './listado.js'
 import AltaUsuario from '../components/usuarios/AltaUsuario.jsx'
 import ModificarUsuario from '../components/usuarios/ModificarUsuario.jsx'
 import BajaUsuario from '../components/usuarios/BajaUsuario.jsx'
@@ -27,52 +28,23 @@ import {
 // baja se eligen desde la fila del usuario.
 function Usuarios() {
   const { usuario: sesion } = useSesion()
-  const [usuarios, setUsuarios] = useState([])
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState(null)
-  const [version, setVersion] = useState(0)
-  const [busqueda, setBusqueda] = useState('')
-  const [busquedaAplicada, setBusquedaAplicada] = useState('')
+  const {
+    lista: usuarios,
+    cargando,
+    error,
+    busqueda,
+    setBusqueda,
+    busquedaAplicada,
+    recargar,
+  } = useListado(listarUsuarios)
   // Cuadro abierto: { tipo: 'alta' | 'modificar' | 'baja', usuario }.
   const [modal, setModal] = useState(null)
-  const [aviso, setAviso] = useState(null)
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    async function cargarUsuarios() {
-      try {
-        setUsuarios(await listarUsuarios(busquedaAplicada, { signal: controller.signal }))
-        setError(null)
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          setError('No se pudieron cargar los usuarios. Verifica que el backend este corriendo.')
-        }
-      } finally {
-        if (!controller.signal.aborted) setCargando(false)
-      }
-    }
-
-    cargarUsuarios()
-    return () => controller.abort()
-  }, [busquedaAplicada, version])
-
-  // Espera a que el usuario deje de escribir antes de consultar al backend.
-  useEffect(() => {
-    const timer = setTimeout(() => setBusquedaAplicada(busqueda), 300)
-    return () => clearTimeout(timer)
-  }, [busqueda])
-
-  useEffect(() => {
-    if (!aviso) return
-    const timer = setTimeout(() => setAviso(null), 4000)
-    return () => clearTimeout(timer)
-  }, [aviso])
+  const [aviso, setAviso] = useAviso()
 
   function handleExito(mensaje) {
     setModal(null)
     setAviso(mensaje)
-    setVersion((v) => v + 1)
+    recargar()
   }
 
   const cerrarModal = () => setModal(null)

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { listarMovimientos } from '../api/movimientos.js'
+import { useState } from 'react'
+import { LIMITE_MOVIMIENTOS, listarMovimientos } from '../api/movimientos.js'
+import { useAviso, useListado } from './listado.js'
 import EntradaStock from '../components/movimientos/EntradaStock.jsx'
 import Boton from '../components/Boton.jsx'
 import {
@@ -53,56 +54,23 @@ const formatoCantidad = (cantidad) => {
 // modificacion o venta, con el usuario que la hizo (BRD, CB-07). Aca solo se cargan las entradas de stock (FRD,
 // SC004.1). Vienen ordenados del mas nuevo al mas viejo.
 function Movimientos() {
-  const [movimientos, setMovimientos] = useState([])
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState(null)
-  const [version, setVersion] = useState(0)
-  const [busqueda, setBusqueda] = useState('')
-  const [busquedaAplicada, setBusquedaAplicada] = useState('')
+  const {
+    lista: movimientos,
+    cargando,
+    error,
+    busqueda,
+    setBusqueda,
+    busquedaAplicada,
+    recargar,
+  } = useListado(listarMovimientos)
   const [cargandoEntrada, setCargandoEntrada] = useState(false)
-  const [aviso, setAviso] = useState(null)
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    async function cargarMovimientos() {
-      try {
-        setMovimientos(await listarMovimientos(busquedaAplicada, { signal: controller.signal }))
-        setError(null)
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          setError(
-            err.status === 400
-              ? err.message
-              : 'No se pudieron cargar los movimientos. Verifica que el backend este corriendo.',
-          )
-        }
-      } finally {
-        if (!controller.signal.aborted) setCargando(false)
-      }
-    }
-
-    cargarMovimientos()
-    return () => controller.abort()
-  }, [busquedaAplicada, version])
-
-  // Espera a que el usuario deje de escribir antes de consultar al backend.
-  useEffect(() => {
-    const timer = setTimeout(() => setBusquedaAplicada(busqueda), 300)
-    return () => clearTimeout(timer)
-  }, [busqueda])
-
-  useEffect(() => {
-    if (!aviso) return
-    const timer = setTimeout(() => setAviso(null), 4000)
-    return () => clearTimeout(timer)
-  }, [aviso])
+  const [aviso, setAviso] = useAviso()
 
   // Cada entrada registrada recarga la lista, tambien las de "Registrar y
   // cargar otro", que dejan el cuadro abierto.
   function handleEntrada(mensaje) {
     setAviso(mensaje)
-    setVersion((v) => v + 1)
+    recargar()
   }
 
   const buscando = busquedaAplicada.trim() !== ''
@@ -114,9 +82,11 @@ function Movimientos() {
           <h1>Movimientos</h1>
           {!cargando && !error && (
             <p>
-              {buscando
-                ? `${movimientos.length} movimientos encontrados`
-                : `${movimientos.length} movimientos registrados`}
+              {movimientos.length === LIMITE_MOVIMIENTOS
+                ? `Se muestran los ${LIMITE_MOVIMIENTOS} mas recientes: busca por fecha para ver los anteriores`
+                : buscando
+                  ? `${movimientos.length} movimientos encontrados`
+                  : `${movimientos.length} movimientos registrados`}
             </p>
           )}
         </div>

@@ -15,6 +15,15 @@ const FECHAS = {
   updatedAt: fecha('Ultima modificacion'),
 };
 
+// Contrasena de un alta o una modificacion de usuario (schemas/usuariosSchema.js).
+const CONTRASENA_NUEVA = {
+  type: 'string',
+  format: 'password',
+  minLength: 6,
+  pattern: '^\\S+$',
+  description: 'Al menos 6 caracteres, sin espacios',
+};
+
 const ESQUEMAS = {
   Error: {
     type: 'object',
@@ -336,7 +345,7 @@ const ESQUEMAS = {
       apellido: texto(),
       email: { type: 'string', format: 'email', description: 'No se puede repetir' },
       telefono: { type: 'string', pattern: '^\\d{2} \\d{8}$', example: '11 12345678' },
-      contrasena: { type: 'string', format: 'password' },
+      contrasena: CONTRASENA_NUEVA,
       rolId: enteroOpcional('null (o vacio) deja al usuario sin rol'),
     },
   },
@@ -348,7 +357,7 @@ const ESQUEMAS = {
       apellido: texto(),
       email: { type: 'string', format: 'email', description: 'No se puede repetir' },
       telefono: { type: 'string', pattern: '^\\d{2} \\d{8}$' },
-      contrasena: { type: 'string', format: 'password' },
+      contrasena: CONTRASENA_NUEVA,
       rolId: enteroOpcional(),
     },
   },

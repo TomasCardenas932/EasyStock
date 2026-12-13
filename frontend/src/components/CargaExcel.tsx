@@ -5,71 +5,12 @@ import { ApiError } from '../api/http.js'
 import type { FilaExcel } from '../api/productos.js'
 import Boton from './Boton.jsx'
 import { ACCIONES, AYUDA, CAMPO, CONTROL, DESCRIPCION, ERROR_GENERAL, EXITO, FORM } from '../clases.js'
-
-// texto: el valor viaja como texto, por ejemplo el codigo.
-type Columna = { titulo: string; campo: string; obligatoria?: boolean; texto?: boolean }
-
-// Lo que sale de leer el archivo: los errores, o la lista para el backend con
-// la fila del Excel de cada articulo.
-type Leido =
-  | { errores: string[]; productos?: undefined; filas?: undefined }
-  | { errores?: undefined; productos: FilaExcel[]; filas: number[] }
+import { leerFilas, type Columna, type Leido } from './leerFilas.js'
 
 // Errores que se muestran como maximo: el resto se resume en una linea.
 const MAX_ERRORES = 20
 
-const normalizar = (texto: unknown) =>
-  String(texto ?? '')
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim()
-
 const articulos = (cantidad: number) => (cantidad === 1 ? '1 articulo' : `${cantidad} articulos`)
-
-const vacia = (celda: unknown) => celda == null || String(celda).trim() === ''
-
-// Arma la lista que recibe el backend y, en paralelo, la fila del Excel de
-// cada articulo para ubicar los errores. Las columnas se buscan en la primera
-// fila sin importar mayusculas, tildes ni el orden. Las filas vacias se
-// saltean. El backend valida los valores; aca solo se ordenan las columnas.
-const leerFilas = ([encabezado = [], ...datos]: unknown[][], columnas: Columna[]): Leido => {
-  const titulos = encabezado.map(normalizar)
-  const indices: Record<string, number> = Object.fromEntries(
-    columnas.map(({ titulo, campo }) => [campo, titulos.indexOf(titulo)]),
-  )
-  const faltantes = columnas.filter(({ campo, obligatoria }) => obligatoria && indices[campo] < 0)
-  if (faltantes.length > 0) {
-    const nombres = faltantes.map(({ titulo }) => `"${titulo}"`).join(', ')
-    return { errores: [`Falta en la primera fila la columna ${nombres}.`] }
-  }
-
-  const productos: FilaExcel[] = []
-  const filas: number[] = []
-  datos.forEach((fila, posicion) => {
-    const celda = (campo: string) => (indices[campo] < 0 ? null : fila[indices[campo]])
-    if (columnas.every(({ campo }) => vacia(celda(campo)))) return
-
-    // Vacia viaja sin valor (obligatoria) o como null (opcional): el backend
-    // responde "es obligatorio" en vez de "debe ser un numero".
-    productos.push(
-      Object.fromEntries(
-        columnas.map(({ campo, obligatoria, texto }) => {
-          const valor = celda(campo)
-          if (vacia(valor)) return [campo, obligatoria ? undefined : null]
-          return [campo, texto ? String(valor).trim() : valor]
-        }),
-      ),
-    )
-    filas.push(posicion + 2)
-  })
-
-  if (productos.length === 0) {
-    return { errores: ['El archivo no tiene articulos debajo de la primera fila.'] }
-  }
-  return { productos, filas }
-}
 
 // "productos.3.costo" -> "Fila 5: ..." con la fila del Excel de ese articulo.
 const erroresPorFila = (err: ApiError, filas: number[]) => {

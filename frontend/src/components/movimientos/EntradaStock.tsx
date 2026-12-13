@@ -4,7 +4,8 @@ import { listarProductos, type Producto } from '../../api/productos.js'
 import { registrarEntrada } from '../../api/movimientos.js'
 import { ApiError } from '../../api/http.js'
 import { cantidadSugerida, estadoStock } from '../../pages/reposicion.js'
-import '../abm.css'
+import Boton from '../Boton.jsx'
+import { ACCIONES, AYUDA, CAMPO, CONTROL, DESCRIPCION, ERROR, ERROR_GENERAL, EXITO, FORM, GRILLA, OPCIONAL, SPAN } from '../../clases.js'
 
 type NombreCampo = 'articulo' | 'cantidad' | 'referencia'
 type Errores = Partial<Record<NombreCampo, string>>
@@ -182,7 +183,7 @@ const EntradaStock = ({ onClose, onRegistrada }: Props) => {
   const nota = (nombre: NombreCampo) => {
     if (!notas[nombre]) return null
     return (
-      <span id={`${id}-${nombre}-nota`} className={esError(nombre) ? 'form-error' : 'form-ayuda'}>
+      <span id={`${id}-${nombre}-nota`} className={esError(nombre) ? ERROR : AYUDA}>
         {notas[nombre]}
       </span>
     )
@@ -190,22 +191,23 @@ const EntradaStock = ({ onClose, onRegistrada }: Props) => {
 
   return (
     <Modal titulo="Entrada de stock" onClose={onClose}>
-      <form className="abm-form" onSubmit={handleSubmit} noValidate>
-        <p className="form-descripcion">
+      <form className={FORM} onSubmit={handleSubmit} noValidate>
+        <p className={DESCRIPCION}>
           Suma unidades al stock de un articulo, por ejemplo al recibir una factura o un remito.
           Queda registrada en Movimientos.
         </p>
 
         {registrada && (
-          <p className="form-exito" role="status">
+          <p className={EXITO} role="status">
             {registrada.mensaje}
           </p>
         )}
 
-        <div className="form-grid">
-          <div className="form-campo span-6">
+        <div className={GRILLA}>
+          <div className={`${CAMPO} ${SPAN[6]}`}>
             <label htmlFor={`${id}-articulo`}>Articulo</label>
             <input
+              className={CONTROL}
               {...campo('articulo')}
               ref={articuloRef}
               type="text"
@@ -225,14 +227,15 @@ const EntradaStock = ({ onClose, onRegistrada }: Props) => {
             {nota('articulo')}
           </div>
 
-          <div className="form-campo span-2">
+          <div className={`${CAMPO} ${SPAN[2]}`}>
             <label htmlFor={`${id}-actual`}>Stock actual</label>
-            <input id={`${id}-actual`} type="text" value={articulo?.stock ?? ''} disabled />
+            <input className={CONTROL} id={`${id}-actual`} type="text" value={articulo?.stock ?? ''} disabled />
           </div>
 
-          <div className="form-campo span-2">
+          <div className={`${CAMPO} ${SPAN[2]}`}>
             <label htmlFor={`${id}-cantidad`}>Cantidad a sumar</label>
             <input
+              className={CONTROL}
               {...campo('cantidad')}
               type="text"
               inputMode="numeric"
@@ -244,9 +247,10 @@ const EntradaStock = ({ onClose, onRegistrada }: Props) => {
             {nota('cantidad')}
           </div>
 
-          <div className="form-campo span-2">
+          <div className={`${CAMPO} ${SPAN[2]}`}>
             <label htmlFor={`${id}-resultante`}>Stock resultante</label>
             <input
+              className={CONTROL}
               id={`${id}-resultante`}
               type="text"
               value={articulo && cantidadValida ? articulo.stock + Number(cantidad) : ''}
@@ -254,11 +258,12 @@ const EntradaStock = ({ onClose, onRegistrada }: Props) => {
             />
           </div>
 
-          <div className="form-campo span-6">
+          <div className={`${CAMPO} ${SPAN[6]}`}>
             <label htmlFor={`${id}-referencia`}>
-              Referencia <span className="form-opcional">(opcional)</span>
+              Referencia <span className={OPCIONAL}>(opcional)</span>
             </label>
             <input
+              className={CONTROL}
               {...campo('referencia')}
               type="text"
               autoComplete="off"
@@ -273,26 +278,26 @@ const EntradaStock = ({ onClose, onRegistrada }: Props) => {
         </div>
 
         {errorGeneral && (
-          <p className="form-error-general" role="alert">
+          <p className={ERROR_GENERAL} role="alert">
             {errorGeneral}
           </p>
         )}
 
-        <div className="form-acciones">
-          <button type="button" className="btn btn-secundario" onClick={onClose} disabled={guardando}>
+        <div className={ACCIONES}>
+          <Boton type="button" variante="secundario" onClick={onClose} disabled={guardando}>
             Cancelar
-          </button>
-          <button
+          </Boton>
+          <Boton
             type="button"
-            className="btn btn-secundario"
+            variante="secundario"
             onClick={() => registrar(true)}
             disabled={guardando}
           >
             Registrar y cargar otro
-          </button>
-          <button type="submit" className="btn btn-primario" disabled={guardando}>
+          </Boton>
+          <Boton type="submit" variante="primario" disabled={guardando}>
             {guardando ? 'Registrando...' : 'Registrar entrada'}
-          </button>
+          </Boton>
         </div>
       </form>
     </Modal>

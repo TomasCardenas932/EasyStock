@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { TEMA_CLARO, TEMA_OSCURO, elegirTema, temaActual } from '../tema.js'
-import './Topbar.css'
+import { LISTA_MENU, OPCION_MENU } from '../clases.js'
 
 type OpcionMenu = { id: string; path: string; texto: string }
 type Props = {
@@ -27,11 +27,14 @@ const SwitchTema = () => {
       role="switch"
       aria-checked={oscuro}
       aria-label="Modo oscuro"
-      className="topbar-tema"
+      className="group relative h-7 w-[52px] flex-none cursor-pointer rounded-full border border-teal-600 bg-teal-800 p-0 hover:border-mint-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-accent"
       title={oscuro ? 'Pasar a modo claro' : 'Pasar a modo oscuro'}
       onClick={alternar}
     >
-      <span className="topbar-tema-perilla" aria-hidden="true">
+      <span
+        className="absolute top-0.5 left-0.5 grid size-[22px] place-items-center rounded-full bg-sandy-brown text-deep-walnut transition-transform duration-150 group-aria-checked:translate-x-6 group-aria-checked:bg-mint-leaf motion-reduce:transition-none"
+        aria-hidden="true"
+      >
         <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
           {oscuro ? (
             <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
@@ -86,8 +89,11 @@ const Topbar = ({ appName = 'EasyStock', userName, menu = [], onCerrarSesion }: 
 
   const usuario = (
     <>
-      <span className="topbar-user-name">{userName}</span>
-      <span className="topbar-user-avatar" aria-hidden="true">
+      <span className="text-[15px] whitespace-nowrap text-on-accent max-xs:hidden">{userName}</span>
+      <span
+        className="grid size-[34px] place-items-center rounded-full border border-mint-leaf bg-teal-800 text-mint-200"
+        aria-hidden="true"
+      >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
           <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z" />
         </svg>
@@ -96,27 +102,27 @@ const Topbar = ({ appName = 'EasyStock', userName, menu = [], onCerrarSesion }: 
   )
 
   return (
-    <header className="topbar">
-      <span className="topbar-brand">{appName}</span>
+    <header className="sticky top-0 z-10 flex h-(--topbar-height) items-center justify-between gap-4 border-b border-teal-800 bg-accent-strong px-6 text-on-accent max-xs:px-4">
+      <span className="text-xl font-bold tracking-[0.5px] text-mint-leaf">{appName}</span>
 
-      <div className="topbar-acciones">
+      <div className="flex items-center gap-4">
         <SwitchTema />
 
         {userName && (
-          <div className="topbar-user">
+          <div className="flex items-center gap-2.5">
             {conMenu ? (
-              <div className="topbar-menu" ref={menuRef}>
+              <div className="relative" ref={menuRef}>
                 <button
                   ref={botonRef}
                   type="button"
-                  className="topbar-menu-boton"
+                  className="flex cursor-pointer items-center gap-2.5 rounded border border-transparent py-1 pr-1.5 pl-2.5 text-on-accent hover:border-teal-600 hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-accent aria-expanded:border-teal-600 aria-expanded:bg-teal-800"
                   aria-haspopup="menu"
                   aria-expanded={abierto}
                   onClick={() => setAbierto((actual) => !actual)}
                 >
                   {usuario}
                   <svg
-                    className="topbar-menu-flecha"
+                    className="text-mint-200"
                     viewBox="0 0 24 24"
                     width="16"
                     height="16"
@@ -128,13 +134,13 @@ const Topbar = ({ appName = 'EasyStock', userName, menu = [], onCerrarSesion }: 
                 </button>
 
                 {abierto && (
-                  <ul className="topbar-menu-lista" role="menu">
+                  <ul className={`${LISTA_MENU} absolute top-[calc(100%+8px)] right-0`} role="menu">
                     {menu.map((opcion) => (
                       <li key={opcion.id} role="none">
                         <Link
                           role="menuitem"
                           to={opcion.path}
-                          className="topbar-menu-opcion"
+                          className={OPCION_MENU}
                           onClick={() => setAbierto(false)}
                         >
                           {opcion.texto}
@@ -142,14 +148,14 @@ const Topbar = ({ appName = 'EasyStock', userName, menu = [], onCerrarSesion }: 
                       </li>
                     ))}
                     {menu.length > 0 && onCerrarSesion && (
-                      <li role="separator" className="topbar-menu-separador" />
+                      <li role="separator" className="my-1.5 h-px bg-line" />
                     )}
                     {onCerrarSesion && (
                       <li role="none">
                         <button
                           type="button"
                           role="menuitem"
-                          className="topbar-menu-opcion topbar-menu-salir"
+                          className={OPCION_MENU}
                           onClick={() => {
                             setAbierto(false)
                             onCerrarSesion()

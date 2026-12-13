@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import CargaExcel from '../CargaExcel.jsx'
 import { importarProductos, type FilaExcel } from '../../api/productos.js'
 import { listarProveedores, type Proveedor } from '../../api/proveedores.js'
+import { CAMPO, CONTROL, ERROR } from '../../clases.js'
 
 // El precio al publico es opcional: la columna puede no estar.
 const COLUMNAS = [
@@ -62,9 +63,10 @@ const ImportarProductos = ({ onClose, onExito }: Props) => {
       onClose={onClose}
       onExito={onExito}
     >
-      <div className="form-campo">
+      <div className={CAMPO}>
         <label htmlFor={id}>Proveedor de los articulos</label>
         <select
+          className={CONTROL}
           id={id}
           value={proveedorId}
           onChange={(event) => setProveedorId(event.target.value)}
@@ -80,7 +82,7 @@ const ImportarProductos = ({ onClose, onExito }: Props) => {
           ))}
         </select>
         {errorProveedores && (
-          <span id={`${id}-error`} className="form-error">
+          <span id={`${id}-error`} className={ERROR}>
             {errorProveedores}
           </span>
         )}

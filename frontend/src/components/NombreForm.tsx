@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { ApiError } from '../api/http.js'
-import './abm.css'
+import Boton from './Boton.jsx'
+import { ACCIONES, CAMPO, CONTROL, ERROR, ERROR_GENERAL, FORM, GRILLA, OPCIONAL, SPAN } from '../clases.js'
 
 // Lo unico que guardan proveedores y categorias.
 type Datos = { nombre: string }
@@ -82,18 +83,19 @@ const NombreForm = ({ registro, placeholder, textoGuardar, onGuardar, onCancelar
   }
 
   return (
-    <form ref={formRef} className="abm-form" onSubmit={handleSubmit} noValidate>
-      <div className="form-grid">
+    <form ref={formRef} className={FORM} onSubmit={handleSubmit} noValidate>
+      <div className={GRILLA}>
         {CAMPOS.map((campo) => {
           const id = `nombre-form-${campo.name}`
           const error = errores[campo.name]
           return (
-            <div key={campo.name} className={`form-campo span-${campo.span}`}>
+            <div key={campo.name} className={`${CAMPO} ${SPAN[campo.span]}`}>
               <label htmlFor={id}>
                 {campo.label}
-                {campo.opcional && <span className="form-opcional"> (opcional)</span>}
+                {campo.opcional && <span className={OPCIONAL}> (opcional)</span>}
               </label>
               <input
+                className={CONTROL}
                 id={id}
                 name={campo.name}
                 type="text"
@@ -107,7 +109,7 @@ const NombreForm = ({ registro, placeholder, textoGuardar, onGuardar, onCancelar
                 data-autofocus={campo.name === CAMPOS[0].name ? '' : undefined}
               />
               {error && (
-                <span id={`${id}-error`} className="form-error">
+                <span id={`${id}-error`} className={ERROR}>
                   {error}
                 </span>
               )}
@@ -117,18 +119,18 @@ const NombreForm = ({ registro, placeholder, textoGuardar, onGuardar, onCancelar
       </div>
 
       {errorGeneral && (
-        <p className="form-error-general" role="alert">
+        <p className={ERROR_GENERAL} role="alert">
           {errorGeneral}
         </p>
       )}
 
-      <div className="form-acciones">
-        <button type="button" className="btn btn-secundario" onClick={onCancelar} disabled={guardando}>
+      <div className={ACCIONES}>
+        <Boton type="button" variante="secundario" onClick={onCancelar} disabled={guardando}>
           Cancelar
-        </button>
-        <button type="submit" className="btn btn-primario" disabled={guardando}>
+        </Boton>
+        <Boton type="submit" variante="primario" disabled={guardando}>
           {guardando ? 'Guardando...' : textoGuardar}
-        </button>
+        </Boton>
       </div>
     </form>
   )

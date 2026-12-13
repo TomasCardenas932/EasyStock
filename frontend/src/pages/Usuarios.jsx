@@ -4,8 +4,22 @@ import AltaUsuario from '../components/usuarios/AltaUsuario.jsx'
 import ModificarUsuario from '../components/usuarios/ModificarUsuario.jsx'
 import BajaUsuario from '../components/usuarios/BajaUsuario.jsx'
 import { useSesion } from '../sesion/SesionContext.js'
-import './Catalogo.css'
-import './Usuarios.css'
+import Boton from '../components/Boton.jsx'
+import {
+  AVISO,
+  BOTONES,
+  BUSCADOR,
+  BUSCADOR_INPUT,
+  ENCABEZADO,
+  ESTADO,
+  ESTADO_ERROR,
+  LIMPIAR,
+  LISTADO,
+  PANTALLA,
+  TABLA,
+  TD,
+  TH,
+} from '../clases.js'
 
 // SC005 - Administracion de usuarios (FRD, AR-11): alta, modificacion y baja
 // de los usuarios y el rol de cada uno. Se abre desde el menu del usuario, con
@@ -65,8 +79,8 @@ function Usuarios() {
   const buscando = busquedaAplicada.trim() !== ''
 
   return (
-    <section className="catalogo">
-      <header className="catalogo-header">
+    <section className={PANTALLA}>
+      <header className={ENCABEZADO}>
         <div>
           <h1>Usuarios</h1>
           {!cargando && !error && (
@@ -78,22 +92,19 @@ function Usuarios() {
           )}
         </div>
 
-        <div className="catalogo-acciones">
-          <button
-            type="button"
-            className="btn btn-primario"
-            onClick={() => setModal({ tipo: 'alta' })}
-          >
+        <div className={BOTONES}>
+          <Boton type="button" variante="primario" onClick={() => setModal({ tipo: 'alta' })}>
             + Alta
-          </button>
+          </Boton>
         </div>
       </header>
 
-      <div className="catalogo-buscador">
+      <div className={BUSCADOR}>
         <label className="sr-only" htmlFor="buscador-usuarios">
           Buscar usuarios
         </label>
         <input
+          className={`${BUSCADOR_INPUT} max-w-[420px]`}
           id="buscador-usuarios"
           type="search"
           autoComplete="off"
@@ -102,26 +113,22 @@ function Usuarios() {
           onChange={(e) => setBusqueda(e.target.value)}
         />
         {busqueda && (
-          <button
-            type="button"
-            className="catalogo-buscador-limpiar"
-            onClick={() => setBusqueda('')}
-          >
+          <button type="button" className={LIMPIAR} onClick={() => setBusqueda('')}>
             Limpiar
           </button>
         )}
       </div>
 
-      <div className="catalogo-aviso" role="status">
+      <div className={AVISO} role="status">
         {aviso}
       </div>
 
-      {cargando && <p className="catalogo-estado">Cargando usuarios...</p>}
+      {cargando && <p className={ESTADO}>Cargando usuarios...</p>}
 
-      {error && <p className="catalogo-estado is-error">{error}</p>}
+      {error && <p className={ESTADO_ERROR}>{error}</p>}
 
       {!cargando && !error && usuarios.length === 0 && (
-        <p className="catalogo-estado">
+        <p className={ESTADO}>
           {buscando
             ? `Ningun usuario coincide con "${busquedaAplicada}".`
             : 'No hay usuarios cargados.'}
@@ -129,16 +136,16 @@ function Usuarios() {
       )}
 
       {!cargando && !error && usuarios.length > 0 && (
-        <div className="tabla-contenedor catalogo-tabla">
-          <table className="tabla">
-            <thead>
+        <div className={LISTADO}>
+          <table className={TABLA}>
+            <thead className="sticky top-0 z-1">
               <tr>
-                <th>Apellido</th>
-                <th>Nombre</th>
-                <th>Email</th>
-                <th>Telefono</th>
-                <th>Rol</th>
-                <th>
+                <th className={TH}>Apellido</th>
+                <th className={TH}>Nombre</th>
+                <th className={TH}>Email</th>
+                <th className={TH}>Telefono</th>
+                <th className={TH}>Rol</th>
+                <th className={TH}>
                   <span className="sr-only">Acciones</span>
                 </th>
               </tr>
@@ -149,32 +156,35 @@ function Usuarios() {
                 const propio = usuario.id === sesion.id
                 return (
                   <tr key={usuario.id}>
-                    <td>{usuario.apellido}</td>
-                    <td>
+                    <td className={TD}>{usuario.apellido}</td>
+                    <td className={TD}>
                       {usuario.nombre}
-                      {propio && <span className="usuarios-propio">(vos)</span>}
+                      {propio && <span className="ml-1.5 text-[13px] text-muted">(vos)</span>}
                     </td>
-                    <td>{usuario.email}</td>
-                    <td>{usuario.telefono}</td>
-                    <td>{usuario.rol?.nombre ?? 'Sin rol'}</td>
-                    <td>
-                      <div className="usuarios-acciones">
-                        <button
+                    <td className={TD}>{usuario.email}</td>
+                    <td className={TD}>{usuario.telefono}</td>
+                    <td className={TD}>{usuario.rol?.nombre ?? 'Sin rol'}</td>
+                    <td className={TD}>
+                      {/* Botones de cada fila, mas chicos que los del encabezado. */}
+                      <div className="flex justify-end gap-2">
+                        <Boton
                           type="button"
-                          className="btn btn-secundario"
+                          variante="secundario"
+                          tamano="chico"
                           onClick={() => setModal({ tipo: 'modificar', usuario })}
                         >
                           Modificar
-                        </button>
-                        <button
+                        </Boton>
+                        <Boton
                           type="button"
-                          className="btn btn-secundario"
+                          variante="secundario"
+                          tamano="chico"
                           onClick={() => setModal({ tipo: 'baja', usuario })}
                           disabled={propio}
                           title={propio ? 'No podes darte de baja a vos mismo' : undefined}
                         >
                           Baja
-                        </button>
+                        </Boton>
                       </div>
                     </td>
                   </tr>

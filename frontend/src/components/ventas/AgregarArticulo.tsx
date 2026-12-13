@@ -2,7 +2,8 @@ import { useState, type KeyboardEvent, type SubmitEvent } from 'react'
 import Modal from '../Modal.jsx'
 import type { Producto } from '../../api/productos.js'
 import { formatoPrecio } from '../../pages/entidades.js'
-import '../abm.css'
+import Boton from '../Boton.jsx'
+import { ACCIONES, CAMPO, CONTROL, ERROR, FORM, RESUMEN } from '../../clases.js'
 
 const CAMPO_CANTIDAD = 'agregar-cantidad'
 
@@ -38,10 +39,10 @@ const AgregarArticulo = ({ articulo, onClose, onConfirmar }: Props) => {
 
   return (
     <Modal titulo="Agregar articulo" onClose={onClose}>
-      <form className="abm-form" onSubmit={handleSubmit} noValidate>
-        <dl className="abm-resumen">
+      <form className={FORM} onSubmit={handleSubmit} noValidate>
+        <dl className={RESUMEN}>
           <dt>Codigo</dt>
-          <dd className="mono">{articulo.codigo}</dd>
+          <dd className="font-mono">{articulo.codigo}</dd>
           <dt>Nombre</dt>
           <dd>{articulo.nombre}</dd>
           <dt>Precio</dt>
@@ -54,9 +55,10 @@ const AgregarArticulo = ({ articulo, onClose, onConfirmar }: Props) => {
           </dd>
         </dl>
 
-        <div className="form-campo">
+        <div className={CAMPO}>
           <label htmlFor={CAMPO_CANTIDAD}>Cantidad</label>
           <input
+            className={CONTROL}
             id={CAMPO_CANTIDAD}
             type="number"
             inputMode="numeric"
@@ -74,19 +76,19 @@ const AgregarArticulo = ({ articulo, onClose, onConfirmar }: Props) => {
             data-autofocus
           />
           {error && (
-            <span id={`${CAMPO_CANTIDAD}-error`} className="form-error">
+            <span id={`${CAMPO_CANTIDAD}-error`} className={ERROR}>
               {error}
             </span>
           )}
         </div>
 
-        <div className="form-acciones">
-          <button type="button" className="btn btn-secundario" onClick={onClose}>
+        <div className={ACCIONES}>
+          <Boton type="button" variante="secundario" onClick={onClose}>
             Cancelar
-          </button>
-          <button type="submit" className="btn btn-primario">
+          </Boton>
+          <Boton type="submit" variante="primario">
             Agregar
-          </button>
+          </Boton>
         </div>
       </form>
     </Modal>

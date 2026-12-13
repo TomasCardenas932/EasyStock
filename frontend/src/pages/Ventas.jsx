@@ -4,8 +4,37 @@ import { registrarVenta } from '../api/ventas.js'
 import AgregarArticulo from '../components/ventas/AgregarArticulo.jsx'
 import iconoCarrito from '../media/carro-de-la-compra.png'
 import { formatoPesos, formatoPrecio } from './entidades.js'
-import './Catalogo.css'
-import './Ventas.css'
+import Boton from '../components/Boton.jsx'
+import {
+  BUSCADOR_INPUT,
+  CONTENEDOR,
+  ESTADO,
+  ESTADO_ERROR,
+  FILA,
+  LIMPIAR,
+  MONO,
+  NUM,
+  TABLA,
+  TD,
+  TH,
+  TH_NUM,
+} from '../clases.js'
+
+// Comun a las dos tablas: si no entran, scrollean dentro de su caja.
+const CAJA = `${CONTENEDOR} min-h-0 flex-1 overflow-y-auto`
+
+// Fila elegida: fondo marcado y barra a la izquierda, como el item activo de
+// la sidebar.
+const ELEGIDA =
+  'in-aria-selected:bg-accent-soft in-aria-selected:font-semibold in-aria-selected:text-accent-text first:in-aria-selected:shadow-[inset_3px_0_0_var(--accent-indicator)]'
+
+// La columna derecha es angosta: celdas mas compactas para que entren sin
+// scroll horizontal.
+const TH_CHICO =
+  'bg-accent-strong px-2.5 py-2 text-[13px] font-semibold tracking-[0.3px] whitespace-nowrap text-on-accent'
+const TD_CHICO = `${FILA} px-2.5 py-2 whitespace-nowrap`
+
+const TITULO = 'mb-2 block text-sm font-semibold text-fg'
 
 // Listado de consulta para el mostrador: solo lo que hace falta para vender.
 function Ventas() {
@@ -141,15 +170,17 @@ function Ventas() {
   )
 
   return (
-    <section className="ventas">
-      <div className="ventas-principal">
-        <div className="ventas-listado">
-          {cargando && <p className="catalogo-estado">Cargando articulos...</p>}
+    <section className="flex items-start gap-6 max-md:flex-col max-md:items-stretch">
+      {/* Columna izquierda: listado de articulos y, debajo, el boton para
+          registrar la venta. */}
+      <div className="flex min-w-0 flex-[0_0_60%] flex-col gap-6 max-md:basis-auto">
+        <div className="flex max-h-[calc((100vh-var(--topbar-height))*0.75)] flex-col">
+          {cargando && <p className={ESTADO}>Cargando articulos...</p>}
 
-          {error && <p className="catalogo-estado is-error">{error}</p>}
+          {error && <p className={ESTADO_ERROR}>{error}</p>}
 
           {!cargando && !error && articulos.length === 0 && (
-            <p className="catalogo-estado">
+            <p className={ESTADO}>
               {buscando
                 ? `Ningun articulo coincide con "${busquedaAplicada}".`
                 : 'No hay articulos cargados.'}
@@ -157,28 +188,31 @@ function Ventas() {
           )}
 
           {!cargando && !error && articulos.length > 0 && (
-            <div className="tabla-contenedor ventas-tabla ventas-lista">
-              <table className="tabla">
-                <thead>
+            <div className={CAJA}>
+              <table className={TABLA}>
+                <thead className="sticky top-0 z-1">
                   <tr>
-                    <th>Codigo</th>
-                    <th>Nombre</th>
-                    <th className="num">Precio publico</th>
+                    <th className={TH}>Codigo</th>
+                    <th className={TH}>Nombre</th>
+                    <th className={TH_NUM}>Precio publico</th>
                   </tr>
                 </thead>
                 <tbody>
                   {articulos.map((articulo) => (
                     <tr
                       key={articulo.id}
-                      className={articulo.id === seleccionadoId ? 'is-seleccionado' : undefined}
+                      className="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                       tabIndex={0}
                       aria-selected={articulo.id === seleccionadoId}
                       onClick={() => alternarSeleccion(articulo.id)}
                       onKeyDown={(e) => handleTeclaFila(e, articulo.id)}
                     >
-                      <td className="mono">{articulo.codigo}</td>
-                      <td className="ventas-nombre">{articulo.nombre}</td>
-                      <td className="num">{formatoPrecio(articulo.precioPublico)}</td>
+                      <td className={`${TD} ${MONO} ${ELEGIDA}`}>{articulo.codigo}</td>
+                      {/* Los nombres largos bajan de linea en vez de forzar scroll horizontal. */}
+                      <td className={`${FILA} px-4 py-3 ${ELEGIDA}`}>{articulo.nombre}</td>
+                      <td className={`${TD} ${NUM} ${ELEGIDA}`}>
+                        {formatoPrecio(articulo.precioPublico)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -187,34 +221,45 @@ function Ventas() {
           )}
         </div>
 
-        <div className="ventas-registrar">
+        <div className="flex flex-wrap items-center justify-end gap-4">
           {resultado && (
             <p
-              className={`ventas-registrar-resultado${resultado.tipo === 'error' ? ' is-error' : ''}`}
+              // El mensaje toma el ancho que deja el boton, para no empujarlo a otra fila.
+              className={`flex-[1_1_200px] px-3.5 py-2.5 text-sm font-semibold ${
+                resultado.tipo === 'error'
+                  ? 'border-l-4 border-danger bg-danger-soft text-fg'
+                  : 'rounded-md bg-accent text-on-accent'
+              }`}
               role={resultado.tipo === 'error' ? 'alert' : 'status'}
             >
               {resultado.texto}
             </p>
           )}
-          <button
+          <Boton
             type="button"
-            className="btn btn-primario ventas-registrar-boton"
+            variante="primario"
+            tamano="grande"
             onClick={handleRegistrar}
             disabled={agregados.length === 0 || registrando}
           >
-            <img src={iconoCarrito} alt="" className="ventas-registrar-icono" />
+            {/* El PNG es negro sobre transparente: se invierte para que se vea
+                blanco sobre el fondo verde del boton. */}
+            <img src={iconoCarrito} alt="" className="size-[22px] invert" />
             {registrando ? 'Registrando...' : 'Registrar venta'}
-          </button>
+          </Boton>
         </div>
       </div>
 
-      <div className="ventas-lateral">
-        <div className="ventas-buscador">
-          <label className="ventas-titulo" htmlFor="ventas-buscar">
+      {/* Columna derecha: buscador arriba y articulos agregados debajo. En
+          pantallas angostas pasa arriba del listado. */}
+      <div className="flex h-[calc((100vh-var(--topbar-height))*0.75)] min-w-0 flex-1 flex-col gap-6 max-md:-order-1 max-md:h-auto max-md:max-h-[calc((100vh-var(--topbar-height))*0.75)]">
+        <div className="rounded-md border border-line bg-surface p-4">
+          <label className={TITULO} htmlFor="ventas-buscar">
             Buscar articulo
           </label>
-          <div className="catalogo-buscador">
+          <div className="flex flex-wrap gap-2">
             <input
+              className={`${BUSCADOR_INPUT} min-w-0`}
               id="ventas-buscar"
               type="search"
               autoComplete="off"
@@ -223,55 +268,61 @@ function Ventas() {
               onChange={(e) => setBusqueda(e.target.value)}
             />
             {busqueda && (
-              <button
-                type="button"
-                className="catalogo-buscador-limpiar"
-                onClick={() => setBusqueda('')}
-              >
+              <button type="button" className={LIMPIAR} onClick={() => setBusqueda('')}>
                 Limpiar
               </button>
             )}
           </div>
         </div>
 
-        <div className="ventas-agregados">
-          <h2 className="ventas-titulo">Articulos agregados</h2>
+        {/* Ocupa todo el alto que deja el buscador: la tabla se estira y el total
+            queda siempre al fondo de la columna. */}
+        <div className="flex min-h-0 flex-1 flex-col">
+          <h2 className={TITULO}>Articulos agregados</h2>
 
           {/* La caja se muestra siempre, aunque este vacia, para que llegue
               hasta el total sin dejar un hueco en la columna. */}
-          <div className="tabla-contenedor ventas-tabla">
-            <table className="tabla">
-              <thead>
+          <div className={CAJA}>
+            <table className="w-full border-collapse text-[13px]">
+              <thead className="sticky top-0 z-1">
                 <tr>
-                  <th>Codigo</th>
-                  <th>Nombre</th>
-                  <th className="num">Cant.</th>
-                  <th className="num">Precio</th>
+                  <th className={`${TH_CHICO} text-left`}>Codigo</th>
+                  <th className={`${TH_CHICO} text-left`}>Nombre</th>
+                  <th className={`${TH_CHICO} text-right`}>Cant.</th>
+                  <th className={`${TH_CHICO} text-right`}>Precio</th>
                 </tr>
               </thead>
               <tbody>
                 {agregados.map((agregado) => (
                   <tr key={agregado.id}>
-                    <td className="mono">{agregado.codigo}</td>
-                    <td className="ventas-nombre" title={agregado.nombre}>
+                    <td className={`${TD_CHICO} ${MONO}`}>{agregado.codigo}</td>
+                    {/* El nombre toma el ancho que sobra y se corta con "..." para que
+                        codigo, cantidad y precio siempre se vean. El nombre completo
+                        queda en el title. */}
+                    <td className={`${FILA} w-full max-w-0 truncate px-2.5 py-2`} title={agregado.nombre}>
                       {agregado.nombre}
                     </td>
-                    <td className="num">{agregado.cantidad}</td>
-                    <td className="num">{formatoPrecio(agregado.precioPublico)}</td>
+                    <td className={`${TD_CHICO} ${NUM}`}>{agregado.cantidad}</td>
+                    <td className={`${TD_CHICO} ${NUM}`}>{formatoPrecio(agregado.precioPublico)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             {agregados.length === 0 && (
-              <p className="ventas-agregados-vacio">
+              <p className="p-4 text-center text-sm">
                 Selecciona un articulo y apreta Enter para agregarlo.
               </p>
             )}
           </div>
 
-          <div className="ventas-total" role="status">
-            <span className="ventas-total-etiqueta">Total</span>
-            <span className="ventas-total-monto">{formatoPesos.format(total)}</span>
+          <div
+            className="mt-3 flex shrink-0 items-baseline justify-between gap-4 rounded-md bg-accent-strong px-4 py-3.5 text-on-accent"
+            role="status"
+          >
+            <span className="text-sm font-semibold tracking-[0.3px]">Total</span>
+            {/* mint-leaf sobre stormy-teal llega al contraste de texto grande, no al
+                de texto comun: sirve para el monto pero no para la etiqueta. */}
+            <span className="text-[22px] font-bold text-mint-leaf tabular-nums">{formatoPesos.format(total)}</span>
           </div>
         </div>
       </div>

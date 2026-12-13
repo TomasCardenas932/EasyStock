@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react'
-import './abm.css'
+import Boton from './Boton.jsx'
+import { ACCIONES, CAMPO, CONTROL, DESCRIPCION, ERROR, FORM } from '../clases.js'
 
 // T: lo que devuelve obtener (el registro encontrado).
 type Props<T> = {
@@ -50,12 +51,13 @@ const BuscarPorClave = <T,>({
   }
 
   return (
-    <form className="abm-form" onSubmit={handleSubmit} noValidate>
-      <p className="form-descripcion">{descripcion}</p>
+    <form className={FORM} onSubmit={handleSubmit} noValidate>
+      <p className={DESCRIPCION}>{descripcion}</p>
 
-      <div className="form-campo">
+      <div className={CAMPO}>
         <label htmlFor={id}>{etiqueta}</label>
         <input
+          className={CONTROL}
           ref={inputRef}
           id={id}
           type="text"
@@ -72,19 +74,19 @@ const BuscarPorClave = <T,>({
           data-autofocus=""
         />
         {error && (
-          <span id={`${id}-error`} className="form-error">
+          <span id={`${id}-error`} className={ERROR}>
             {error}
           </span>
         )}
       </div>
 
-      <div className="form-acciones">
-        <button type="button" className="btn btn-secundario" onClick={onCancelar} disabled={buscando}>
+      <div className={ACCIONES}>
+        <Boton type="button" variante="secundario" onClick={onCancelar} disabled={buscando}>
           Cancelar
-        </button>
-        <button type="submit" className="btn btn-primario" disabled={buscando}>
+        </Boton>
+        <Boton type="submit" variante="primario" disabled={buscando}>
           {buscando ? 'Buscando...' : 'Buscar'}
-        </button>
+        </Boton>
       </div>
     </form>
   )

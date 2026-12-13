@@ -1,5 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import './MenuDesplegable.css'
+import { LISTA_MENU, OPCION_MENU, claseBoton } from '../clases.js'
+
+// Boton de tres puntos: el menu de cada fila de una tabla.
+const PUNTOS =
+  'inline-grid size-8 cursor-pointer place-items-center rounded-md p-0 text-muted hover:bg-line hover:text-fg aria-expanded:bg-line aria-expanded:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
 
 const FLECHA = 'M7 10l5 5 5-5H7Z'
 const TRES_PUNTOS =
@@ -62,11 +66,11 @@ const MenuDesplegable = ({ texto, etiqueta, opciones }: Props) => {
   }, [abierto])
 
   return (
-    <div className="menu-desplegable" ref={menuRef}>
+    <div className="relative" ref={menuRef}>
       <button
         ref={botonRef}
         type="button"
-        className={texto ? 'btn btn-secundario menu-desplegable-boton' : 'menu-desplegable-puntos'}
+        className={texto ? claseBoton('secundario') : PUNTOS}
         aria-label={texto ? undefined : etiqueta}
         aria-haspopup="menu"
         aria-expanded={abierto}
@@ -85,13 +89,13 @@ const MenuDesplegable = ({ texto, etiqueta, opciones }: Props) => {
       </button>
 
       {abierto && (
-        <ul ref={listaRef} className="menu-desplegable-lista" role="menu">
+        <ul ref={listaRef} className={`${LISTA_MENU} fixed`} role="menu">
           {opciones.map((opcion) => (
             <li key={opcion.texto} role="none">
               <button
                 type="button"
                 role="menuitem"
-                className="menu-desplegable-opcion"
+                className={OPCION_MENU}
                 onClick={() => {
                   setAbierto(false)
                   opcion.onClick()

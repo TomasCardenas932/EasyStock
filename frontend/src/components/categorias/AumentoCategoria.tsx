@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react'
 import Modal from '../Modal.jsx'
 import { ApiError } from '../../api/http.js'
 import { aumentarCostoCategoria, type Categoria } from '../../api/categorias.js'
-import '../abm.css'
+import Boton from '../Boton.jsx'
+import { ACCIONES, AYUDA, CAMPO, CONTROL, DESCRIPCION, ERROR, ERROR_GENERAL, FORM, GRILLA, RESUMEN, SPAN } from '../../clases.js'
 
 // Hasta dos decimales, con coma o con punto: 10, 7,5 o 12.25.
 const PORCENTAJE = /^\d+([.,]\d{1,2})?$/
@@ -59,8 +60,8 @@ const AumentoCategoria = ({ seleccionado: categoria, onClose, onExito }: Props) 
 
   return (
     <Modal titulo="Aumentar costo" onClose={onClose}>
-      <form className="abm-form" onSubmit={handleSubmit} noValidate>
-        <dl className="abm-resumen">
+      <form className={FORM} onSubmit={handleSubmit} noValidate>
+        <dl className={RESUMEN}>
           <dt>Categoria</dt>
           <dd>{categoria.nombre}</dd>
           <dt>Articulos</dt>
@@ -68,14 +69,15 @@ const AumentoCategoria = ({ seleccionado: categoria, onClose, onExito }: Props) 
         </dl>
 
         {sinArticulos ? (
-          <p className="form-descripcion">
+          <p className={DESCRIPCION}>
             Esta categoria no tiene articulos: no hay costos para aumentar.
           </p>
         ) : (
-          <div className="form-grid">
-            <div className="form-campo span-6">
+          <div className={GRILLA}>
+            <div className={`${CAMPO} ${SPAN[6]}`}>
               <label htmlFor={id}>Porcentaje de aumento</label>
               <input
+                className={CONTROL}
                 id={id}
                 type="text"
                 inputMode="decimal"
@@ -91,12 +93,12 @@ const AumentoCategoria = ({ seleccionado: categoria, onClose, onExito }: Props) 
                 aria-describedby={error ? `${id}-ayuda ${id}-error` : `${id}-ayuda`}
                 data-autofocus=""
               />
-              <span id={`${id}-ayuda`} className="form-ayuda">
+              <span id={`${id}-ayuda`} className={AYUDA}>
                 Sube el costo de cada articulo de la categoria, redondeado a pesos enteros. El
                 precio publico no cambia.
               </span>
               {error && (
-                <span id={`${id}-error`} className="form-error">
+                <span id={`${id}-error`} className={ERROR}>
                   {error}
                 </span>
               )}
@@ -105,24 +107,24 @@ const AumentoCategoria = ({ seleccionado: categoria, onClose, onExito }: Props) 
         )}
 
         {errorGeneral && (
-          <p className="form-error-general" role="alert">
+          <p className={ERROR_GENERAL} role="alert">
             {errorGeneral}
           </p>
         )}
 
-        <div className="form-acciones">
-          <button
+        <div className={ACCIONES}>
+          <Boton
             type="button"
-            className="btn btn-secundario"
+            variante="secundario"
             onClick={onClose}
             disabled={guardando}
           >
             {sinArticulos ? 'Cerrar' : 'Cancelar'}
-          </button>
+          </Boton>
           {!sinArticulos && (
-            <button type="submit" className="btn btn-primario" disabled={guardando}>
+            <Boton type="submit" variante="primario" disabled={guardando}>
               {guardando ? 'Aumentando...' : 'Aumentar costo'}
-            </button>
+            </Boton>
           )}
         </div>
       </form>

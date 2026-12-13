@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import Modal from '../Modal.jsx'
 import BuscarProducto from './BuscarProducto.jsx'
 import { eliminarProducto, type Producto } from '../../api/productos.js'
-import '../abm.css'
+import Boton from '../Boton.jsx'
+import { ACCIONES, ADVERTENCIA, DESCRIPCION, ERROR_GENERAL, FORM, RESUMEN } from '../../clases.js'
 
 type ConfirmarProps = {
   producto: Producto
@@ -32,12 +33,12 @@ const ConfirmarBaja = ({ producto, onVolver, onConfirmar }: ConfirmarProps) => {
   }
 
   return (
-    <div className="abm-form">
-      <p className="form-descripcion">Vas a dar de baja el siguiente articulo:</p>
+    <div className={FORM}>
+      <p className={DESCRIPCION}>Vas a dar de baja el siguiente articulo:</p>
 
-      <dl className="abm-resumen">
+      <dl className={RESUMEN}>
         <dt>Codigo</dt>
-        <dd className="mono">{producto.codigo}</dd>
+        <dd className="font-mono">{producto.codigo}</dd>
         <dt>Nombre</dt>
         <dd>{producto.nombre}</dd>
         <dt>Proveedor</dt>
@@ -46,29 +47,29 @@ const ConfirmarBaja = ({ producto, onVolver, onConfirmar }: ConfirmarProps) => {
         <dd>{producto.stock}</dd>
       </dl>
 
-      <p className="baja-advertencia">
+      <p className={ADVERTENCIA}>
         Esta accion no se puede deshacer. ¿Confirmas la baja?
       </p>
 
       {error && (
-        <p className="form-error-general" role="alert">
+        <p className={ERROR_GENERAL} role="alert">
           {error}
         </p>
       )}
 
-      <div className="form-acciones">
-        <button
+      <div className={ACCIONES}>
+        <Boton
           ref={volverRef}
           type="button"
-          className="btn btn-secundario"
+          variante="secundario"
           onClick={onVolver}
           disabled={eliminando}
         >
           Volver
-        </button>
-        <button type="button" className="btn btn-primario" onClick={handleConfirmar} disabled={eliminando}>
+        </Boton>
+        <Boton type="button" variante="primario" onClick={handleConfirmar} disabled={eliminando}>
           {eliminando ? 'Dando de baja...' : 'Confirmar baja'}
-        </button>
+        </Boton>
       </div>
     </div>
   )

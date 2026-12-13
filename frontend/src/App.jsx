@@ -6,7 +6,6 @@ import ConPermiso from './components/ConPermiso.jsx'
 import Login from './pages/Login.jsx'
 import PANTALLAS, { MENU_USUARIO } from './pages/pantallas.js'
 import { useSesion } from './sesion/SesionContext.js'
-import './App.css'
 
 // Estructura de las pantallas con sesion: encabezado con el nombre del
 // empleado (FRD, CA-10), barra lateral y la pantalla elegida. El menu del
@@ -16,7 +15,7 @@ function Principal() {
   const menu = MENU_USUARIO.filter((pantalla) => permisos.includes(pantalla.label))
 
   return (
-    <div className="app">
+    <div className="flex min-h-screen flex-col bg-page">
       <Topbar
         appName="EasyStock"
         userName={`${usuario.nombre} ${usuario.apellido}`}
@@ -24,10 +23,10 @@ function Principal() {
         onCerrarSesion={cerrar}
       />
 
-      <div className="app-body">
+      <div className="flex min-h-[calc(100vh-var(--topbar-height))] flex-1 items-stretch max-md:flex-col">
         <Sidebar permisos={permisos} />
 
-        <main className="app-content">
+        <main className="min-w-0 flex-1 p-8 max-md:px-4 max-md:py-6">
           <Outlet />
         </main>
       </div>

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 
 import { ApiError } from '../../api/http.js'
 import { listarRoles, type Rol } from '../../api/roles.js'
 import type { DatosUsuario, Usuario } from '../../api/usuarios.js'
-import '../abm.css'
+import Boton from '../Boton.jsx'
+import { ACCIONES, AYUDA, CAMPO, CONTROL, ERROR, ERROR_GENERAL, FORM, GRILLA, OPCIONAL, SPAN } from '../../clases.js'
 
 // Mismo formato que valida el backend: codigo de area de 2 digitos, un
 // espacio y 8 digitos de numero.
@@ -127,6 +128,7 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
   const campo = (name: keyof Valores, ayuda?: string | null) => {
     return {
       id: `usuario-${name}`,
+      className: CONTROL,
       name,
       value: valores[name],
       onChange: handleChange,
@@ -139,7 +141,7 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
     const texto = errores[name] ?? ayuda
     if (!texto) return null
     return (
-      <span id={`usuario-${name}-nota`} className={errores[name] ? 'form-error' : 'form-ayuda'}>
+      <span id={`usuario-${name}-nota`} className={errores[name] ? ERROR : AYUDA}>
         {texto}
       </span>
     )
@@ -150,9 +152,9 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
   const ayudaContrasena = contrasenaOpcional ? 'Dejala vacia para no cambiarla.' : null
 
   return (
-    <form ref={formRef} className="abm-form" onSubmit={handleSubmit} noValidate>
-      <div className="form-grid">
-        <div className="form-campo span-2">
+    <form ref={formRef} className={FORM} onSubmit={handleSubmit} noValidate>
+      <div className={GRILLA}>
+        <div className={`${CAMPO} ${SPAN[2]}`}>
           <label htmlFor="usuario-nombre">Nombre</label>
           <input
             {...campo('nombre')}
@@ -165,7 +167,7 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
           {nota('nombre')}
         </div>
 
-        <div className="form-campo span-2">
+        <div className={`${CAMPO} ${SPAN[2]}`}>
           <label htmlFor="usuario-apellido">Apellido</label>
           <input
             {...campo('apellido')}
@@ -177,7 +179,7 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
           {nota('apellido')}
         </div>
 
-        <div className="form-campo span-2">
+        <div className={`${CAMPO} ${SPAN[2]}`}>
           <label htmlFor="usuario-telefono">Telefono</label>
           <input
             {...campo('telefono')}
@@ -190,7 +192,7 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
           {nota('telefono')}
         </div>
 
-        <div className="form-campo span-6">
+        <div className={`${CAMPO} ${SPAN[6]}`}>
           <label htmlFor="usuario-email">Email</label>
           <input
             {...campo('email', AYUDA_EMAIL)}
@@ -202,9 +204,9 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
           {nota('email', AYUDA_EMAIL)}
         </div>
 
-        <div className="form-campo span-2">
+        <div className={`${CAMPO} ${SPAN[2]}`}>
           <label htmlFor="usuario-rolId">
-            Rol <span className="form-opcional">(opcional)</span>
+            Rol <span className={OPCIONAL}>(opcional)</span>
           </label>
           <select {...campo('rolId', ayudaRol)} disabled={guardando || cargandoRoles || rolFijo}>
             <option value="">{cargandoRoles ? 'Cargando roles...' : 'Sin rol'}</option>
@@ -217,10 +219,10 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
           {nota('rolId', ayudaRol)}
         </div>
 
-        <div className="form-campo span-4">
+        <div className={`${CAMPO} ${SPAN[4]}`}>
           <label htmlFor="usuario-contrasena">
             {contrasenaOpcional ? 'Nueva contrasena' : 'Contrasena'}
-            {contrasenaOpcional && <span className="form-opcional"> (opcional)</span>}
+            {contrasenaOpcional && <span className={OPCIONAL}> (opcional)</span>}
           </label>
           <input
             {...campo('contrasena', ayudaContrasena)}
@@ -233,18 +235,18 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
       </div>
 
       {errorGeneral && (
-        <p className="form-error-general" role="alert">
+        <p className={ERROR_GENERAL} role="alert">
           {errorGeneral}
         </p>
       )}
 
-      <div className="form-acciones">
-        <button type="button" className="btn btn-secundario" onClick={onCancelar} disabled={guardando}>
+      <div className={ACCIONES}>
+        <Boton type="button" variante="secundario" onClick={onCancelar} disabled={guardando}>
           Cancelar
-        </button>
-        <button type="submit" className="btn btn-primario" disabled={guardando}>
+        </Boton>
+        <Boton type="submit" variante="primario" disabled={guardando}>
           {guardando ? 'Guardando...' : textoGuardar}
-        </button>
+        </Boton>
       </div>
     </form>
   )

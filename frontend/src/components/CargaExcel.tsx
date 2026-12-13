@@ -3,7 +3,8 @@ import { readSheet } from 'read-excel-file/browser'
 import Modal from './Modal.jsx'
 import { ApiError } from '../api/http.js'
 import type { FilaExcel } from '../api/productos.js'
-import './abm.css'
+import Boton from './Boton.jsx'
+import { ACCIONES, AYUDA, CAMPO, CONTROL, DESCRIPCION, ERROR_GENERAL, EXITO, FORM } from '../clases.js'
 
 // texto: el valor viaja como texto, por ejemplo el codigo.
 type Columna = { titulo: string; campo: string; obligatoria?: boolean; texto?: boolean }
@@ -160,14 +161,15 @@ const CargaExcel = ({
 
   return (
     <Modal titulo={titulo} onClose={onClose}>
-      <form className="abm-form" onSubmit={handleSubmit} noValidate>
-        <p className="form-descripcion">{descripcion}</p>
+      <form className={FORM} onSubmit={handleSubmit} noValidate>
+        <p className={DESCRIPCION}>{descripcion}</p>
 
         {children}
 
-        <div className="form-campo">
+        <div className={CAMPO}>
           <label htmlFor={id}>Archivo de Excel (.xlsx)</label>
           <input
+            className={CONTROL}
             id={id}
             type="file"
             accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -181,18 +183,18 @@ const CargaExcel = ({
           />
         </div>
 
-        {leyendo && <p className="form-ayuda">Leyendo el archivo...</p>}
+        {leyendo && <p className={AYUDA}>Leyendo el archivo...</p>}
 
         {productos && errores.length === 0 && (
-          <p className="form-exito" role="status">
+          <p className={EXITO} role="status">
             {articulos(productos.length)} para cargar.
           </p>
         )}
 
         {errores.length > 0 && (
-          <div className="form-error-general" role="alert">
+          <div className={ERROR_GENERAL} role="alert">
             <p>No se guardo ningun cambio. Corregi lo siguiente y volve a cargarlo:</p>
-            <ul className="importar-errores">
+            <ul className="mt-2 list-disc pl-5 font-normal">
               {errores.slice(0, MAX_ERRORES).map((error, i) => (
                 <li key={i}>{error}</li>
               ))}
@@ -203,13 +205,13 @@ const CargaExcel = ({
           </div>
         )}
 
-        <div className="form-acciones">
-          <button type="button" className="btn btn-secundario" onClick={onClose} disabled={enviando}>
+        <div className={ACCIONES}>
+          <Boton type="button" variante="secundario" onClick={onClose} disabled={enviando}>
             Cancelar
-          </button>
-          <button type="submit" className="btn btn-primario" disabled={!productos || enviando}>
+          </Boton>
+          <Boton type="submit" variante="primario" disabled={!productos || enviando}>
             {enviando ? 'Cargando...' : textoBoton}
-          </button>
+          </Boton>
         </div>
       </form>
     </Modal>

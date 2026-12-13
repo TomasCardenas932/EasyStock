@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react'
 import BuscarPorClave from '../BuscarPorClave.jsx'
 import { ApiError } from '../../api/http.js'
 import { obtenerProducto, type Candidato, type Producto } from '../../api/productos.js'
-import '../abm.css'
+import Boton from '../Boton.jsx'
+import { ACCIONES, CAMPO, CONTROL, DESCRIPCION, ERROR_GENERAL, FORM } from '../../clases.js'
 
 type ElegirProps = {
   codigo: string
@@ -40,15 +41,16 @@ const ElegirProveedor = ({ codigo, candidatos, onEncontrado, onVolver }: ElegirP
   }
 
   return (
-    <form className="abm-form" onSubmit={handleSubmit} noValidate>
-      <p className="form-descripcion">
-        El codigo <strong className="mono">{codigo}</strong> esta cargado en {candidatos.length}{' '}
+    <form className={FORM} onSubmit={handleSubmit} noValidate>
+      <p className={DESCRIPCION}>
+        El codigo <strong className="font-mono">{codigo}</strong> esta cargado en {candidatos.length}{' '}
         proveedores. Elegi de cual es el articulo.
       </p>
 
-      <div className="form-campo">
+      <div className={CAMPO}>
         <label htmlFor={id}>Proveedor</label>
         <select
+          className={CONTROL}
           ref={selectRef}
           id={id}
           value={elegido}
@@ -64,18 +66,18 @@ const ElegirProveedor = ({ codigo, candidatos, onEncontrado, onVolver }: ElegirP
       </div>
 
       {error && (
-        <p className="form-error-general" role="alert">
+        <p className={ERROR_GENERAL} role="alert">
           {error}
         </p>
       )}
 
-      <div className="form-acciones">
-        <button type="button" className="btn btn-secundario" onClick={onVolver} disabled={buscando}>
+      <div className={ACCIONES}>
+        <Boton type="button" variante="secundario" onClick={onVolver} disabled={buscando}>
           Volver
-        </button>
-        <button type="submit" className="btn btn-primario" disabled={buscando}>
+        </Boton>
+        <Boton type="submit" variante="primario" disabled={buscando}>
           {buscando ? 'Buscando...' : 'Continuar'}
-        </button>
+        </Boton>
       </div>
     </form>
   )

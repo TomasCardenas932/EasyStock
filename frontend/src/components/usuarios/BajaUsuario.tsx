@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import Modal from '../Modal.jsx'
 import { eliminarUsuario, type Usuario } from '../../api/usuarios.js'
-import '../abm.css'
+import Boton from '../Boton.jsx'
+import { ACCIONES, ADVERTENCIA, DESCRIPCION, ERROR_GENERAL, FORM, RESUMEN } from '../../clases.js'
 
 type Props = {
   usuario: Usuario
@@ -34,10 +35,10 @@ const BajaUsuario = ({ usuario, onClose, onExito }: Props) => {
 
   return (
     <Modal titulo="Baja de usuario" onClose={onClose}>
-      <div className="abm-form">
-        <p className="form-descripcion">Vas a dar de baja el siguiente usuario:</p>
+      <div className={FORM}>
+        <p className={DESCRIPCION}>Vas a dar de baja el siguiente usuario:</p>
 
-        <dl className="abm-resumen">
+        <dl className={RESUMEN}>
           <dt>Nombre</dt>
           <dd>
             {usuario.nombre} {usuario.apellido}
@@ -50,35 +51,35 @@ const BajaUsuario = ({ usuario, onClose, onExito }: Props) => {
           <dd>{usuario.rol?.nombre ?? 'Sin rol'}</dd>
         </dl>
 
-        <p className="baja-advertencia">
+        <p className={ADVERTENCIA}>
           No va a poder volver a iniciar sesion. Esta accion no se puede deshacer. ¿Confirmas la
           baja?
         </p>
 
         {error && (
-          <p className="form-error-general" role="alert">
+          <p className={ERROR_GENERAL} role="alert">
             {error}
           </p>
         )}
 
-        <div className="form-acciones">
-          <button
+        <div className={ACCIONES}>
+          <Boton
             ref={volverRef}
             type="button"
-            className="btn btn-secundario"
+            variante="secundario"
             onClick={onClose}
             disabled={eliminando}
           >
             Volver
-          </button>
-          <button
+          </Boton>
+          <Boton
             type="button"
-            className="btn btn-primario"
+            variante="primario"
             onClick={handleConfirmar}
             disabled={eliminando}
           >
             {eliminando ? 'Dando de baja...' : 'Confirmar baja'}
-          </button>
+          </Boton>
         </div>
       </div>
     </Modal>

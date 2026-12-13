@@ -3,7 +3,8 @@ import { ApiError, type OpcionesRequest } from '../../api/http.js'
 import type { DatosProducto, Producto } from '../../api/productos.js'
 import { listarProveedores } from '../../api/proveedores.js'
 import { listarCategorias } from '../../api/categorias.js'
-import '../abm.css'
+import Boton from '../Boton.jsx'
+import { ACCIONES, CAMPO, CONTROL, ERROR, ERROR_GENERAL, FORM, GRILLA, OPCIONAL, SPAN } from '../../clases.js'
 
 type Opcion = { id: number; nombre: string }
 type Selector = {
@@ -166,6 +167,7 @@ const ProductoForm = ({ producto, textoGuardar, onGuardar, onCancelar }: Props) 
   const renderCampo = (campo: Campo, id: string, error: string | undefined) => {
     const comunes = {
       id,
+      className: CONTROL,
       name: campo.name,
       value: valores[campo.name],
       onChange: handleChange,
@@ -202,21 +204,21 @@ const ProductoForm = ({ producto, textoGuardar, onGuardar, onCancelar }: Props) 
   }
 
   return (
-    <form ref={formRef} className="abm-form" onSubmit={handleSubmit} noValidate>
-      <div className="form-grid">
+    <form ref={formRef} className={FORM} onSubmit={handleSubmit} noValidate>
+      <div className={GRILLA}>
         {CAMPOS.map((campo) => {
           const id = `producto-${campo.name}`
           const error = errores[campo.name]
           const aviso = erroresOpciones[campo.name]
           return (
-            <div key={campo.name} className={`form-campo span-${campo.span}`}>
+            <div key={campo.name} className={`${CAMPO} ${SPAN[campo.span]}`}>
               <label htmlFor={id}>
                 {campo.label}
-                {campo.opcional && <span className="form-opcional"> (opcional)</span>}
+                {campo.opcional && <span className={OPCIONAL}> (opcional)</span>}
               </label>
               {renderCampo(campo, id, error)}
               {(error || aviso) && (
-                <span id={`${id}-error`} className="form-error">
+                <span id={`${id}-error`} className={ERROR}>
                   {error ?? aviso}
                 </span>
               )}
@@ -226,18 +228,18 @@ const ProductoForm = ({ producto, textoGuardar, onGuardar, onCancelar }: Props) 
       </div>
 
       {errorGeneral && (
-        <p className="form-error-general" role="alert">
+        <p className={ERROR_GENERAL} role="alert">
           {errorGeneral}
         </p>
       )}
 
-      <div className="form-acciones">
-        <button type="button" className="btn btn-secundario" onClick={onCancelar} disabled={guardando}>
+      <div className={ACCIONES}>
+        <Boton type="button" variante="secundario" onClick={onCancelar} disabled={guardando}>
           Cancelar
-        </button>
-        <button type="submit" className="btn btn-primario" disabled={guardando}>
+        </Boton>
+        <Boton type="submit" variante="primario" disabled={guardando}>
           {guardando ? 'Guardando...' : textoGuardar}
-        </button>
+        </Boton>
       </div>
     </form>
   )

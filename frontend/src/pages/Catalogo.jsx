@@ -1,8 +1,39 @@
 import { useEffect, useState } from 'react'
 import ENTIDADES from './entidades.js'
 import MenuDesplegable from '../components/MenuDesplegable.jsx'
-import './Catalogo.css'
+import Boton from '../components/Boton.jsx'
+import {
+  AVISO,
+  BOTONES,
+  BUSCADOR,
+  BUSCADOR_INPUT,
+  ENCABEZADO,
+  ESTADO,
+  ESTADO_ERROR,
+  FILA,
+  FILTRO,
+  LIMPIAR,
+  LISTADO,
+  MONO,
+  NUM,
+  PANTALLA,
+  TABLA,
+  TD,
+  TH,
+  TH_NUM,
+} from '../clases.js'
 
+// clase de cada columna en entidades.js
+const CLASES = { mono: MONO, num: NUM }
+
+// Fila elegida: fondo marcado y una barra a la izquierda, que la distingue de
+// la que tiene el mouse encima.
+const ELEGIDA = 'in-aria-selected:bg-accent-soft first:in-aria-selected:shadow-[inset_4px_0_0_var(--accent)]'
+
+// Conmutador entre las tablas del sistema: los botones de ABM y el buscador
+// son los mismos, solo cambia la entidad que se esta viendo.
+const OPCION_TABLA =
+  'cursor-pointer rounded border border-transparent px-[18px] py-2 text-sm font-semibold text-muted hover:not-aria-pressed:bg-surface hover:not-aria-pressed:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-pressed:cursor-default aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent'
 
 function Catalogo() {
   const [claveEntidad, setClaveEntidad] = useState(ENTIDADES[0].clave)
@@ -126,13 +157,15 @@ function Catalogo() {
   const ningun = `Ningun${entidad.femenino ? 'a' : ''} ${entidad.singular}`
 
   return (
-    <section className="catalogo">
-      <div className="catalogo-conmutador" role="group" aria-label="Tabla a mostrar">
+    <section className={PANTALLA}>
+      <div
+        className="mb-5 inline-flex gap-1 self-start rounded-md border border-line bg-surface-muted p-1"
+        role="group" aria-label="Tabla a mostrar">
         {ENTIDADES.map((opcion) => (
           <button
             key={opcion.clave}
             type="button"
-            className="catalogo-conmutador-opcion"
+            className={OPCION_TABLA}
             aria-pressed={opcion.clave === claveEntidad}
             onClick={() => cambiarEntidad(opcion.clave)}
           >
@@ -141,7 +174,7 @@ function Catalogo() {
         ))}
       </div>
 
-      <header className="catalogo-header">
+      <header className={ENCABEZADO}>
         <div>
           <h1>{entidad.titulo}</h1>
           {!cargando && !error && (
@@ -153,24 +186,16 @@ function Catalogo() {
           )}
         </div>
 
-        <div className="catalogo-acciones">
-          <button type="button" className="btn btn-primario" onClick={() => setModal('alta')}>
+        <div className={BOTONES}>
+          <Boton type="button" variante="primario" onClick={() => setModal('alta')}>
             + Alta
-          </button>
-          <button
-            type="button"
-            className="btn btn-secundario"
-            onClick={() => setModal('modificar')}
-          >
+          </Boton>
+          <Boton type="button" variante="secundario" onClick={() => setModal('modificar')}>
             Modificar
-          </button>
-          <button
-            type="button"
-            className="btn btn-secundario"
-            onClick={() => setModal('baja')}
-          >
+          </Boton>
+          <Boton type="button" variante="secundario" onClick={() => setModal('baja')}>
             Baja
-          </button>
+          </Boton>
           {entidad.menuExcel && (
             <MenuDesplegable
               texto="Importar Excel"
@@ -183,11 +208,12 @@ function Catalogo() {
         </div>
       </header>
 
-      <div className="catalogo-buscador">
+      <div className={BUSCADOR}>
         <label className="sr-only" htmlFor="buscador">
           {entidad.buscador.etiqueta}
         </label>
         <input
+          className={`${BUSCADOR_INPUT} max-w-[420px]`}
           id="buscador"
           type="search"
           autoComplete="off"
@@ -201,6 +227,7 @@ function Catalogo() {
               Filtrar por
             </label>
             <select
+              className={FILTRO}
               id="filtro-campo"
               value={campoFiltro}
               onChange={(e) => cambiarCampoFiltro(e.target.value)}
@@ -220,6 +247,7 @@ function Catalogo() {
               {filtro.etiqueta}
             </label>
             <select
+              className={FILTRO}
               id="filtro-valor"
               value={idFiltro}
               disabled={!opcionesFiltro}
@@ -241,26 +269,22 @@ function Catalogo() {
           </>
         )}
         {busqueda && (
-          <button
-            type="button"
-            className="catalogo-buscador-limpiar"
-            onClick={() => setBusqueda('')}
-          >
+          <button type="button" className={LIMPIAR} onClick={() => setBusqueda('')}>
             Limpiar
           </button>
         )}
       </div>
 
-      <div className="catalogo-aviso" role="status">
+      <div className={AVISO} role="status">
         {aviso}
       </div>
 
-      {cargando && <p className="catalogo-estado">Cargando {entidad.plural}...</p>}
+      {cargando && <p className={ESTADO}>Cargando {entidad.plural}...</p>}
 
-      {error && <p className="catalogo-estado is-error">{error}</p>}
+      {error && <p className={ESTADO_ERROR}>{error}</p>}
 
       {!cargando && !error && sinRegistros && (
-        <p className="catalogo-estado">
+        <p className={ESTADO}>
           {buscando &&
             `${ningun} coincide con "${busquedaAplicada}"${filtrando ? ' y el filtro elegido' : ''}.`}
           {!buscando && filtrando && `${ningun} coincide con el filtro elegido.`}
@@ -269,20 +293,20 @@ function Catalogo() {
       )}
 
       {!cargando && !error && !sinRegistros && (
-        <div className="tabla-contenedor catalogo-tabla">
-          <table className="tabla">
+        <div className={LISTADO}>
+          <table className={TABLA}>
             <caption className="sr-only">
               Elegi una fila con un click, o con Enter, para modificarla o darla de baja
             </caption>
-            <thead>
+            <thead className="sticky top-0 z-1">
               <tr>
                 {entidad.columnas.map((columna) => (
-                  <th key={columna.titulo} className={columna.clase === 'num' ? 'num' : undefined}>
+                  <th key={columna.titulo} className={columna.clase === 'num' ? TH_NUM : TH}>
                     {columna.titulo}
                   </th>
                 ))}
                 {entidad.acciones && (
-                  <th className="acciones">
+                  <th className={`${TH_NUM} w-[1%]`}>
                     <span className="sr-only">Acciones</span>
                   </th>
                 )}
@@ -292,6 +316,7 @@ function Catalogo() {
               {registros.map((registro) => (
                 <tr
                   key={registro.id}
+                  className="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                   tabIndex={0}
                   aria-selected={registro.id === idSeleccionado}
                   onClick={() => alternarSeleccion(registro.id)}
@@ -304,13 +329,20 @@ function Catalogo() {
                   }}
                 >
                   {entidad.columnas.map((columna) => (
-                    <td key={columna.titulo} className={columna.clase}>
+                    <td
+                      key={columna.titulo}
+                      className={`${TD} ${CLASES[columna.clase] ?? ''} ${ELEGIDA}`}
+                    >
                       {columna.valor(registro)}
                     </td>
                   ))}
                   {entidad.acciones && (
                     // Un click en el menu no elige ni suelta la fila.
-                    <td className="acciones" onClick={(e) => e.stopPropagation()}>
+                    // Menu de tres puntos: la columna se ajusta al boton.
+                    <td
+                      className={`${FILA} ${ELEGIDA} w-[1%] px-4 py-1.5 text-right`}
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <MenuDesplegable
                         etiqueta={`Acciones de ${registro.nombre}`}
                         opciones={entidad.acciones.map(({ texto, modal: clave }) => ({

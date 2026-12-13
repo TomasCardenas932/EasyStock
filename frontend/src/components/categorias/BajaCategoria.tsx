@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import Modal from '../Modal.jsx'
 import BuscarPorClave from '../BuscarPorClave.jsx'
 import { eliminarCategoria, obtenerCategoria, type Categoria } from '../../api/categorias.js'
-import '../abm.css'
+import Boton from '../Boton.jsx'
+import { ACCIONES, ADVERTENCIA, DESCRIPCION, ERROR_GENERAL, FORM, RESUMEN } from '../../clases.js'
 
 type ConfirmarProps = {
   categoria: Categoria
@@ -32,10 +33,10 @@ const ConfirmarBaja = ({ categoria, onVolver, onConfirmar }: ConfirmarProps) => 
   }
 
   return (
-    <div className="abm-form">
-      <p className="form-descripcion">Vas a dar de baja la siguiente categoria:</p>
+    <div className={FORM}>
+      <p className={DESCRIPCION}>Vas a dar de baja la siguiente categoria:</p>
 
-      <dl className="abm-resumen">
+      <dl className={RESUMEN}>
         <dt>Nombre</dt>
         <dd>{categoria.nombre}</dd>
         <dt>Articulos asociados</dt>
@@ -44,7 +45,7 @@ const ConfirmarBaja = ({ categoria, onVolver, onConfirmar }: ConfirmarProps) => 
 
       {/* A diferencia de un proveedor, la baja no se frena: el backend deja a
           sus articulos sin categoria. */}
-      <p className="baja-advertencia">
+      <p className={ADVERTENCIA}>
         {categoria.cantidadArticulos === 1 && 'Su articulo va a quedar sin categoria. '}
         {categoria.cantidadArticulos > 1 &&
           `Sus ${categoria.cantidadArticulos} articulos van a quedar sin categoria. `}
@@ -52,29 +53,29 @@ const ConfirmarBaja = ({ categoria, onVolver, onConfirmar }: ConfirmarProps) => 
       </p>
 
       {error && (
-        <p className="form-error-general" role="alert">
+        <p className={ERROR_GENERAL} role="alert">
           {error}
         </p>
       )}
 
-      <div className="form-acciones">
-        <button
+      <div className={ACCIONES}>
+        <Boton
           ref={volverRef}
           type="button"
-          className="btn btn-secundario"
+          variante="secundario"
           onClick={onVolver}
           disabled={eliminando}
         >
           Volver
-        </button>
-        <button
+        </Boton>
+        <Boton
           type="button"
-          className="btn btn-primario"
+          variante="primario"
           onClick={handleConfirmar}
           disabled={eliminando}
         >
           {eliminando ? 'Dando de baja...' : 'Confirmar baja'}
-        </button>
+        </Boton>
       </div>
     </div>
   )

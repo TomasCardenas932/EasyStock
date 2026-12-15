@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
+import NumberFlow from '@number-flow/react'
 import { listarProductos } from '../api/productos.js'
 import { useListado } from './listado.js'
 import { registrarVenta } from '../api/ventas.js'
 import AgregarArticulo from '../components/ventas/AgregarArticulo.jsx'
 import iconoCarrito from '../media/carro-de-la-compra.png'
-import { formatoPesos, formatoPrecio } from './entidades.js'
+import { PESOS, formatoPesos, formatoPrecio } from './entidades.js'
 import Boton from '../components/Boton.jsx'
+import Esqueleto from '../components/Esqueleto.jsx'
 import {
   BUSCADOR_INPUT,
   CONTENEDOR,
@@ -38,7 +40,7 @@ const TD_CHICO = `${FILA} px-2.5 py-2 whitespace-nowrap`
 const TITULO = 'mb-2 block text-sm font-semibold text-fg'
 
 // Listado de consulta para el mostrador: solo lo que hace falta para vender.
-function Ventas() {
+const Ventas = () => {
   const {
     lista: articulos,
     cargando,
@@ -62,7 +64,7 @@ function Ventas() {
 
   // Enter abre la confirmacion para el articulo resaltado.
   useEffect(() => {
-    function handleEnter(e) {
+    const handleEnter = (e) => {
       if (e.key !== 'Enter' || e.repeat || !seleccionado || porAgregar) return
       if (e.target.closest('input, textarea, select, button, a')) return
 
@@ -76,7 +78,7 @@ function Ventas() {
 
   // Si el articulo ya estaba en la venta se suma la cantidad a su fila en vez
   // de repetirlo.
-  function confirmarAgregado(cantidad) {
+  const confirmarAgregado = (cantidad) => {
     const articulo = porAgregar
     setAgregados((actuales) =>
       actuales.some((agregado) => agregado.id === articulo.id)
@@ -109,7 +111,7 @@ function Ventas() {
     return () => clearTimeout(timer)
   }, [resultado])
 
-  async function handleRegistrar() {
+  const handleRegistrar = async () => {
     setRegistrando(true)
     setResultado(null)
     try {
@@ -129,11 +131,11 @@ function Ventas() {
   }
 
   // Un click marca el articulo; otro click sobre el mismo lo desmarca.
-  function alternarSeleccion(id) {
+  const alternarSeleccion = (id) => {
     setSeleccionadoId((actual) => (actual === id ? null : id))
   }
 
-  function handleTeclaFila(e, id) {
+  const handleTeclaFila = (e, id) => {
     if (e.key === ' ') {
       e.preventDefault()
       alternarSeleccion(id)
@@ -153,7 +155,7 @@ function Ventas() {
           registrar la venta. */}
       <div className="flex min-w-0 flex-[0_0_60%] flex-col gap-6 max-md:basis-auto">
         <div className="flex max-h-[calc((100vh-var(--topbar-height))*0.75)] flex-col">
-          {cargando && <p className={ESTADO}>Cargando articulos...</p>}
+          {cargando && <Esqueleto texto="Cargando articulos..." />}
 
           {error && <p className={ESTADO_ERROR}>{error}</p>}
 
@@ -300,7 +302,11 @@ function Ventas() {
             <span className="text-sm font-semibold tracking-[0.3px]">Total</span>
             {/* mint-leaf sobre stormy-teal llega al contraste de texto grande, no al
                 de texto comun: sirve para el monto pero no para la etiqueta. */}
-            <span className="text-[22px] font-bold text-mint-leaf tabular-nums">{formatoPesos.format(total)}</span>
+            {/* El lector de pantalla anuncia el texto, no los digitos que giran. */}
+            <span className="text-[22px] font-bold text-mint-leaf tabular-nums">
+              <NumberFlow value={total} locales="es-AR" format={PESOS} aria-hidden />
+              <span className="sr-only">{formatoPesos.format(total)}</span>
+            </span>
           </div>
         </div>
       </div>

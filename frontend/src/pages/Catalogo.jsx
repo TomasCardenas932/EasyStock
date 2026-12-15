@@ -3,6 +3,7 @@ import ENTIDADES from './entidades.js'
 import { useAviso, useListado } from './listado.js'
 import MenuDesplegable from '../components/MenuDesplegable.jsx'
 import Boton from '../components/Boton.jsx'
+import Esqueleto from '../components/Esqueleto.jsx'
 import {
   AVISO,
   BOTONES,
@@ -36,7 +37,7 @@ const ELEGIDA = 'in-aria-selected:bg-accent-soft first:in-aria-selected:shadow-[
 const OPCION_TABLA =
   'cursor-pointer rounded border border-transparent px-[18px] py-2 text-sm font-semibold text-muted hover:not-aria-pressed:bg-surface hover:not-aria-pressed:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-pressed:cursor-default aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent'
 
-function Catalogo() {
+const Catalogo = () => {
   const [claveEntidad, setClaveEntidad] = useState(ENTIDADES[0].clave)
   const [modal, setModal] = useState(null)
   const [aviso, setAviso] = useAviso()
@@ -89,7 +90,7 @@ function Catalogo() {
 
   // Al cambiar de tabla la busqueda anterior no aplica: se limpia junto con el
   // aviso, y useListado vuelve a pedir la lista nueva.
-  function cambiarEntidad(clave) {
+  const cambiarEntidad = (clave) => {
     if (clave === claveEntidad) return
     setClaveEntidad(clave)
     reiniciar()
@@ -102,13 +103,13 @@ function Catalogo() {
   }
 
   // Cambiar entre categoria y proveedor descarta lo elegido en el desplegable.
-  function cambiarCampoFiltro(campo) {
+  const cambiarCampoFiltro = (campo) => {
     setCampoFiltro(campo)
     setIdFiltro('')
     setOpcionesFiltro(null)
   }
 
-  function handleExito(mensaje) {
+  const handleExito = (mensaje) => {
     setModal(null)
     setAviso(mensaje)
     recargar()
@@ -118,7 +119,7 @@ function Catalogo() {
   const seleccionado = registros.find((r) => r.id === idSeleccionado) ?? null
 
   // Click (o Enter / espacio) sobre una fila: la elige, o la suelta si ya estaba elegida.
-  function alternarSeleccion(id) {
+  const alternarSeleccion = (id) => {
     setIdSeleccionado((actual) => (actual === id ? null : id))
   }
   const sinRegistros = registros.length === 0
@@ -249,7 +250,7 @@ function Catalogo() {
         {aviso}
       </div>
 
-      {cargando && <p className={ESTADO}>Cargando {entidad.plural}...</p>}
+      {cargando && <Esqueleto texto={`Cargando ${entidad.plural}...`} />}
 
       {error && <p className={ESTADO_ERROR}>{error}</p>}
 

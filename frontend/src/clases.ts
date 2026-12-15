@@ -38,6 +38,9 @@ export const TH_NUM = `${TH_BASE} text-right`
 export const FILA = 'in-[tr+tr]:border-t in-[tr+tr]:border-line in-[tr:hover]:bg-accent-faint'
 export const TD = `px-4 py-3 whitespace-nowrap ${FILA}`
 export const NUM = 'text-right tabular-nums'
+// Barra gris que late en los esqueletos de carga. Quieta si el sistema pide
+// menos movimiento.
+export const BARRA = 'rounded bg-line motion-safe:animate-pulse'
 export const MONO = 'font-mono text-soft'
 
 // Pantallas con listado (catalogo-*). PANTALLA ocupa justo el alto visible

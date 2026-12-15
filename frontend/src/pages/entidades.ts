@@ -14,11 +14,9 @@ import { listarProductos, type Producto } from '../api/productos.js'
 import { listarProveedores, type Proveedor } from '../api/proveedores.js'
 import { listarCategorias, type Categoria } from '../api/categorias.js'
 
-export const formatoPesos = new Intl.NumberFormat('es-AR', {
-  style: 'currency',
-  currency: 'ARS',
-  maximumFractionDigits: 0,
-})
+// Opciones de formatoPesos, para los montos que anima NumberFlow.
+export const PESOS = { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 } as const
+export const formatoPesos = new Intl.NumberFormat('es-AR', PESOS)
 
 // El precio publico es opcional: sin precio se muestra un guion.
 export const formatoPrecio = (precio: number | null) => (precio == null ? '-' : formatoPesos.format(precio))

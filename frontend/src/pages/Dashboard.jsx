@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import NumberFlow from '@number-flow/react'
 import { obtenerResumen } from '../api/dashboard.js'
 import { useSesion } from '../sesion/SesionContext.js'
 import { ESTADOS, cantidadSugerida, estadoStock } from './reposicion.js'
-import { ESTADO, ESTADO_ERROR, FILA, NUM, TABLA, TD } from '../clases.js'
+import { BARRA, ESTADO_ERROR, FILA, NUM, TABLA, TD } from '../clases.js'
 
 const PANEL = 'flex min-w-0 flex-col overflow-hidden rounded-md border border-line bg-surface'
 const PANEL_VACIO = 'px-6 pb-6'
@@ -18,6 +19,11 @@ const TD_PANEL = `${TD} first:pl-6 last:pr-6`
 // obligar a desplazar la tabla.
 const TD_LARGO = `${FILA} min-w-[140px] px-4 py-3 last:pr-6`
 const FUERTE = 'font-bold text-fg'
+
+// Los recuadros con los totales, y su esqueleto mientras carga.
+const GRILLA_RECUADROS =
+  'm-0 grid list-none grid-cols-4 gap-6 p-0 max-lg:grid-cols-2 max-lg:gap-4 max-xs:grid-cols-1'
+const RECUADRO = 'flex min-h-[132px] flex-col gap-1 rounded-md border p-6 max-xs:min-h-0 max-xs:p-5'
 
 const ESTADO_STOCK = {
   sinStock: 'border-alerta bg-alerta text-alerta-text',
@@ -44,7 +50,7 @@ const RECUADROS = [
 
 // FRD, regla 1: los articulos mas urgentes de reponer, primero los que no
 // tienen stock. total es la cantidad de articulos para reponer.
-function ArticulosParaReponer({ articulos, total }) {
+const ArticulosParaReponer = ({ articulos, total }) => {
   return (
     <section className={PANEL} aria-labelledby="dashboard-reponer">
       <header className="px-6 pt-6 pb-4">
@@ -109,7 +115,7 @@ function ArticulosParaReponer({ articulos, total }) {
 
 // FRD, regla 2: los articulos sin precio al publico, que no se pueden vender
 // hasta que se les asigne uno. total es la cantidad de articulos sin precio.
-function ArticulosSinPrecio({ articulos, total }) {
+const ArticulosSinPrecio = ({ articulos, total }) => {
   return (
     <section className={PANEL} aria-labelledby="dashboard-sin-precio">
       <header className="px-6 pt-6 pb-4">
@@ -145,7 +151,20 @@ function ArticulosSinPrecio({ articulos, total }) {
   )
 }
 
-function saludo(fecha) {
+// NumberFlow anima solo cuando el valor cambia: arranca en 0 y en el cuadro
+// siguiente pasa al valor, asi el numero sube al aparecer.
+const Contador = ({ valor }) => {
+  const [mostrado, setMostrado] = useState(0)
+
+  useEffect(() => {
+    const cuadro = requestAnimationFrame(() => setMostrado(valor))
+    return () => cancelAnimationFrame(cuadro)
+  }, [valor])
+
+  return <NumberFlow value={mostrado} locales="es-AR" />
+}
+
+const saludo = (fecha) => {
   const hora = fecha.getHours()
   if (hora >= 5 && hora < 12) return 'Buenos dias'
   if (hora >= 12 && hora < 20) return 'Buenas tardes'
@@ -155,7 +174,7 @@ function saludo(fecha) {
 // FRD, SC001: mensaje de encabezado con el nombre del empleado (regla 0) y
 // el estado del inventario. Los datos se piden cada vez que se abre la
 // pantalla, asi reflejan las ventas y entradas que se hayan cargado.
-function Dashboard() {
+const Dashboard = () => {
   const { usuario } = useSesion()
   const [ahora] = useState(() => new Date())
   // { articulos, sinStock, paraReponer, sinPrecio, reponer, articulosSinPrecio,
@@ -167,7 +186,7 @@ function Dashboard() {
   useEffect(() => {
     const controller = new AbortController()
 
-    async function cargarResumen() {
+    const cargarResumen = async () => {
       try {
         const datos = await obtenerResumen({ signal: controller.signal })
         setResumen({ ...datos, fecha: new Date() })
@@ -195,23 +214,33 @@ function Dashboard() {
         )}
       </header>
 
-      {!resumen && !error && <p className={ESTADO}>Cargando el estado del inventario...</p>}
+      {!resumen && !error && (
+        <div role="status" className={GRILLA_RECUADROS}>
+          <span className="sr-only">Cargando el estado del inventario...</span>
+          {RECUADROS.map(({ clave }) => (
+            <div key={clave} className={`${RECUADRO} border-line bg-surface`}>
+              <div className={`h-10 w-20 ${BARRA}`} />
+              <div className={`mt-1 h-4 w-3/4 ${BARRA}`} />
+            </div>
+          ))}
+        </div>
+      )}
 
       {error && <p className={ESTADO_ERROR}>{error}</p>}
 
       {resumen && (
-        <ul className="m-0 grid list-none grid-cols-4 gap-6 p-0 max-lg:grid-cols-2 max-lg:gap-4 max-xs:grid-cols-1">
+        <ul className={GRILLA_RECUADROS}>
           {RECUADROS.map(({ clave, texto, destacado }) => {
             const destacar = destacado && resumen[clave] > 0
             return (
               <li
                 key={clave}
-                className={`flex min-h-[132px] flex-col gap-1 rounded-md border p-6 max-xs:min-h-0 max-xs:p-5 ${
+                className={`${RECUADRO} ${
                   destacar ? 'border-alerta bg-alerta text-alerta-text' : 'border-line bg-surface text-fg'
                 }`}
               >
                 <strong className="text-4xl leading-[1.1] font-bold tabular-nums">
-                  {resumen[clave]}
+                  <Contador valor={resumen[clave]} />
                 </strong>
                 <span className={destacar ? 'text-[15px]' : 'text-[15px] text-muted'}>{texto}</span>
               </li>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Modal from '../Modal.jsx'
 import BuscarPorClave from '../BuscarPorClave.jsx'
-import NombreForm from '../NombreForm.jsx'
+import ProveedorForm from './ProveedorForm.jsx'
 import {
   actualizarProveedor,
   obtenerProveedor,
@@ -27,9 +27,8 @@ const ModificarProveedor = ({ seleccionado, onClose, onExito }: Props) => {
   return (
     <Modal titulo="Modificar proveedor" onClose={onClose}>
       {proveedor ? (
-        <NombreForm
-          registro={proveedor}
-          placeholder="Ej: Distribuidora Moto Sur"
+        <ProveedorForm
+          proveedor={proveedor}
           textoGuardar="Guardar cambios"
           onGuardar={(datos) => handleGuardar(proveedor, datos)}
           onCancelar={onClose}

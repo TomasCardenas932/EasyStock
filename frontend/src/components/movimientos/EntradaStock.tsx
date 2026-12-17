@@ -5,7 +5,8 @@ import { registrarEntrada } from '../../api/movimientos.js'
 import { ApiError } from '../../api/http.js'
 import { cantidadSugerida, estadoStock } from '../../pages/reposicion.js'
 import Boton from '../Boton.jsx'
-import { ACCIONES, AYUDA, CAMPO, CONTROL, DESCRIPCION, ERROR, ERROR_GENERAL, EXITO, FORM, GRILLA, OPCIONAL, SPAN } from '../../clases.js'
+import Obligatorio from '../Obligatorio.jsx'
+import { ACCIONES, AYUDA, CAMPO, CONTROL, DESCRIPCION, ERROR, ERROR_GENERAL, EXITO, FORM, GRILLA, SPAN } from '../../clases.js'
 
 type NombreCampo = 'articulo' | 'cantidad' | 'referencia'
 type Errores = Partial<Record<NombreCampo, string>>
@@ -205,10 +206,13 @@ const EntradaStock = ({ onClose, onRegistrada }: Props) => {
 
         <div className={GRILLA}>
           <div className={`${CAMPO} ${SPAN[6]}`}>
-            <label htmlFor={`${id}-articulo`}>Articulo</label>
+            <label htmlFor={`${id}-articulo`}>
+              Articulo<Obligatorio />
+            </label>
             <input
               className={CONTROL}
               {...campo('articulo')}
+              required
               ref={articuloRef}
               type="text"
               list={`${id}-productos`}
@@ -233,10 +237,13 @@ const EntradaStock = ({ onClose, onRegistrada }: Props) => {
           </div>
 
           <div className={`${CAMPO} ${SPAN[2]}`}>
-            <label htmlFor={`${id}-cantidad`}>Cantidad a sumar</label>
+            <label htmlFor={`${id}-cantidad`}>
+              Cantidad a sumar<Obligatorio />
+            </label>
             <input
               className={CONTROL}
               {...campo('cantidad')}
+              required
               type="text"
               inputMode="numeric"
               autoComplete="off"
@@ -259,9 +266,7 @@ const EntradaStock = ({ onClose, onRegistrada }: Props) => {
           </div>
 
           <div className={`${CAMPO} ${SPAN[6]}`}>
-            <label htmlFor={`${id}-referencia`}>
-              Referencia <span className={OPCIONAL}>(opcional)</span>
-            </label>
+            <label htmlFor={`${id}-referencia`}>Referencia</label>
             <input
               className={CONTROL}
               {...campo('referencia')}

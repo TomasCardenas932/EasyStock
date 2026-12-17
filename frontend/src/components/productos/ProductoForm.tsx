@@ -4,7 +4,8 @@ import type { DatosProducto, Producto } from '../../api/productos.js'
 import { listarProveedores } from '../../api/proveedores.js'
 import { listarCategorias } from '../../api/categorias.js'
 import Boton from '../Boton.jsx'
-import { ACCIONES, CAMPO, CONTROL, ERROR, ERROR_GENERAL, FORM, GRILLA, OPCIONAL, SPAN } from '../../clases.js'
+import Obligatorio from '../Obligatorio.jsx'
+import { ACCIONES, CAMPO, CONTROL, ERROR, ERROR_GENERAL, FORM, GRILLA, SPAN } from '../../clases.js'
 
 type Opcion = { id: number; nombre: string }
 type Selector = {
@@ -171,6 +172,7 @@ const ProductoForm = ({ producto, textoGuardar, onGuardar, onCancelar }: Props) 
       name: campo.name,
       value: valores[campo.name],
       onChange: handleChange,
+      required: !campo.opcional,
       'aria-invalid': error ? true : undefined,
       'aria-describedby': error ? `${id}-error` : undefined,
     }
@@ -214,7 +216,7 @@ const ProductoForm = ({ producto, textoGuardar, onGuardar, onCancelar }: Props) 
             <div key={campo.name} className={`${CAMPO} ${SPAN[campo.span]}`}>
               <label htmlFor={id}>
                 {campo.label}
-                {campo.opcional && <span className={OPCIONAL}> (opcional)</span>}
+                {!campo.opcional && <Obligatorio />}
               </label>
               {renderCampo(campo, id, error)}
               {(error || aviso) && (

@@ -8,13 +8,13 @@ export const CAMPO = 'flex min-w-0 flex-col gap-1.5 [&>label]:text-sm [&>label]:
 // Columnas que ocupa un campo en GRILLA. En pantallas angostas, todas.
 export const SPAN: Record<number, string> = {
   2: 'col-span-2 max-sm:col-span-full',
+  3: 'col-span-3 max-sm:col-span-full',
   4: 'col-span-4 max-sm:col-span-full',
   6: 'col-span-6 max-sm:col-span-full',
 }
 // input y select dentro de un CAMPO
 export const CONTROL =
   'h-[42px] w-full rounded border border-line-strong bg-surface px-3 py-2.5 text-[15px] text-fg placeholder:text-placeholder focus-visible:border-focus focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus disabled:bg-surface-muted disabled:text-muted aria-invalid:border-2 aria-invalid:border-danger aria-invalid:px-[11px] aria-invalid:py-[9px]'
-export const OPCIONAL = 'font-normal text-muted'
 export const DESCRIPCION = 'text-soft'
 export const AYUDA = 'text-[13px] text-muted'
 export const ERROR = "text-[13px] font-semibold text-danger before:content-['!_']"

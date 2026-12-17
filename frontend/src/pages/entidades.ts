@@ -6,6 +6,7 @@ import PedidoExcel from '../components/productos/PedidoExcel.jsx'
 import AltaProveedor from '../components/proveedores/AltaProveedor.jsx'
 import ModificarProveedor from '../components/proveedores/ModificarProveedor.jsx'
 import BajaProveedor from '../components/proveedores/BajaProveedor.jsx'
+import AumentoProveedor from '../components/proveedores/AumentoProveedor.jsx'
 import AltaCategoria from '../components/categorias/AltaCategoria.jsx'
 import ModificarCategoria from '../components/categorias/ModificarCategoria.jsx'
 import BajaCategoria from '../components/categorias/BajaCategoria.jsx'
@@ -96,9 +97,19 @@ const ENTIDADES = [
     },
     columnas: [
       { titulo: 'Nombre', valor: (p: Proveedor) => p.nombre },
+      { titulo: 'Contacto', valor: (p: Proveedor) => p.contacto ?? '-' },
+      { titulo: 'Direccion', valor: (p: Proveedor) => p.direccion ?? '-' },
+      { titulo: 'Pagina web', valor: (p: Proveedor) => p.paginaWeb ?? '-' },
+      { titulo: 'Email', valor: (p: Proveedor) => p.email ?? '-' },
       { titulo: 'Articulos', clase: 'num', valor: (p: Proveedor) => p.cantidadArticulos },
     ],
-    modales: { alta: AltaProveedor, modificar: ModificarProveedor, baja: BajaProveedor },
+    modales: {
+      alta: AltaProveedor,
+      modificar: ModificarProveedor,
+      baja: BajaProveedor,
+      aumento: AumentoProveedor,
+    },
+    acciones: [{ texto: 'Aumentar costo', modal: 'aumento' }],
   },
   {
     clave: 'categorias',

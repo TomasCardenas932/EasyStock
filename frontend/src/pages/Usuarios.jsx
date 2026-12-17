@@ -6,6 +6,7 @@ import ModificarUsuario from '../components/usuarios/ModificarUsuario.jsx'
 import BajaUsuario from '../components/usuarios/BajaUsuario.jsx'
 import { useSesion } from '../sesion/SesionContext.js'
 import Boton from '../components/Boton.jsx'
+import Esqueleto from '../components/Esqueleto.jsx'
 import {
   AVISO,
   BOTONES,
@@ -26,7 +27,7 @@ import {
 // de los usuarios y el rol de cada uno. Se abre desde el menu del usuario, con
 // el permiso Usuarios. Como el nombre se puede repetir, la modificacion y la
 // baja se eligen desde la fila del usuario.
-function Usuarios() {
+const Usuarios = () => {
   const { usuario: sesion } = useSesion()
   const {
     lista: usuarios,
@@ -41,7 +42,7 @@ function Usuarios() {
   const [modal, setModal] = useState(null)
   const [aviso, setAviso] = useAviso()
 
-  function handleExito(mensaje) {
+  const handleExito = (mensaje) => {
     setModal(null)
     setAviso(mensaje)
     recargar()
@@ -95,7 +96,7 @@ function Usuarios() {
         {aviso}
       </div>
 
-      {cargando && <p className={ESTADO}>Cargando usuarios...</p>}
+      {cargando && <Esqueleto texto="Cargando usuarios..." />}
 
       {error && <p className={ESTADO_ERROR}>{error}</p>}
 

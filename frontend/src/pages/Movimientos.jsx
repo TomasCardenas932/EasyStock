@@ -3,6 +3,7 @@ import { LIMITE_MOVIMIENTOS, listarMovimientos } from '../api/movimientos.js'
 import { useAviso, useListado } from './listado.js'
 import EntradaStock from '../components/movimientos/EntradaStock.jsx'
 import Boton from '../components/Boton.jsx'
+import Esqueleto from '../components/Esqueleto.jsx'
 import {
   AVISO,
   BOTONES,
@@ -53,7 +54,7 @@ const formatoCantidad = (cantidad) => {
 // Registro de operaciones: el backend genera un movimiento en cada alta, baja,
 // modificacion o venta, con el usuario que la hizo (BRD, CB-07). Aca solo se cargan las entradas de stock (FRD,
 // SC004.1). Vienen ordenados del mas nuevo al mas viejo.
-function Movimientos() {
+const Movimientos = () => {
   const {
     lista: movimientos,
     cargando,
@@ -68,7 +69,7 @@ function Movimientos() {
 
   // Cada entrada registrada recarga la lista, tambien las de "Registrar y
   // cargar otro", que dejan el cuadro abierto.
-  function handleEntrada(mensaje) {
+  const handleEntrada = (mensaje) => {
     setAviso(mensaje)
     recargar()
   }
@@ -122,7 +123,7 @@ function Movimientos() {
         {aviso}
       </div>
 
-      {cargando && <p className={ESTADO}>Cargando movimientos...</p>}
+      {cargando && <Esqueleto texto="Cargando movimientos..." />}
 
       {error && <p className={ESTADO_ERROR}>{error}</p>}
 

@@ -1,6 +1,7 @@
 const { sequelize, Proveedor } = require("../models")
 const { fn, col } = require('sequelize');
 const { contiene } = require('../utils/busqueda');
+const { aumentarCostoDe } = require('./aumentoController');
 
 // Las verificaciones corren antes, en middlewares/proveedoresMiddleware.js:
 // req.body llega validado y limpio, y req.proveedor es el proveedor de :nombre.
@@ -61,4 +62,5 @@ module.exports = {
     crearProveedor,
     modificarProveedor,
     bajaProveedor,
+    aumentarCosto: aumentarCostoDe('proveedor'),
 }

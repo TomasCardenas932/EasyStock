@@ -6,6 +6,7 @@ const {
   crearProveedor,
   modificarProveedor,
   bajaProveedor,
+  aumentarCosto,
 } = require("../controllers/proveedoresController.js")
 const { validarBusqueda } = require('../middlewares/validar');
 const { requierePermiso } = require('../middlewares/sesionMiddleware');
@@ -14,6 +15,7 @@ const {
   validarNombre,
   validarAlta,
   validarModificacion,
+  validarAumento,
   cargarProveedor,
 } = require('../middlewares/proveedoresMiddleware');
 
@@ -41,5 +43,16 @@ router.put(
 
 // DELETE /api/proveedores/:nombre -> baja.
 router.delete('/:nombre', requierePermiso(ARTICULOS), validarNombre, cargarProveedor, bajaProveedor);
+
+// POST /api/proveedores/:nombre/aumento { porcentaje } -> sube el costo de
+// todos sus articulos.
+router.post(
+  '/:nombre/aumento',
+  requierePermiso(ARTICULOS),
+  validarNombre,
+  validarAumento,
+  cargarProveedor,
+  aumentarCosto
+);
 
 module.exports = router;

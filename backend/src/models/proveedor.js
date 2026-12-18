@@ -23,6 +23,12 @@ module.exports = (sequelize, DataTypes) => {
           notEmpty: { msg: 'El nombre es obligatorio' },
         },
       },
+      // Datos de contacto, opcionales. El formato del email lo valida
+      // schemas/proveedoresSchema.js.
+      contacto: DataTypes.STRING,
+      direccion: DataTypes.STRING,
+      paginaWeb: DataTypes.STRING,
+      email: DataTypes.STRING,
     },
     {
       sequelize,

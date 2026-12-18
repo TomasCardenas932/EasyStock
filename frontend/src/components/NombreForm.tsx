@@ -1,47 +1,47 @@
 import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { ApiError } from '../api/http.js'
 import Boton from './Boton.jsx'
-import { ACCIONES, CAMPO, CONTROL, ERROR, ERROR_GENERAL, FORM, GRILLA, OPCIONAL, SPAN } from '../clases.js'
+import Obligatorio from './Obligatorio.jsx'
+import { ACCIONES, CAMPO, CONTROL, ERROR, ERROR_GENERAL, FORM, GRILLA, SPAN } from '../clases.js'
 
-// Lo unico que guardan proveedores y categorias.
-type Datos = { nombre: string }
-type Campo = { name: keyof Datos; label: string; span: number; opcional?: boolean }
-type Valores = Record<string, string>
+// Campo opcional despues del nombre, como los datos de contacto de un proveedor.
+type Extra<K extends string> = {
+  name: K
+  label: string
+  placeholder: string
+  type?: 'email' | 'url'
+  span: number
+}
+type Datos<K extends string> = { nombre: string } & Record<K, string | null>
 type Errores = Record<string, string | undefined>
 
-// Proveedores y categorias solo guardan su nombre: el formulario pide ese
-// unico dato.
-const CAMPOS: Campo[] = [{ name: 'nombre', label: 'Nombre', span: 6 }]
-
-const valoresIniciales = (registro?: Datos): Valores =>
-  Object.fromEntries(
-    CAMPOS.map(({ name }) => [name, registro?.[name] == null ? '' : String(registro[name])]),
-  )
-
-const validar = (valores: Valores) => {
-  const errores: Errores = {}
-  for (const campo of CAMPOS) {
-    if (!valores[campo.name].trim() && !campo.opcional) {
-      errores[campo.name] = `${campo.label} es obligatorio`
-    }
-  }
-  return errores
-}
-
-const aDatos = (valores: Valores): Datos => ({ nombre: valores.nombre.trim() })
-
-type Props = {
-  registro?: Datos
+// K: los nombres de los extras. Se deduce solo de extras (NoInfer en el resto):
+// sin extras queda en never y los datos son solo el nombre.
+type Props<K extends string> = {
+  registro?: { nombre: string } & Partial<Record<NoInfer<K>, string | null>>
   placeholder: string
+  extras?: readonly Extra<K>[]
   textoGuardar: string
-  onGuardar: (datos: Datos) => Promise<void>
+  onGuardar: (datos: NoInfer<Datos<K>>) => Promise<void>
   onCancelar: () => void
 }
 
 // Formulario compartido por el alta y la modificacion de proveedores y de
-// categorias. registro: el que se modifica; placeholder: ejemplo de nombre.
-const NombreForm = ({ registro, placeholder, textoGuardar, onGuardar, onCancelar }: Props) => {
-  const [valores, setValores] = useState(() => valoresIniciales(registro))
+// categorias: el nombre, obligatorio, y los extras. registro: el que se
+// modifica; placeholder: ejemplo de nombre.
+const NombreForm = <K extends string = never>({
+  registro,
+  placeholder,
+  extras = [],
+  textoGuardar,
+  onGuardar,
+  onCancelar,
+}: Props<K>) => {
+  const campos: Extra<string>[] = [{ name: 'nombre', label: 'Nombre', placeholder, span: 6 }, ...extras]
+  const [valores, setValores] = useState(() => {
+    const inicial: Record<string, string | null | undefined> = registro ?? {}
+    return Object.fromEntries(campos.map(({ name }) => [name, inicial[name] ?? '']))
+  })
   const [errores, setErrores] = useState<Errores>({})
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
@@ -62,13 +62,15 @@ const NombreForm = ({ registro, placeholder, textoGuardar, onGuardar, onCancelar
     event.preventDefault()
     setErrorGeneral(null)
 
-    const erroresLocales = validar(valores)
+    const erroresLocales: Errores = valores.nombre.trim() ? {} : { nombre: 'Nombre es obligatorio' }
     setErrores(erroresLocales)
     if (Object.keys(erroresLocales).length > 0) return
 
     setGuardando(true)
     try {
-      await onGuardar(aDatos(valores))
+      // Un extra vacio viaja como null: lo deja sin dato.
+      const datos = Object.fromEntries(campos.map(({ name }) => [name, valores[name].trim() || null]))
+      await onGuardar(datos as Datos<K>)
     } catch (err) {
       const deCampo: Errores = {}
       if (err instanceof ApiError) {
@@ -85,28 +87,30 @@ const NombreForm = ({ registro, placeholder, textoGuardar, onGuardar, onCancelar
   return (
     <form ref={formRef} className={FORM} onSubmit={handleSubmit} noValidate>
       <div className={GRILLA}>
-        {CAMPOS.map((campo) => {
+        {campos.map((campo) => {
           const id = `nombre-form-${campo.name}`
           const error = errores[campo.name]
+          const obligatorio = campo.name === 'nombre'
           return (
             <div key={campo.name} className={`${CAMPO} ${SPAN[campo.span]}`}>
               <label htmlFor={id}>
                 {campo.label}
-                {campo.opcional && <span className={OPCIONAL}> (opcional)</span>}
+                {obligatorio && <Obligatorio />}
               </label>
               <input
                 className={CONTROL}
                 id={id}
                 name={campo.name}
-                type="text"
+                type={campo.type ?? 'text'}
                 autoComplete="off"
-                placeholder={placeholder}
+                placeholder={campo.placeholder}
                 value={valores[campo.name]}
                 onChange={handleChange}
                 disabled={guardando}
+                required={obligatorio}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? `${id}-error` : undefined}
-                data-autofocus={campo.name === CAMPOS[0].name ? '' : undefined}
+                data-autofocus={obligatorio ? '' : undefined}
               />
               {error && (
                 <span id={`${id}-error`} className={ERROR}>

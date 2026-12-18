@@ -24,6 +24,16 @@ const CONTRASENA_NUEVA = {
   description: 'Al menos 6 caracteres, sin espacios',
 };
 
+// Datos de contacto de un proveedor (schemas/proveedoresSchema.js): null los
+// deja sin dato.
+const textoOpcional = (description) => ({ type: 'string', nullable: true, description });
+const CONTACTO_PROVEEDOR = {
+  contacto: textoOpcional('Persona o telefono'),
+  direccion: textoOpcional(),
+  paginaWeb: textoOpcional(),
+  email: { ...textoOpcional(), format: 'email' },
+};
+
 const ESQUEMAS = {
   Error: {
     type: 'object',
@@ -171,6 +181,7 @@ const ESQUEMAS = {
     properties: {
       id: entero(),
       nombre: texto(),
+      ...CONTACTO_PROVEEDOR,
       ...FECHAS,
       cantidadArticulos: entero('Articulos que tiene asociados: con alguno no se puede dar de baja'),
     },
@@ -178,11 +189,11 @@ const ESQUEMAS = {
   ProveedorDatos: {
     type: 'object',
     required: ['nombre'],
-    properties: { nombre: texto('No se puede repetir') },
+    properties: { nombre: texto('No se puede repetir'), ...CONTACTO_PROVEEDOR },
   },
   ProveedorModificacion: {
     type: 'object',
-    properties: { nombre: texto('No se puede repetir') },
+    properties: { nombre: texto('No se puede repetir'), ...CONTACTO_PROVEEDOR },
   },
 
   Categoria: {
@@ -215,7 +226,7 @@ const ESQUEMAS = {
   },
   AumentoAplicado: {
     type: 'object',
-    properties: { actualizados: entero('Cantidad de articulos de la categoria') },
+    properties: { actualizados: entero('Cantidad de articulos de la categoria o del proveedor') },
   },
 
   Venta: {

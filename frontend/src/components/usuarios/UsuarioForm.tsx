@@ -3,7 +3,8 @@ import { ApiError } from '../../api/http.js'
 import { listarRoles, type Rol } from '../../api/roles.js'
 import type { DatosUsuario, Usuario } from '../../api/usuarios.js'
 import Boton from '../Boton.jsx'
-import { ACCIONES, AYUDA, CAMPO, CONTROL, ERROR, ERROR_GENERAL, FORM, GRILLA, OPCIONAL, SPAN } from '../../clases.js'
+import Obligatorio from '../Obligatorio.jsx'
+import { ACCIONES, AYUDA, CAMPO, CONTROL, ERROR, ERROR_GENERAL, FORM, GRILLA, SPAN } from '../../clases.js'
 
 // Mismo formato que valida el backend: codigo de area de 2 digitos, un
 // espacio y 8 digitos de numero.
@@ -167,9 +168,12 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
     <form ref={formRef} className={FORM} onSubmit={handleSubmit} noValidate>
       <div className={GRILLA}>
         <div className={`${CAMPO} ${SPAN[2]}`}>
-          <label htmlFor="usuario-nombre">Nombre</label>
+          <label htmlFor="usuario-nombre">
+            Nombre<Obligatorio />
+          </label>
           <input
             {...campo('nombre')}
+            required
             type="text"
             autoComplete="off"
             placeholder="Ej: Martina"
@@ -180,9 +184,12 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
         </div>
 
         <div className={`${CAMPO} ${SPAN[2]}`}>
-          <label htmlFor="usuario-apellido">Apellido</label>
+          <label htmlFor="usuario-apellido">
+            Apellido<Obligatorio />
+          </label>
           <input
             {...campo('apellido')}
+            required
             type="text"
             autoComplete="off"
             placeholder="Ej: Gomez"
@@ -192,9 +199,12 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
         </div>
 
         <div className={`${CAMPO} ${SPAN[2]}`}>
-          <label htmlFor="usuario-telefono">Telefono</label>
+          <label htmlFor="usuario-telefono">
+            Telefono<Obligatorio />
+          </label>
           <input
             {...campo('telefono')}
+            required
             type="text"
             inputMode="tel"
             autoComplete="off"
@@ -205,9 +215,12 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
         </div>
 
         <div className={`${CAMPO} ${SPAN[6]}`}>
-          <label htmlFor="usuario-email">Email</label>
+          <label htmlFor="usuario-email">
+            Email<Obligatorio />
+          </label>
           <input
             {...campo('email', AYUDA_EMAIL)}
+            required
             type="email"
             autoComplete="off"
             placeholder="Ej: martina.gomez@gmail.com"
@@ -217,9 +230,7 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
         </div>
 
         <div className={`${CAMPO} ${SPAN[2]}`}>
-          <label htmlFor="usuario-rolId">
-            Rol <span className={OPCIONAL}>(opcional)</span>
-          </label>
+          <label htmlFor="usuario-rolId">Rol</label>
           <select {...campo('rolId', ayudaRol)} disabled={guardando || cargandoRoles || rolFijo}>
             <option value="">{cargandoRoles ? 'Cargando roles...' : 'Sin rol'}</option>
             {(roles ?? []).map((rol) => (
@@ -234,10 +245,11 @@ const UsuarioForm = ({ usuario, rolFijo = false, textoGuardar, onGuardar, onCanc
         <div className={`${CAMPO} ${SPAN[4]}`}>
           <label htmlFor="usuario-contrasena">
             {contrasenaOpcional ? 'Nueva contrasena' : 'Contrasena'}
-            {contrasenaOpcional && <span className={OPCIONAL}> (opcional)</span>}
+            {!contrasenaOpcional && <Obligatorio />}
           </label>
           <input
             {...campo('contrasena', ayudaContrasena)}
+            required={!contrasenaOpcional}
             type="password"
             autoComplete="new-password"
             disabled={guardando}

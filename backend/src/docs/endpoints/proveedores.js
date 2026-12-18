@@ -38,6 +38,10 @@ module.exports = {
             {
               id: 2,
               nombre: 'Repuestos Andes',
+              contacto: null,
+              direccion: null,
+              paginaWeb: null,
+              email: null,
               createdAt: '2026-10-26T19:26:29.274Z',
               updatedAt: '2026-10-26T19:26:29.274Z',
               cantidadArticulos: 5,
@@ -52,6 +56,10 @@ module.exports = {
             {
               id: 5,
               nombre: 'Cubiertas del Oeste',
+              contacto: null,
+              direccion: null,
+              paginaWeb: null,
+              email: null,
               createdAt: '2026-10-26T19:26:29.426Z',
               updatedAt: '2026-10-26T19:26:29.426Z',
               cantidadArticulos: 3,
@@ -59,6 +67,10 @@ module.exports = {
             {
               id: 1,
               nombre: 'Distribuidora Moto Sur',
+              contacto: null,
+              direccion: null,
+              paginaWeb: null,
+              email: null,
               createdAt: '2026-10-26T19:26:29.218Z',
               updatedAt: '2026-10-26T19:26:29.218Z',
               cantidadArticulos: 5,
@@ -66,6 +78,10 @@ module.exports = {
             {
               id: 4,
               nombre: 'Frenos Patagonia',
+              contacto: null,
+              direccion: null,
+              paginaWeb: null,
+              email: null,
               createdAt: '2026-10-26T19:26:29.378Z',
               updatedAt: '2026-10-26T19:26:29.378Z',
               cantidadArticulos: 5,
@@ -73,6 +89,10 @@ module.exports = {
             {
               id: 3,
               nombre: 'Lubricantes del Centro',
+              contacto: null,
+              direccion: null,
+              paginaWeb: null,
+              email: null,
               createdAt: '2026-10-26T19:26:29.325Z',
               updatedAt: '2026-10-26T19:26:29.325Z',
               cantidadArticulos: 4,
@@ -80,6 +100,10 @@ module.exports = {
             {
               id: 2,
               nombre: 'Repuestos Andes',
+              contacto: null,
+              direccion: null,
+              paginaWeb: null,
+              email: null,
               createdAt: '2026-10-26T19:26:29.274Z',
               updatedAt: '2026-10-26T19:26:29.274Z',
               cantidadArticulos: 5,
@@ -99,14 +123,34 @@ module.exports = {
         {
           titulo: 'Alta',
           sesion: 'admin',
-          body: { nombre: 'Accesorios Rider' },
+          body: {
+            nombre: 'Accesorios Rider',
+            contacto: 'Laura Diaz, 351 4567890',
+            direccion: 'Av. Colon 1450, Cordoba',
+            paginaWeb: 'www.accesoriosrider.com.ar',
+            email: 'ventas@accesoriosrider.com.ar',
+          },
           status: 201,
           respuesta: {
             id: 6,
             nombre: 'Accesorios Rider',
+            contacto: 'Laura Diaz, 351 4567890',
+            direccion: 'Av. Colon 1450, Cordoba',
+            paginaWeb: 'www.accesoriosrider.com.ar',
+            email: 'ventas@accesoriosrider.com.ar',
             updatedAt: '2026-10-27T02:18:01.613Z',
             createdAt: '2026-10-27T02:18:01.613Z',
             cantidadArticulos: 0,
+          },
+        },
+        {
+          titulo: 'Email no valido',
+          sesion: 'admin',
+          body: { nombre: 'Motos del Norte', email: 'ventas@motosdelnorte' },
+          status: 400,
+          respuesta: {
+            error: 'El email no es valido',
+            detalles: [{ campo: 'email', mensaje: 'El email no es valido' }],
           },
         },
         {
@@ -133,6 +177,51 @@ module.exports = {
     },
   },
 
+  // Antes de la modificacion y la baja: el proveedor del alta no tiene
+  // articulos, y aumentar los de otro cambiaria los costos que esperan los
+  // casos siguientes.
+  '/proveedores/{nombre}/aumento': {
+    post: {
+      etiqueta: 'Proveedores',
+      resumen: 'Aumento de costo de los articulos de un proveedor',
+      descripcion:
+        'Sube el costo de cada articulo del proveedor el porcentaje indicado, redondeado a pesos enteros. Cada costo que cambia queda en Movimientos como modificacion, con el usuario de la sesion. Se aplica a todos o a ninguno.',
+      permisos: [ARTICULOS],
+      parametros: [NOMBRE],
+      cuerpo: ref('Aumento'),
+      respuesta: ref('AumentoAplicado'),
+      casos: [
+        {
+          titulo: 'Proveedor sin articulos',
+          sesion: 'admin',
+          params: { nombre: 'Accesorios Rider' },
+          body: { porcentaje: 10 },
+          status: 200,
+          respuesta: { actualizados: 0 },
+        },
+        {
+          titulo: 'Porcentaje mayor a 1000',
+          sesion: 'admin',
+          params: { nombre: 'Accesorios Rider' },
+          body: { porcentaje: 1500 },
+          status: 400,
+          respuesta: {
+            error: 'El porcentaje no puede ser mayor a 1000',
+            detalles: [{ campo: 'porcentaje', mensaje: 'El porcentaje no puede ser mayor a 1000' }],
+          },
+        },
+        {
+          titulo: 'Nombre inexistente',
+          sesion: 'admin',
+          params: { nombre: 'Motos del Norte' },
+          body: { porcentaje: 10 },
+          status: 404,
+          respuesta: { error: 'No existe un proveedor con el nombre Motos del Norte' },
+        },
+      ],
+    },
+  },
+
   '/proveedores/{nombre}': {
     get: {
       etiqueta: 'Proveedores',
@@ -149,6 +238,10 @@ module.exports = {
           respuesta: {
             id: 3,
             nombre: 'Lubricantes del Centro',
+            contacto: null,
+            direccion: null,
+            paginaWeb: null,
+            email: null,
             createdAt: '2026-10-26T19:26:29.325Z',
             updatedAt: '2026-10-26T19:26:29.325Z',
             cantidadArticulos: 4,
@@ -173,14 +266,18 @@ module.exports = {
       respuesta: ref('Proveedor'),
       casos: [
         {
-          titulo: 'Cambio de nombre',
+          titulo: 'Cambio de nombre y sin pagina web',
           sesion: 'admin',
           params: { nombre: 'Accesorios Rider' },
-          body: { nombre: 'Accesorios Rider SRL' },
+          body: { nombre: 'Accesorios Rider SRL', paginaWeb: null },
           status: 200,
           respuesta: {
             id: 6,
             nombre: 'Accesorios Rider SRL',
+            contacto: 'Laura Diaz, 351 4567890',
+            direccion: 'Av. Colon 1450, Cordoba',
+            paginaWeb: null,
+            email: 'ventas@accesoriosrider.com.ar',
             createdAt: '2026-10-27T02:18:01.613Z',
             updatedAt: '2026-10-27T02:18:01.785Z',
             cantidadArticulos: 0,

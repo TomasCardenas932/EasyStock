@@ -2,15 +2,24 @@ import { request, type OpcionesRequest } from './http.js'
 
 const BASE = '/api/productos'
 
-// Importes en pesos, enteros. null: sin precio (no se puede vender), sin
-// umbral, sin proveedor o sin categoria.
+// Importes en pesos, enteros. null: sin precio, sin umbral, sin proveedor o sin
+// categoria. De los precios al publico se guarda el porcentaje que le suman al
+// costo, y el backend los calcula. precioPublico es el primero: es el que usan
+// las ventas, y sin el no se puede vender aunque tenga los otros.
 export type Producto = {
   id: number
   codigo: string
   nombre: string
   stock: number
   costo: number
+  porcentajePublico: number | null
+  porcentajePublico2: number | null
+  porcentajePublico3: number | null
+  porcentajePublico4: number | null
   precioPublico: number | null
+  precioPublico2: number | null
+  precioPublico3: number | null
+  precioPublico4: number | null
   umbralMinimo: number | null
   proveedorId: number | null
   categoriaId: number | null
@@ -20,7 +29,11 @@ export type Producto = {
   categoria: { id: number; nombre: string } | null
 }
 
-export type DatosProducto = Omit<Producto, 'id' | 'createdAt' | 'updatedAt' | 'proveedor' | 'categoria'>
+type Calculados = 'precioPublico' | 'precioPublico2' | 'precioPublico3' | 'precioPublico4'
+export type DatosProducto = Omit<
+  Producto,
+  'id' | 'createdAt' | 'updatedAt' | 'proveedor' | 'categoria' | Calculados
+>
 
 // Los articulos con un codigo repetido, en el 409 que responde el backend
 // cuando no se dice de que proveedor es (ApiError.datos.candidatos).

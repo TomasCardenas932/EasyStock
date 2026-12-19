@@ -23,10 +23,10 @@ para ordenar el día a día y llevar el comercio a otro nivel.
 
 ### Funciones
 
-- **Control de stock:** artículos con código, costo, precio al público, umbral mínimo de
-  reposición, proveedor y categoría. Búsqueda por código o nombre y filtro por categoría o
-  proveedor. Carga de listas de artículos y de pedidos desde Excel.
-- **Proveedores y categorías:** ABM de cada uno, con la cantidad de artículos asociados. Desde el menú de una categoría se aumenta en un porcentaje el costo de todos sus artículos.
+- **Control de stock:** artículos con código, costo, hasta cuatro precios al público (cada
+  uno, un porcentaje sobre el costo), umbral mínimo de reposición, proveedor y categoría.
+  Búsqueda por código o nombre y filtro por categoría o proveedor. Carga de listas de artículos y de pedidos desde Excel.
+- **Proveedores y categorías:** ABM de cada uno, con la cantidad de artículos asociados. Desde el menú de una categoría se aumenta en un porcentaje el costo de todos sus artículos, y con él sus precios.
 - **Panel de ventas:** registra las ventas y descuenta el stock al instante.
 - **Dashboard:** artículos sin stock, artículos para reponer según su umbral, con la cantidad
   sugerida, y artículos sin precio al público.

@@ -2,12 +2,11 @@ import { useState, type SubmitEvent } from 'react'
 import Modal from './Modal.jsx'
 import { ApiError } from '../api/http.js'
 import Boton from './Boton.jsx'
+import { aNumero } from './porcentaje.js'
 import { ACCIONES, AYUDA, CAMPO, CONTROL, DESCRIPCION, ERROR, ERROR_GENERAL, FORM, GRILLA, RESUMEN, SPAN } from '../clases.js'
 
 // Hasta dos decimales, con coma o con punto: 10, 7,5 o 12.25.
 const PORCENTAJE = /^\d+([.,]\d{1,2})?$/
-
-const aNumero = (texto: string) => Number(texto.trim().replace(',', '.'))
 
 // Los mismos limites que el backend (schemas/aumentoSchema.js).
 const validar = (texto: string) => {
@@ -95,8 +94,8 @@ const AumentoCosto = ({ seleccionado, etiqueta, aumentar, onClose, onExito }: Pr
                 data-autofocus=""
               />
               <span id={`${id}-ayuda`} className={AYUDA}>
-                Sube el costo de cada uno de sus articulos, redondeado a pesos enteros. El precio
-                publico no cambia.
+                Sube el costo de cada uno de sus articulos, redondeado a pesos enteros. Los
+                precios publicos suben con el costo: se calculan sobre el.
               </span>
               {error && (
                 <span id={`${id}-error`} className={ERROR}>

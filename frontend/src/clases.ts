@@ -15,6 +15,9 @@ export const SPAN: Record<number, string> = {
 // input y select dentro de un CAMPO
 export const CONTROL =
   'h-[42px] w-full rounded border border-line-strong bg-surface px-3 py-2.5 text-[15px] text-fg placeholder:text-placeholder focus-visible:border-focus focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus disabled:bg-surface-muted disabled:text-muted aria-invalid:border-2 aria-invalid:border-danger aria-invalid:px-[11px] aria-invalid:py-[9px]'
+// Valor calculado dentro de un CAMPO, del mismo tamano que un CONTROL.
+export const CALCULADO =
+  'flex h-[42px] items-center rounded border border-line bg-surface-muted px-3 text-[15px] text-fg tabular-nums'
 export const DESCRIPCION = 'text-soft'
 export const AYUDA = 'text-[13px] text-muted'
 export const ERROR = "text-[13px] font-semibold text-danger before:content-['!_']"
@@ -84,6 +87,12 @@ export type Variante = keyof typeof VARIANTES
 export type Tamano = keyof typeof TAMANOS
 export const claseBoton = (variante: Variante, tamano: Tamano = 'normal') =>
   `inline-flex cursor-pointer items-center justify-center rounded border font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-55 ${VARIANTES[variante]} ${TAMANOS[tamano]}`
+
+// Conmutador entre vistas: las tablas del Catalogo y las pestanas del
+// formulario de articulos. La opcion elegida lleva aria-pressed.
+export const CONMUTADOR = 'inline-flex gap-1 self-start rounded-md border border-line bg-surface-muted p-1'
+export const OPCION_CONMUTADOR =
+  'cursor-pointer rounded border border-transparent px-[18px] py-2 text-sm font-semibold text-muted hover:not-aria-pressed:bg-surface hover:not-aria-pressed:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-pressed:cursor-default aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent'
 
 // Menus desplegables: el del usuario en el Topbar y MenuDesplegable.
 export const LISTA_MENU = 'z-20 m-0 min-w-[220px] list-none rounded-md border border-line bg-surface py-1.5 shadow-menu'

@@ -241,7 +241,7 @@ module.exports = {
       etiqueta: 'Categorias',
       resumen: 'Aumento de costo de los articulos de una categoria',
       descripcion:
-        'Sube el costo de cada articulo de la categoria el porcentaje indicado, redondeado a pesos enteros. Cada costo que cambia queda en Movimientos como modificacion, con el usuario de la sesion. Se aplica a todos o a ninguno.',
+        'Sube el costo de cada articulo de la categoria el porcentaje indicado, redondeado a pesos enteros; sus precios al publico, que se calculan sobre el costo, suben con el. Cada costo que cambia queda en Movimientos como modificacion, con el usuario de la sesion. Se aplica a todos o a ninguno.',
       permisos: [ARTICULOS],
       parametros: [NOMBRE],
       cuerpo: ref('Aumento'),

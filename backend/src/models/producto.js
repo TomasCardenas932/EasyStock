@@ -1,4 +1,5 @@
 const { Model } = require('sequelize');
+const { precioDe } = require('../utils/precios');
 
 // Un codigo se repite solo entre proveedores distintos. Los productos sin
 // proveedor los cubre otro indice, parcial: productos_codigo_sin_proveedor
@@ -11,6 +12,26 @@ const enteroNoNegativo = (campo) => ({
 });
 
 module.exports = (sequelize, DataTypes) => {
+  // Porcentaje que un precio al publico le suma al costo. Negativo si el precio
+  // va por debajo del costo.
+  const porcentajePublico = (field, etiqueta) => ({
+    type: DataTypes.FLOAT,
+    allowNull: true,
+    field,
+    validate: {
+      isFloat: { msg: `${etiqueta} debe ser un numero` },
+      min: { args: [-100], msg: `${etiqueta} no puede ser menor a -100` },
+    },
+  });
+
+  // El precio no se guarda: sale del costo y de su porcentaje.
+  const precioPublico = (porcentaje) => ({
+    type: DataTypes.VIRTUAL(DataTypes.INTEGER, ['costo', porcentaje]),
+    get() {
+      return precioDe(this.costo, this[porcentaje]);
+    },
+  });
+
   class Producto extends Model {
     static associate(models) {
       Producto.belongsTo(models.Proveedor, { foreignKey: 'proveedorId', as: 'proveedor' });
@@ -57,12 +78,16 @@ module.exports = (sequelize, DataTypes) => {
           ...enteroNoNegativo('El costo'),
         },
       },
-      precioPublico: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-        field: 'precio_publico',
-        validate: enteroNoNegativo('El precio publico'),
-      },
+      // Hasta cuatro precios. El primero es el que usan las ventas y el que
+      // decide si el articulo esta sin precio.
+      porcentajePublico: porcentajePublico('porcentaje_publico', 'El porcentaje 1'),
+      porcentajePublico2: porcentajePublico('porcentaje_publico_2', 'El porcentaje 2'),
+      porcentajePublico3: porcentajePublico('porcentaje_publico_3', 'El porcentaje 3'),
+      porcentajePublico4: porcentajePublico('porcentaje_publico_4', 'El porcentaje 4'),
+      precioPublico: precioPublico('porcentajePublico'),
+      precioPublico2: precioPublico('porcentajePublico2'),
+      precioPublico3: precioPublico('porcentajePublico3'),
+      precioPublico4: precioPublico('porcentajePublico4'),
       umbralMinimo: {
         type: DataTypes.INTEGER,
         allowNull: true,

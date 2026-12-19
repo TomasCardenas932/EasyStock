@@ -5,6 +5,7 @@
 // test/endpoints.test.js en la base temporal de los tests.
 const { Op } = require('sequelize');
 const { sequelize, Proveedor, Producto, Venta, Movimiento, Usuario, Rol } = require('../models');
+const { porcentajeDe } = require('../utils/precios');
 
 const PROVEEDORES = [
   'Distribuidora Moto Sur',
@@ -110,7 +111,8 @@ async function cargarDatosDeEjemplo() {
   const articulos = {};
   for (const [codigo, nombre, stock, costo, precioPublico, umbralMinimo, proveedor] of ARTICULOS) {
     const proveedorId = proveedores[proveedor].id;
-    const datos = { codigo, nombre, stock, costo, precioPublico, umbralMinimo, proveedorId };
+    const porcentajePublico = porcentajeDe(costo, precioPublico);
+    const datos = { codigo, nombre, stock, costo, porcentajePublico, umbralMinimo, proveedorId };
     const articulo = await en([2026, 9, 19, 9, minuto++], () =>
       conAutor(deMartina, (opciones) => Producto.create(datos, opciones))
     );
@@ -145,7 +147,9 @@ async function cargarDatosDeEjemplo() {
 
   // Un cambio de precio y un articulo sin precio al publico.
   await en([2026, 9, 23, 17, 22], () =>
-    conAutor(deMartina, (opciones) => articulos['FIL-0002'].update({ precioPublico: 7200 }, opciones))
+    conAutor(deMartina, (opciones) =>
+      articulos['FIL-0002'].update({ porcentajePublico: porcentajeDe(4300, 7200) }, opciones)
+    )
   );
   await en([2026, 9, 24, 16, 3], () =>
     conAutor(deMartina, (opciones) =>
@@ -155,7 +159,7 @@ async function cargarDatosDeEjemplo() {
           nombre: 'Kit de embrague Motomel Blitz 110',
           stock: 4,
           costo: 18500,
-          precioPublico: null,
+          porcentajePublico: null,
           umbralMinimo: 2,
           proveedorId: proveedores['Repuestos Andes'].id,
         },

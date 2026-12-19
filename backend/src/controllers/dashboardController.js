@@ -27,8 +27,10 @@ const porUrgencia = (a, b) =>
 
 const INCLUIR_PROVEEDOR = { model: Proveedor, as: 'proveedor', attributes: ['id', 'nombre'] };
 
-// Regla 2: un articulo sin precio al publico no se puede vender.
-const SIN_PRECIO = { precioPublico: null };
+// Regla 2: un articulo sin precio al publico no se puede vender. Cuenta solo el
+// precio 1, que sin su porcentaje no se puede calcular: tener cargados los otros
+// tres no alcanza.
+const SIN_PRECIO = { porcentajePublico: null };
 
 // Recuadros y listas de reposicion y de articulos sin precio del Dashboard
 // (FRD, SC001). Los articulos para reponer se ordenan aca: el cociente entre

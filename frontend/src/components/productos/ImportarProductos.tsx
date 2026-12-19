@@ -56,7 +56,7 @@ const ImportarProductos = ({ onClose, onExito }: Props) => {
   return (
     <CargaExcel
       titulo="Carga de articulos desde Excel"
-      descripcion="La primera fila del archivo tiene que tener las columnas codigo, nombre, costo y, si queres, precio al publico. Los importes van sin el signo $. Todos los articulos se dan de alta con stock 0 y con el proveedor que elijas."
+      descripcion="La primera fila del archivo tiene que tener las columnas codigo, nombre, costo y, si queres, precio al publico. Los importes van sin el signo $. El precio se guarda como un porcentaje sobre el costo: si despues cambia el costo, cambia el precio. Todos los articulos se dan de alta con stock 0 y con el proveedor que elijas."
       columnas={COLUMNAS}
       textoBoton="Cargar articulos"
       enviar={enviar}

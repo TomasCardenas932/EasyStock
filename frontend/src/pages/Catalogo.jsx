@@ -9,6 +9,7 @@ import {
   BOTONES,
   BUSCADOR,
   BUSCADOR_INPUT,
+  CONMUTADOR,
   ENCABEZADO,
   ESTADO,
   ESTADO_ERROR,
@@ -18,6 +19,7 @@ import {
   LISTADO,
   MONO,
   NUM,
+  OPCION_CONMUTADOR,
   PANTALLA,
   TABLA,
   TD,
@@ -31,11 +33,6 @@ const CLASES = { mono: MONO, num: NUM }
 // Fila elegida: fondo marcado y una barra a la izquierda, que la distingue de
 // la que tiene el mouse encima.
 const ELEGIDA = 'in-aria-selected:bg-accent-soft first:in-aria-selected:shadow-[inset_4px_0_0_var(--accent)]'
-
-// Conmutador entre las tablas del sistema: los botones de ABM y el buscador
-// son los mismos, solo cambia la entidad que se esta viendo.
-const OPCION_TABLA =
-  'cursor-pointer rounded border border-transparent px-[18px] py-2 text-sm font-semibold text-muted hover:not-aria-pressed:bg-surface hover:not-aria-pressed:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-pressed:cursor-default aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent'
 
 const Catalogo = () => {
   const [claveEntidad, setClaveEntidad] = useState(ENTIDADES[0].clave)
@@ -129,14 +126,16 @@ const Catalogo = () => {
 
   return (
     <section className={PANTALLA}>
+      {/* Los botones de ABM y el buscador son los mismos para todas las tablas:
+          solo cambia la entidad que se esta viendo. */}
       <div
-        className="mb-5 inline-flex gap-1 self-start rounded-md border border-line bg-surface-muted p-1"
+        className={`${CONMUTADOR} mb-5`}
         role="group" aria-label="Tabla a mostrar">
         {ENTIDADES.map((opcion) => (
           <button
             key={opcion.clave}
             type="button"
-            className={OPCION_TABLA}
+            className={OPCION_CONMUTADOR}
             aria-pressed={opcion.clave === claveEntidad}
             onClick={() => cambiarEntidad(opcion.clave)}
           >

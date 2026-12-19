@@ -2,7 +2,8 @@ const { sequelize, Producto } = require('../models');
 
 // Aumento del costo de los articulos de una categoria o de un proveedor. clave:
 // 'categoria' o 'proveedor', el registro que cargarPorNombre dejo en req. Cada
-// articulo sube el porcentaje pedido, redondeado a pesos enteros, y queda en
+// articulo sube el porcentaje pedido, redondeado a pesos enteros (sus precios al
+// publico suben con el: se calculan sobre el costo), y queda en
 // Movimientos como modificacion si su costo cambio. Entran todos o ninguno,
 // como en el pedido desde Excel.
 const aumentarCostoDe = (clave) => async (req, res) => {

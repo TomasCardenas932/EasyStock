@@ -1,6 +1,7 @@
 const { Op } = require('sequelize');
 const { sequelize, Producto, Proveedor, Categoria } = require('../models');
 const { contiene } = require('../utils/busqueda');
+const { porcentajeDe } = require('../utils/precios');
 
 // El proveedor y la categoria viajan como objetos anidados: la tabla del ABM
 // muestra sus nombres.
@@ -42,13 +43,15 @@ const crearProducto = async (req, res) => {
 
 // Carga desde Excel: entran todos o ninguno, asi el archivo corregido se puede
 // volver a cargar entero. Un proveedor que no existe lo frena la clave foranea
-// (app.js responde 409). Cada alta queda en Movimientos, como la de a una.
+// (app.js responde 409). Cada alta queda en Movimientos, como la de a una. El
+// precio del archivo se guarda como porcentaje del costo.
 const importarProductos = async (req, res) => {
   const { productos, proveedorId = null } = req.body;
   await sequelize.transaction(async (transaction) => {
-    for (const datos of productos) {
+    for (const { precioPublico, ...datos } of productos) {
+      const porcentajePublico = porcentajeDe(datos.costo, precioPublico);
       await Producto.create(
-        { ...datos, stock: 0, proveedorId },
+        { ...datos, porcentajePublico, stock: 0, proveedorId },
         { transaction, autor: req.sesion.autor() }
       );
     }

@@ -1,11 +1,26 @@
-import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
+import { Fragment, useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { ApiError, type OpcionesRequest } from '../../api/http.js'
 import type { DatosProducto, Producto } from '../../api/productos.js'
 import { listarProveedores } from '../../api/proveedores.js'
 import { listarCategorias } from '../../api/categorias.js'
 import Boton from '../Boton.jsx'
 import Obligatorio from '../Obligatorio.jsx'
-import { ACCIONES, CAMPO, CONTROL, ERROR, ERROR_GENERAL, FORM, GRILLA, SPAN } from '../../clases.js'
+import { formatoPrecio } from '../../pages/entidades.js'
+import { ENTERO_NO_NEGATIVO, PORCENTAJE_PRECIO, aNumero, precioConPorcentaje } from '../porcentaje.js'
+import {
+  ACCIONES,
+  AYUDA,
+  CALCULADO,
+  CAMPO,
+  CONMUTADOR,
+  CONTROL,
+  ERROR,
+  ERROR_GENERAL,
+  FORM,
+  GRILLA,
+  OPCION_CONMUTADOR,
+  SPAN,
+} from '../../clases.js'
 
 type Opcion = { id: number; nombre: string }
 type Selector = {
@@ -13,13 +28,18 @@ type Selector = {
   plural: string
   vacio: string
 }
+type Pestana = 'datos' | 'precios'
 type Campo = {
   name: keyof DatosProducto
   label: string
+  pestana: Pestana
   placeholder?: string
   numerico?: boolean
   seleccion?: boolean
   opcional?: boolean
+  // El campo es un porcentaje sobre el costo: etiqueta del precio que se calcula
+  // con el y se muestra a su derecha.
+  precio?: string
   span: number
 }
 type Valores = Record<string, string>
@@ -32,39 +52,62 @@ const SELECTORES: Record<string, Selector> = {
   categoriaId: { listar: listarCategorias, plural: 'categorias', vacio: 'Sin categoria' },
 }
 
+const PESTANAS: { clave: Pestana; texto: string }[] = [
+  { clave: 'datos', texto: 'Datos' },
+  { clave: 'precios', texto: 'Precios' },
+]
+
+const PORCENTAJES = [
+  'porcentajePublico',
+  'porcentajePublico2',
+  'porcentajePublico3',
+  'porcentajePublico4',
+] as const
+
 const CAMPOS: Campo[] = [
-  { name: 'codigo', label: 'Codigo', placeholder: 'Ej: FIL-0002', span: 2 },
-  { name: 'nombre', label: 'Nombre', placeholder: 'Ej: Filtro de aire Honda Wave 110', span: 4 },
-  { name: 'stock', label: 'Stock', placeholder: 'Ej: 12', numerico: true, span: 2 },
-  { name: 'costo', label: 'Costo ($)', placeholder: 'Ej: 4500', numerico: true, span: 2 },
-  // Opcional: al dar de alta se puede cargar solo el costo y fijar el precio
-  // despues (BRD v1.2, regla 2).
+  { name: 'codigo', label: 'Codigo', placeholder: 'Ej: FIL-0002', pestana: 'datos', span: 2 },
   {
-    name: 'precioPublico',
-    label: 'Precio publico ($)',
-    placeholder: 'Ej: 7800',
-    numerico: true,
-    opcional: true,
-    span: 2,
+    name: 'nombre',
+    label: 'Nombre',
+    placeholder: 'Ej: Filtro de aire Honda Wave 110',
+    pestana: 'datos',
+    span: 4,
   },
-  { name: 'proveedorId', label: 'Proveedor', seleccion: true, opcional: true, span: 2 },
-  { name: 'categoriaId', label: 'Categoria', seleccion: true, opcional: true, span: 2 },
+  { name: 'stock', label: 'Stock', placeholder: 'Ej: 12', pestana: 'datos', numerico: true, span: 3 },
   // Opcional: sin umbral el articulo no genera avisos de reposicion (BRD v1.3, AR-8).
   {
     name: 'umbralMinimo',
     label: 'Umbral minimo',
     placeholder: 'Ej: 5',
+    pestana: 'datos',
     numerico: true,
     opcional: true,
-    span: 2,
+    span: 3,
   },
+  { name: 'proveedorId', label: 'Proveedor', pestana: 'datos', seleccion: true, opcional: true, span: 3 },
+  { name: 'categoriaId', label: 'Categoria', pestana: 'datos', seleccion: true, opcional: true, span: 3 },
+  { name: 'costo', label: 'Costo ($)', placeholder: 'Ej: 4500', pestana: 'precios', numerico: true, span: 6 },
+  // Opcionales: al dar de alta se puede cargar solo el costo y fijar los
+  // precios despues (BRD v1.2, regla 2).
+  ...PORCENTAJES.map(
+    (name, i): Campo => ({
+      name,
+      label: `Porcentaje ${i + 1} (%)`,
+      placeholder: 'Ej: 40',
+      pestana: 'precios',
+      opcional: true,
+      precio: `Precio publico ${i + 1}`,
+      span: 2,
+    }),
+  ),
 ]
-
-const ENTERO_NO_NEGATIVO = /^\d+$/
 
 const valoresIniciales = (producto?: Producto): Valores =>
   Object.fromEntries(
-    CAMPOS.map(({ name }) => [name, producto?.[name] == null ? '' : String(producto[name])]),
+    CAMPOS.map(({ name, precio }) => {
+      const valor = String(producto?.[name] ?? '')
+      return [name, precio ? valor.replace('.', ',') : valor]
+    }),
   )
 
 const validar = (valores: Valores) => {
@@ -75,21 +118,29 @@ const validar = (valores: Valores) => {
       if (!campo.opcional) errores[campo.name] = `${campo.label} es obligatorio`
     } else if (campo.numerico && !ENTERO_NO_NEGATIVO.test(valor)) {
       errores[campo.name] = 'Ingresa un numero entero mayor o igual a 0'
+    } else if (campo.precio && !PORCENTAJE_PRECIO.test(valor)) {
+      errores[campo.name] = 'Ingresa un porcentaje, por ejemplo 40 o 7,5'
     }
   }
   return errores
 }
+
+// Vacio viaja como null: Number('') daria 0, y un porcentaje 0 es un precio
+// igual al costo.
+const numeroONull = (texto: string) => (texto.trim() === '' ? null : aNumero(texto))
 
 const aDatos = (valores: Valores): DatosProducto => ({
   codigo: valores.codigo.trim(),
   nombre: valores.nombre.trim(),
   stock: Number(valores.stock),
   costo: Number(valores.costo),
-  // Vacio viaja como null: Number('') daria 0 y guardaria un precio de $0.
-  precioPublico: valores.precioPublico.trim() === '' ? null : Number(valores.precioPublico),
-  umbralMinimo: valores.umbralMinimo.trim() === '' ? null : Number(valores.umbralMinimo),
-  proveedorId: valores.proveedorId === '' ? null : Number(valores.proveedorId),
-  categoriaId: valores.categoriaId === '' ? null : Number(valores.categoriaId),
+  porcentajePublico: numeroONull(valores.porcentajePublico),
+  porcentajePublico2: numeroONull(valores.porcentajePublico2),
+  porcentajePublico3: numeroONull(valores.porcentajePublico3),
+  porcentajePublico4: numeroONull(valores.porcentajePublico4),
+  umbralMinimo: numeroONull(valores.umbralMinimo),
+  proveedorId: numeroONull(valores.proveedorId),
+  categoriaId: numeroONull(valores.categoriaId),
 })
 
 type Props = {
@@ -101,6 +152,7 @@ type Props = {
 
 // Formulario compartido por el alta y la modificacion de productos.
 const ProductoForm = ({ producto, textoGuardar, onGuardar, onCancelar }: Props) => {
+  const [pestana, setPestana] = useState<Pestana>('datos')
   const [valores, setValores] = useState(() => valoresIniciales(producto))
   const [errores, setErrores] = useState<Errores>({})
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
@@ -115,6 +167,11 @@ const ProductoForm = ({ producto, textoGuardar, onGuardar, onCancelar }: Props) 
   useEffect(() => {
     formRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus()
   }, [])
+
+  // Al saltar de pestana por un error, el campo que tenia el foco ya no esta.
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [pestana])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -141,12 +198,19 @@ const ProductoForm = ({ producto, textoGuardar, onGuardar, onCancelar }: Props) 
     setErrores((prev) => ({ ...prev, [name]: undefined }))
   }
 
+  // Muestra la pestana del primer campo con error: si no, quedaria escondido.
+  const mostrarErrores = (nuevos: Errores) => {
+    setErrores(nuevos)
+    const primero = CAMPOS.find(({ name }) => nuevos[name])
+    if (primero) setPestana(primero.pestana)
+  }
+
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     setErrorGeneral(null)
 
     const erroresLocales = validar(valores)
-    setErrores(erroresLocales)
+    mostrarErrores(erroresLocales)
     if (Object.keys(erroresLocales).length > 0) return
 
     setGuardando(true)
@@ -159,7 +223,7 @@ const ProductoForm = ({ producto, textoGuardar, onGuardar, onCancelar }: Props) 
           if (campo !== null && campo in valores) deCampo[campo] ??= mensaje
         }
       }
-      setErrores(deCampo)
+      mostrarErrores(deCampo)
       if (Object.keys(deCampo).length === 0) setErrorGeneral((err as Error).message)
       setGuardando(false)
     }
@@ -196,7 +260,7 @@ const ProductoForm = ({ producto, textoGuardar, onGuardar, onCancelar }: Props) 
       <input
         {...comunes}
         type="text"
-        inputMode={campo.numerico ? 'numeric' : undefined}
+        inputMode={campo.numerico ? 'numeric' : campo.precio ? 'decimal' : undefined}
         autoComplete="off"
         placeholder={campo.placeholder}
         disabled={guardando}
@@ -207,27 +271,57 @@ const ProductoForm = ({ producto, textoGuardar, onGuardar, onCancelar }: Props) 
 
   return (
     <form ref={formRef} className={FORM} onSubmit={handleSubmit} noValidate>
+      <div className={CONMUTADOR} role="group" aria-label="Datos del articulo a mostrar">
+        {PESTANAS.map(({ clave, texto }) => (
+          <button
+            key={clave}
+            type="button"
+            className={OPCION_CONMUTADOR}
+            aria-pressed={clave === pestana}
+            onClick={() => setPestana(clave)}
+          >
+            {texto}
+          </button>
+        ))}
+      </div>
+
       <div className={GRILLA}>
-        {CAMPOS.map((campo) => {
+        {CAMPOS.filter((campo) => campo.pestana === pestana).map((campo) => {
           const id = `producto-${campo.name}`
           const error = errores[campo.name]
           const aviso = erroresOpciones[campo.name]
           return (
-            <div key={campo.name} className={`${CAMPO} ${SPAN[campo.span]}`}>
-              <label htmlFor={id}>
-                {campo.label}
-                {!campo.opcional && <Obligatorio />}
-              </label>
-              {renderCampo(campo, id, error)}
-              {(error || aviso) && (
-                <span id={`${id}-error`} className={ERROR}>
-                  {error ?? aviso}
-                </span>
+            <Fragment key={campo.name}>
+              <div className={`${CAMPO} ${SPAN[campo.span]}`}>
+                <label htmlFor={id}>
+                  {campo.label}
+                  {!campo.opcional && <Obligatorio />}
+                </label>
+                {renderCampo(campo, id, error)}
+                {(error || aviso) && (
+                  <span id={`${id}-error`} className={ERROR}>
+                    {error ?? aviso}
+                  </span>
+                )}
+              </div>
+              {campo.precio && (
+                <div className={`${CAMPO} ${SPAN[4]}`}>
+                  <label htmlFor={`${id}-precio`}>{campo.precio}</label>
+                  <output id={`${id}-precio`} htmlFor={`producto-costo ${id}`} className={CALCULADO}>
+                    {formatoPrecio(precioConPorcentaje(valores.costo, valores[campo.name]))}
+                  </output>
+                </div>
               )}
-            </div>
+            </Fragment>
           )
         })}
       </div>
+
+      {pestana === 'precios' && (
+        <p className={AYUDA}>
+          Cada precio se calcula sumandole al costo su porcentaje. Las ventas usan el precio publico 1.
+        </p>
+      )}
 
       {errorGeneral && (
         <p className={ERROR_GENERAL} role="alert">

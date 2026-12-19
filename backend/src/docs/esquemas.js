@@ -34,6 +34,25 @@ const CONTACTO_PROVEEDOR = {
   email: { ...textoOpcional(), format: 'email' },
 };
 
+// Precios al publico de un articulo: se guardan los porcentajes y los precios
+// se calculan (utils/precios.js). El 2, el 3 y el 4 no cuentan para saber si esta
+// sin precio ni se usan en las ventas.
+const porcentajeOpcional = (description) => ({ type: 'number', minimum: -100, nullable: true, description });
+const PORCENTAJES = {
+  porcentajePublico: porcentajeOpcional('Se le suma al costo. null (o vacio) deja el articulo sin precio'),
+  porcentajePublico2: porcentajeOpcional('Como el primero, para el precio 2'),
+  porcentajePublico3: porcentajeOpcional('Como el primero, para el precio 3'),
+  porcentajePublico4: porcentajeOpcional('Como el primero, para el precio 4'),
+};
+const PRECIOS = {
+  precioPublico: enteroOpcional(
+    'En pesos, calculado con el costo y su porcentaje. Sin precio no se puede vender (regla 2).'
+  ),
+  precioPublico2: enteroOpcional('Calculado, en pesos'),
+  precioPublico3: enteroOpcional('Calculado, en pesos'),
+  precioPublico4: enteroOpcional('Calculado, en pesos'),
+};
+
 const ESQUEMAS = {
   Error: {
     type: 'object',
@@ -112,7 +131,8 @@ const ESQUEMAS = {
       nombre: texto(),
       stock: entero(),
       costo: entero('En pesos'),
-      precioPublico: enteroOpcional('En pesos. Sin precio no se puede vender (regla 2).'),
+      ...PORCENTAJES,
+      ...PRECIOS,
       umbralMinimo: enteroOpcional('Sin umbral solo se sugiere reponer cuando no hay stock'),
       proveedorId: enteroOpcional(),
       categoriaId: enteroOpcional(),
@@ -129,7 +149,7 @@ const ESQUEMAS = {
       nombre: texto(),
       stock: entero('Sin stock, el articulo se da de alta con 0'),
       costo: entero(),
-      precioPublico: enteroOpcional('null (o vacio) lo deja sin precio'),
+      ...PORCENTAJES,
       umbralMinimo: enteroOpcional('null (o vacio) lo deja sin umbral'),
       proveedorId: enteroOpcional('null (o vacio) lo deja sin proveedor'),
       categoriaId: enteroOpcional('null (o vacio) lo deja sin categoria'),
@@ -151,7 +171,9 @@ const ESQUEMAS = {
             codigo: texto(),
             nombre: texto(),
             costo: entero(),
-            precioPublico: enteroOpcional('null (o vacio) lo deja sin precio'),
+            precioPublico: enteroOpcional(
+              'En pesos: se guarda como porcentaje del costo. null (o vacio) lo deja sin precio'
+            ),
           },
         },
       },
@@ -169,7 +191,7 @@ const ESQUEMAS = {
       nombre: texto(),
       stock: entero(),
       costo: entero(),
-      precioPublico: enteroOpcional(),
+      ...PORCENTAJES,
       umbralMinimo: enteroOpcional(),
       proveedorId: enteroOpcional(),
       categoriaId: enteroOpcional(),

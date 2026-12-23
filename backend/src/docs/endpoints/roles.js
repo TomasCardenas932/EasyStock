@@ -31,6 +31,7 @@ module.exports = {
             updatedAt: '2026-10-26T19:26:25.718Z',
             permisos: [
               { id: 3, nombre: 'Articulos' },
+              { id: 6, nombre: 'Clientes' },
               { id: 2, nombre: 'Dashboard' },
               { id: 5, nombre: 'Movimientos' },
               { id: 1, nombre: 'Usuarios' },

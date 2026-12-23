@@ -1,12 +1,12 @@
 const { Model } = require('sequelize');
 
 const TIPOS = ['alta', 'baja', 'modificacion', 'venta', 'entrada'];
-const ENTIDADES = ['producto', 'proveedor', 'categoria'];
+const ENTIDADES = ['producto', 'proveedor', 'categoria', 'cliente'];
 
 const INDICE_UNICO = 'movimientos_identificador_unico';
 
-// Los movimientos los generan los hooks de Producto, Proveedor, Categoria y Venta cada
-// vez que se guarda una de esas operaciones. El unico que se carga a mano es
+// Los movimientos los generan los hooks de Producto, Proveedor, Categoria,
+// Cliente y Venta cada vez que se guarda una de esas operaciones. El unico que se carga a mano es
 // la entrada de stock (controllers/movimientosController.js).
 module.exports = (sequelize, DataTypes) => {
   class Movimiento extends Model {

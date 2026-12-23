@@ -3,6 +3,7 @@ const { ForeignKeyConstraintError, ValidationError, UniqueConstraintError } = re
 const productosRouter = require('./routes/productos');
 const proveedoresRouter = require('./routes/proveedores');
 const categoriasRouter = require('./routes/categorias');
+const clientesRouter = require('./routes/clientes');
 const ventasRouter = require('./routes/ventas');
 const movimientosRouter = require('./routes/movimientos');
 const dashboardRouter = require('./routes/dashboard');
@@ -32,6 +33,7 @@ app.use('/api', requiereSesion);
 app.use('/api/productos', productosRouter);
 app.use('/api/proveedores', proveedoresRouter);
 app.use('/api/categorias', categoriasRouter);
+app.use('/api/clientes', clientesRouter);
 app.use('/api/ventas', ventasRouter);
 app.use('/api/movimientos', movimientosRouter);
 app.use('/api/dashboard', dashboardRouter);

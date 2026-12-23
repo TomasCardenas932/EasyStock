@@ -11,6 +11,7 @@ const ETIQUETAS = [
   { name: 'Articulos', description: 'ABM de articulos (pantalla SC002)' },
   { name: 'Proveedores', description: 'ABM de proveedores (pantalla SC002)' },
   { name: 'Categorias', description: 'ABM de categorias de articulos (pantalla SC002)' },
+  { name: 'Clientes', description: 'ABM de clientes (pantalla SC006)' },
   { name: 'Ventas', description: 'Registro de ventas (pantalla SC003)' },
   { name: 'Movimientos', description: 'Registro de operaciones y entradas de stock (pantalla SC004)' },
   { name: 'Dashboard', description: 'Resumen del stock (pantalla SC001)' },

@@ -13,9 +13,10 @@ const assert = require('node:assert/strict');
 const DATOS = fs.mkdtempSync(path.join(os.tmpdir(), 'easystock-'));
 process.env.NODE_ENV = 'production';
 process.env.EASYSTOCK_DATOS = DATOS;
+process.env.ADMIN_CONTRASENA = 'demo-tomas';
 
 const { sequelize, Sequelize } = require('../src/models');
-const { migrar } = require('../src/utils/migraciones');
+const { migrar, sembrar } = require('../src/utils/migraciones');
 
 const MIGRACIONES = path.join(__dirname, '..', 'src', 'migrations');
 const ULTIMA = fs
@@ -59,4 +60,21 @@ test('Base con una migracion pendiente: la copia queda de antes de migrar', asyn
 test('Sin migraciones pendientes no copia otra vez', async () => {
   assert.deepEqual(await migrar(), []);
   assert.equal(copias().length, 1);
+});
+
+test('Base ya sembrada: el permiso Clientes queda en el rol admin y en ningun otro', async () => {
+  await sembrar(['20261022140000-admin-inicial.js', '20261026130000-rol-empleado.js']);
+
+  const queryInterface = sequelize.getQueryInterface();
+  const migracion = require(path.join(MIGRACIONES, '20261222120000-create-cliente.js'));
+  await migracion.down(queryInterface);
+  await migracion.up(queryInterface, Sequelize);
+
+  const [roles] = await sequelize.query(
+    `SELECT roles.nombre FROM roles
+     JOIN rol_permisos ON rol_permisos.rol_id = roles.id
+     JOIN permisos ON permisos.id = rol_permisos.permiso_id
+     WHERE permisos.nombre = 'Clientes'`
+  );
+  assert.deepEqual(roles, [{ nombre: 'admin' }]);
 });

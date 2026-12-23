@@ -11,3 +11,6 @@ instalador/
 
 # Archivos de bloqueo de LibreOffice mientras un documento esta abierto
 .~lock.*#
+
+# Grafo del codigo que genera graphify (graphify update .)
+graphify-out/

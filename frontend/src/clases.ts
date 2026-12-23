@@ -92,8 +92,8 @@ export type Tamano = keyof typeof TAMANOS
 export const claseBoton = (variante: Variante, tamano: Tamano = 'normal') =>
   `inline-flex cursor-pointer items-center justify-center rounded border font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-55 ${VARIANTES[variante]} ${TAMANOS[tamano]}`
 
-// Conmutador entre vistas: las tablas del Catalogo y las pestanas del
-// formulario de articulos. La opcion elegida lleva aria-pressed.
+// Conmutador entre vistas: las tablas del Catalogo y las pestanas de los
+// formularios de articulos y de clientes. La opcion elegida lleva aria-pressed.
 export const CONMUTADOR = 'inline-flex gap-1 self-start rounded-md border border-line bg-surface-muted p-1'
 export const OPCION_CONMUTADOR =
   'cursor-pointer rounded border border-transparent px-[18px] py-2 text-sm font-semibold text-muted hover:not-aria-pressed:bg-surface hover:not-aria-pressed:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-pressed:cursor-default aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent'

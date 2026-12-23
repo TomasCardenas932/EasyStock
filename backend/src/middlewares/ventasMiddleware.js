@@ -1,4 +1,5 @@
-const { Producto } = require('../models');
+const { Cliente, Producto } = require('../models');
+const MOSTRADOR = require('../config/mostrador');
 const ErrorHttp = require('../Excepciones/ErrorHttp');
 const { validar } = require('./validar');
 const { esquemaVenta } = require('../schemas/ventasSchema');
@@ -8,9 +9,15 @@ const validarVenta = validar({ body: esquemaVenta });
 // Verifica contra la base que la venta se pueda registrar y deja en req.venta:
 // - articulos: las lineas con codigo, nombre y precio tomados de la base.
 // - unidades: cuanto descontar de cada producto, sumando las lineas repetidas.
+// - cliente: el de la venta, o el Mostrador.
 
 const prepararVenta = async (req, res, next) => {
-  const pedidos = req.body.articulos;
+  const { articulos: pedidos, clienteId } = req.body;
+  const cliente = clienteId === MOSTRADOR.id ? MOSTRADOR : await Cliente.findByPk(clienteId);
+  if (!cliente) {
+    throw new ErrorHttp(404, 'El cliente de la venta ya no existe');
+  }
+
   const productos = await Producto.findAll({
     where: { id: pedidos.map((pedido) => pedido.productoId) },
   });
@@ -51,7 +58,7 @@ const prepararVenta = async (req, res, next) => {
     }
   }
 
-  req.venta = { articulos, unidades };
+  req.venta = { articulos, unidades, cliente };
   next();
 };
 

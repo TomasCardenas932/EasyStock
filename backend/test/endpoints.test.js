@@ -109,3 +109,16 @@ for (const { ruta, metodo, op } of OPERACIONES) {
     }
   });
 }
+
+// Aparte de los casos documentados: los clientes se cargan despues que las
+// ventas (docs/pruebas.js).
+test('Venta a nombre de un cliente', async () => {
+  const { status, cuerpo } = await pedir('post', '/ventas', {
+    sesion: 'empleado',
+    body: { clienteId: 2, articulos: [{ productoId: 4, cantidad: 1 }] },
+  });
+
+  assert.equal(status, 201, `Respondio: ${JSON.stringify(cuerpo)}`);
+  assert.equal(cuerpo.clienteId, 2);
+  assert.equal(cuerpo.clienteNombre, 'Carlos Ruiz');
+});

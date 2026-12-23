@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import NumberFlow from '@number-flow/react'
 import { listarProductos } from '../api/productos.js'
-import { useListado } from './listado.js'
+import { useAviso, useListado } from './listado.js'
 import { registrarVenta } from '../api/ventas.js'
 import AgregarArticulo from '../components/ventas/AgregarArticulo.jsx'
+import NuevaVenta from '../components/ventas/NuevaVenta.jsx'
+import { VENTA_POR_DEFECTO, textoCliente } from '../components/ventas/tipos.js'
 import iconoCarrito from '../media/carro-de-la-compra.png'
 import { PESOS, formatoPesos, formatoPrecio } from './entidades.js'
 import Boton from '../components/Boton.jsx'
@@ -11,6 +13,8 @@ import Esqueleto from '../components/Esqueleto.jsx'
 import {
   BUSCADOR_INPUT,
   CONTENEDOR,
+  ELEGIDA,
+  ERROR_GENERAL,
   ESTADO,
   ESTADO_ERROR,
   FILA,
@@ -26,11 +30,6 @@ import {
 // Comun a las dos tablas: si no entran, scrollean dentro de su caja.
 const CAJA = `${CONTENEDOR} min-h-0 flex-1 overflow-y-auto`
 
-// Fila elegida: fondo marcado y barra a la izquierda, como el item activo de
-// la sidebar.
-const ELEGIDA =
-  'in-aria-selected:bg-accent-soft in-aria-selected:font-semibold in-aria-selected:text-accent-text first:in-aria-selected:shadow-[inset_3px_0_0_var(--accent-indicator)]'
-
 // La columna derecha es angosta: celdas mas compactas para que entren sin
 // scroll horizontal.
 const TH_CHICO =
@@ -39,7 +38,9 @@ const TD_CHICO = `${FILA} px-2.5 py-2 whitespace-nowrap`
 
 const TITULO = 'mb-2 block text-sm font-semibold text-fg'
 
-// Listado de consulta para el mostrador: solo lo que hace falta para vender.
+// SC003 - Ventas. Primero se elige el tipo de venta y el cliente (NuevaVenta) y
+// despues se cargan los articulos. El listado es de consulta: solo lo que hace
+// falta para vender.
 const Ventas = () => {
   const {
     lista: articulos,
@@ -49,6 +50,9 @@ const Ventas = () => {
     setBusqueda,
     busquedaAplicada,
   } = useListado(listarProductos)
+  // Tipo de venta y cliente. eligiendo: esta a la vista el paso para elegirlos.
+  const [datos, setDatos] = useState(VENTA_POR_DEFECTO)
+  const [eligiendo, setEligiendo] = useState(true)
   const [seleccionadoId, setSeleccionadoId] = useState(null)
   // La venta en curso vive solo en esta pantalla: cerrar la sesion la descarta
   // sin pedir confirmacion (regla 4).
@@ -56,8 +60,10 @@ const Ventas = () => {
   // Articulo que espera confirmacion y cantidad antes de sumarse a la venta.
   const [porAgregar, setPorAgregar] = useState(null)
   const [registrando, setRegistrando] = useState(false)
-  // Resultado del ultimo intento de registrar la venta: { tipo, texto }.
-  const [resultado, setResultado] = useState(null)
+  // La venta registrada se avisa en el paso de elegir, al que se vuelve. El
+  // error queda a la vista hasta el proximo cambio en la venta.
+  const [aviso, setAviso] = useAviso()
+  const [errorVenta, setErrorVenta] = useState(null)
 
   // Solo cuenta como seleccionado si esta a la vista
   const seleccionado = articulos.find((articulo) => articulo.id === seleccionadoId)
@@ -100,31 +106,41 @@ const Ventas = () => {
     )
     setPorAgregar(null)
     setSeleccionadoId(null)
-    setResultado(null)
+    setErrorVenta(null)
   }
 
-  // El aviso de exito se va solo; un error queda a la vista hasta el proximo
-  // cambio en la venta.
-  useEffect(() => {
-    if (resultado?.tipo !== 'exito') return
-    const timer = setTimeout(() => setResultado(null), 4000)
-    return () => clearTimeout(timer)
-  }, [resultado])
+  const handleContinuar = (elegidos) => {
+    setDatos(elegidos)
+    setEligiendo(false)
+    setAviso(null)
+  }
+
+  // Los articulos ya agregados se conservan. Sin seleccion, Enter no abre la
+  // confirmacion de un articulo que no esta a la vista.
+  const handleCambiar = () => {
+    setSeleccionadoId(null)
+    setErrorVenta(null)
+    setEligiendo(true)
+  }
 
   const handleRegistrar = async () => {
     setRegistrando(true)
-    setResultado(null)
+    setErrorVenta(null)
     try {
       const venta = await registrarVenta(
+        datos.cliente.id,
         agregados.map((agregado) => ({ productoId: agregado.id, cantidad: agregado.cantidad })),
       )
+      // La proxima venta arranca de cero.
       setAgregados([])
-      setResultado({
-        tipo: 'exito',
-        texto: `Venta #${venta.id} registrada por ${formatoPesos.format(venta.total)}`,
-      })
+      setBusqueda('')
+      setDatos(VENTA_POR_DEFECTO)
+      handleCambiar()
+      setAviso(
+        `Venta #${venta.id} registrada a ${venta.clienteNombre} por ${formatoPesos.format(venta.total)}`,
+      )
     } catch (err) {
-      setResultado({ tipo: 'error', texto: err.message })
+      setErrorVenta(err.message)
     } finally {
       setRegistrando(false)
     }
@@ -149,12 +165,47 @@ const Ventas = () => {
     0,
   )
 
+  if (eligiendo) return <NuevaVenta {...datos} aviso={aviso} onContinuar={handleContinuar} />
+
+  // En pantallas angostas la columna derecha sube (-order-1): la barra, mas.
+  const barra = (
+    <div className="-order-2 flex w-full flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-md border border-line bg-surface px-4 py-3">
+      <dl className="m-0 flex min-w-0 flex-wrap gap-x-8 gap-y-1 [&_dd]:m-0 [&_dd]:font-semibold [&_dd]:wrap-anywhere [&_dd]:text-fg [&_div]:flex [&_div]:items-baseline [&_div]:gap-2 [&_dt]:text-sm [&_dt]:text-muted">
+        <div>
+          <dt>Tipo</dt>
+          <dd>{datos.tipo.nombre}</dd>
+        </div>
+        <div>
+          <dt>Cliente</dt>
+          <dd>{textoCliente(datos.cliente)}</dd>
+        </div>
+      </dl>
+      <Boton type="button" variante="secundario" onClick={handleCambiar} disabled={registrando}>
+        Cambiar
+      </Boton>
+    </div>
+  )
+
+  if (!datos.tipo.disponible) {
+    return (
+      <section className="flex flex-col gap-6">
+        {barra}
+        <div className={`${ESTADO} py-16 text-center`}>
+          <h1>{datos.tipo.nombre}</h1>
+          <p>Proximamente. Esta pantalla todavia no esta disponible.</p>
+        </div>
+      </section>
+    )
+  }
+
   return (
-    <section className="flex items-start gap-6 max-md:flex-col max-md:items-stretch">
+    <section className="flex flex-wrap items-start gap-6 max-md:flex-col max-md:items-stretch">
+      {barra}
+
       {/* Columna izquierda: listado de articulos y, debajo, el boton para
           registrar la venta. */}
       <div className="flex min-w-0 flex-[0_0_60%] flex-col gap-6 max-md:basis-auto">
-        <div className="flex max-h-[calc((100vh-var(--topbar-height))*0.75)] flex-col">
+        <div className="flex max-h-[calc((100vh-var(--topbar-height))*0.75-5.75rem)] flex-col">
           {cargando && <Esqueleto texto="Cargando articulos..." />}
 
           {error && <p className={ESTADO_ERROR}>{error}</p>}
@@ -202,17 +253,10 @@ const Ventas = () => {
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-4">
-          {resultado && (
-            <p
-              // El mensaje toma el ancho que deja el boton, para no empujarlo a otra fila.
-              className={`flex-[1_1_200px] px-3.5 py-2.5 text-sm font-semibold ${
-                resultado.tipo === 'error'
-                  ? 'border-l-4 border-danger bg-danger-soft text-fg'
-                  : 'rounded-md bg-accent text-on-accent'
-              }`}
-              role={resultado.tipo === 'error' ? 'alert' : 'status'}
-            >
-              {resultado.texto}
+          {errorVenta && (
+            // El mensaje toma el ancho que deja el boton, para no empujarlo a otra fila.
+            <p className={`flex-[1_1_200px] ${ERROR_GENERAL}`} role="alert">
+              {errorVenta}
             </p>
           )}
           <Boton
@@ -232,7 +276,7 @@ const Ventas = () => {
 
       {/* Columna derecha: buscador arriba y articulos agregados debajo. En
           pantallas angostas pasa arriba del listado. */}
-      <div className="flex h-[calc((100vh-var(--topbar-height))*0.75)] min-w-0 flex-1 flex-col gap-6 max-md:-order-1 max-md:h-auto max-md:max-h-[calc((100vh-var(--topbar-height))*0.75)]">
+      <div className="flex h-[calc((100vh-var(--topbar-height))*0.75-5.75rem)] min-w-0 flex-1 flex-col gap-6 max-md:-order-1 max-md:h-auto max-md:max-h-[calc((100vh-var(--topbar-height))*0.75)]">
         <div className="rounded-md border border-line bg-surface p-4">
           <label className={TITULO} htmlFor="ventas-buscar">
             Buscar articulo

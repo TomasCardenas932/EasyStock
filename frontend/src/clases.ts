@@ -41,6 +41,10 @@ export const TH_NUM = `${TH_BASE} text-right`
 export const FILA = 'in-[tr+tr]:border-t in-[tr+tr]:border-line in-[tr:hover]:bg-accent-faint'
 export const TD = `px-4 py-3 whitespace-nowrap ${FILA}`
 export const NUM = 'text-right tabular-nums'
+// Fila elegida: fondo marcado y barra a la izquierda, como el item activo de
+// la sidebar.
+export const ELEGIDA =
+  'in-aria-selected:bg-accent-soft in-aria-selected:font-semibold in-aria-selected:text-accent-text first:in-aria-selected:shadow-[inset_3px_0_0_var(--accent-indicator)]'
 // Barra gris que late en los esqueletos de carga. Quieta si el sistema pide
 // menos movimiento.
 export const BARRA = 'rounded bg-line motion-safe:animate-pulse'

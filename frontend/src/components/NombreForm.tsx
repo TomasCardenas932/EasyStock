@@ -1,8 +1,19 @@
-import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode, type SubmitEvent } from 'react'
 import { ApiError } from '../api/http.js'
 import Boton from './Boton.jsx'
 import Obligatorio from './Obligatorio.jsx'
-import { ACCIONES, CAMPO, CONTROL, ERROR, ERROR_GENERAL, FORM, GRILLA, SPAN } from '../clases.js'
+import {
+  ACCIONES,
+  CAMPO,
+  CONMUTADOR,
+  CONTROL,
+  ERROR,
+  ERROR_GENERAL,
+  FORM,
+  GRILLA,
+  OPCION_CONMUTADOR,
+  SPAN,
+} from '../clases.js'
 
 // Campo ademas del nombre. Los obligatorios, como el codigo de un cliente, van
 // antes; los opcionales, como los datos de contacto de un proveedor, despues.
@@ -24,6 +35,7 @@ type Props<K extends string> = {
   etiqueta?: string
   placeholder: string
   extras?: readonly Extra<K>[]
+  segundaPestana?: { texto: string; contenido: ReactNode }
   textoGuardar: string
   onGuardar: (datos: NoInfer<Datos<K>>) => Promise<void>
   onCancelar: () => void
@@ -31,12 +43,15 @@ type Props<K extends string> = {
 
 // Formulario compartido por el alta y la modificacion de proveedores, de
 // categorias y de clientes: el nombre, obligatorio, y los extras. registro: el
-// que se modifica; etiqueta y placeholder: los del nombre.
+// que se modifica; etiqueta y placeholder: los del nombre. segundaPestana
+// (opcional): agrega la pestana despues de la de los campos (Datos). Su
+// contenido se desmonta al cambiar de pestana: el estado lo guarda quien la pasa.
 const NombreForm = <K extends string = never>({
   registro,
   etiqueta = 'Nombre',
   placeholder,
   extras = [],
+  segundaPestana,
   textoGuardar,
   onGuardar,
   onCancelar,
@@ -53,12 +68,24 @@ const NombreForm = <K extends string = never>({
   const [errores, setErrores] = useState<Errores>({})
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
+  const [enSegunda, setEnSegunda] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
 
   // Enfoca el primer campo tambien cuando el formulario aparece en un segundo paso.
   useEffect(() => {
     formRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus()
   }, [])
+
+  // Al volver a Datos por un error, enfoca el campo que lo tiene.
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [enSegunda])
+
+  // Los campos con error estan todos en Datos: si no, quedarian escondidos.
+  const mostrarErrores = (nuevos: Errores) => {
+    setErrores(nuevos)
+    if (Object.keys(nuevos).length > 0) setEnSegunda(false)
+  }
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target
@@ -74,7 +101,7 @@ const NombreForm = <K extends string = never>({
     for (const { name, label, obligatorio } of campos) {
       if (obligatorio && !valores[name].trim()) erroresLocales[name] = `${label} es obligatorio`
     }
-    setErrores(erroresLocales)
+    mostrarErrores(erroresLocales)
     if (Object.keys(erroresLocales).length > 0) return
 
     setGuardando(true)
@@ -89,7 +116,7 @@ const NombreForm = <K extends string = never>({
           if (campo !== null && campo in valores) deCampo[campo] ??= mensaje
         }
       }
-      setErrores(deCampo)
+      mostrarErrores(deCampo)
       if (Object.keys(deCampo).length === 0) setErrorGeneral((err as Error).message)
       setGuardando(false)
     }
@@ -97,8 +124,24 @@ const NombreForm = <K extends string = never>({
 
   return (
     <form ref={formRef} className={FORM} onSubmit={handleSubmit} noValidate>
+      {segundaPestana && (
+        <div className={CONMUTADOR} role="group" aria-label="Datos a mostrar">
+          {['Datos', segundaPestana.texto].map((texto, i) => (
+            <button
+              key={texto}
+              type="button"
+              className={OPCION_CONMUTADOR}
+              aria-pressed={enSegunda === (i === 1)}
+              onClick={() => setEnSegunda(i === 1)}
+            >
+              {texto}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className={GRILLA}>
-        {campos.map((campo) => {
+        {enSegunda ? segundaPestana?.contenido : campos.map((campo) => {
           const id = `nombre-form-${campo.name}`
           const error = errores[campo.name]
           return (

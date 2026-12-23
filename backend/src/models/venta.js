@@ -1,4 +1,5 @@
 const { Model } = require('sequelize');
+const MOSTRADOR = require('../config/mostrador');
 
 const esEntero = (valor, minimo) => Number.isInteger(valor) && valor >= minimo;
 
@@ -73,6 +74,19 @@ module.exports = (sequelize, DataTypes) => {
             }
           },
         },
+      },
+      clienteId: {
+        // Cliente de la venta: 0 es el Mostrador (config/mostrador.js). Sin
+        // clave foranea: la venta queda aunque el cliente se de de baja.
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: MOSTRADOR.id,
+      },
+      clienteNombre: {
+        // Nombre del cliente al momento de la venta.
+        type: DataTypes.STRING,
+        allowNull: false,
+        defaultValue: MOSTRADOR.nombre,
       },
       usuarioId: {
         // Usuario que registro la venta (BRD, CB-07). Sin clave foranea: la

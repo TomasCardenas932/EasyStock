@@ -36,7 +36,7 @@ const CONTACTO_PROVEEDOR = {
 
 // Datos de un cliente (schemas/clientesSchema.js).
 const DATOS_CLIENTE = {
-  codigo: texto('No se puede repetir'),
+  codigo: texto('No se puede repetir. El 0 es del Mostrador'),
   nombre: texto('Nombre completo'),
   telefono: textoOpcional(),
   direccion: textoOpcional(),
@@ -293,6 +293,8 @@ const ESQUEMAS = {
         },
       },
       total: entero(),
+      clienteId: entero('0 es el Mostrador'),
+      clienteNombre: texto('Nombre del cliente al momento de la venta'),
       usuarioId: enteroOpcional('Usuario de la sesion que registro la venta'),
       usuarioNombre: { type: 'string', nullable: true },
       fecha: fecha(),
@@ -302,6 +304,7 @@ const ESQUEMAS = {
     type: 'object',
     required: ['articulos'],
     properties: {
+      clienteId: entero('Cliente de la venta. Sin este campo, o con 0, es el Mostrador'),
       articulos: {
         type: 'array',
         minItems: 1,

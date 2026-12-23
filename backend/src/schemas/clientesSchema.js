@@ -1,4 +1,5 @@
 const Joi = require('joi');
+const MOSTRADOR = require('../config/mostrador');
 
 const texto = (etiqueta) => Joi.string().trim().label(etiqueta);
 
@@ -15,7 +16,10 @@ const esquemaId = Joi.object({
 });
 
 const esquemaAlta = Joi.object({
-  codigo: texto('El codigo').required(),
+  codigo: texto('El codigo')
+    .invalid(MOSTRADOR.codigo)
+    .required()
+    .messages({ 'any.invalid': `El codigo ${MOSTRADOR.codigo} es del cliente ${MOSTRADOR.nombre}` }),
   nombre: texto('El nombre').required(),
   telefono: opcional('El telefono'),
   direccion: opcional('La direccion'),

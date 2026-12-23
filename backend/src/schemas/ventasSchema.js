@@ -1,9 +1,12 @@
 const Joi = require('joi');
 const MENSAJES = require('./mensajes');
+const MOSTRADOR = require('../config/mostrador');
 
 const SIN_ARTICULOS = 'La venta tiene que tener al menos un articulo';
 
 const esquemaVenta = Joi.object({
+  // Sin cliente, la venta es del Mostrador.
+  clienteId: Joi.number().integer().min(0).default(MOSTRADOR.id).label('El cliente'),
   articulos: Joi.array()
     .items(
       Joi.object({

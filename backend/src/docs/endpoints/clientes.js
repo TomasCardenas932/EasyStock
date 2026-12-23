@@ -11,6 +11,7 @@ const ID = {
 };
 
 const CLIENTES = 'Clientes';
+const VENTAS = 'Ventas';
 
 const MARIA = {
   id: 1,
@@ -90,6 +91,16 @@ module.exports = {
           respuesta: CODIGO_REPETIDO,
         },
         {
+          titulo: 'Codigo reservado para el Mostrador',
+          sesion: 'admin',
+          body: { codigo: ' 0 ', nombre: 'Lucia Gomez' },
+          status: 400,
+          respuesta: {
+            error: 'El codigo 0 es del cliente Mostrador',
+            detalles: [{ campo: 'codigo', mensaje: 'El codigo 0 es del cliente Mostrador' }],
+          },
+        },
+        {
           titulo: 'Rol empleado, sin el permiso',
           sesion: 'empleado',
           body: { codigo: 'CLI-0003', nombre: 'Lucia Gomez' },
@@ -103,8 +114,9 @@ module.exports = {
     get: {
       etiqueta: 'Clientes',
       resumen: 'Lista de clientes',
-      descripcion: 'Ordenada por nombre y filtrada por codigo o nombre.',
-      permisos: [CLIENTES],
+      descripcion:
+        'Ordenada por nombre y filtrada por codigo o nombre. No incluye al Mostrador, el cliente 0 de las ventas.',
+      permisos: [CLIENTES, VENTAS],
       parametros: [
         {
           name: 'buscar',
@@ -134,6 +146,13 @@ module.exports = {
           sesion: 'admin',
           status: 200,
           respuesta: [CARLOS, MARIA],
+        },
+        {
+          titulo: 'Rol empleado, para elegir el cliente de una venta',
+          sesion: 'empleado',
+          query: { buscar: 'ruiz' },
+          status: 200,
+          respuesta: [CARLOS],
         },
       ],
     },

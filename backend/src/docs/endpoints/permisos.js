@@ -31,6 +31,12 @@ module.exports = {
             updatedAt: '2026-10-26T19:26:25.718Z',
           },
           {
+            id: 6,
+            nombre: 'Clientes',
+            createdAt: '2026-10-26T19:26:25.718Z',
+            updatedAt: '2026-10-26T19:26:25.718Z',
+          },
+          {
             id: 2,
             nombre: 'Dashboard',
             createdAt: '2026-10-26T19:26:25.718Z',
@@ -71,7 +77,7 @@ module.exports = {
           body: { nombre: 'Reportes' },
           status: 201,
           respuesta: {
-            id: 6,
+            id: 7,
             nombre: 'Reportes',
             updatedAt: '2026-10-27T02:18:03.612Z',
             createdAt: '2026-10-27T02:18:03.612Z',
@@ -146,7 +152,7 @@ module.exports = {
           body: { nombre: 'Informes' },
           status: 200,
           respuesta: {
-            id: 6,
+            id: 7,
             nombre: 'Informes',
             createdAt: '2026-10-27T02:18:03.612Z',
             updatedAt: '2026-10-27T02:18:03.755Z',

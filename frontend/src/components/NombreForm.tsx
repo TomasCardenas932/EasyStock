@@ -4,13 +4,15 @@ import Boton from './Boton.jsx'
 import Obligatorio from './Obligatorio.jsx'
 import { ACCIONES, CAMPO, CONTROL, ERROR, ERROR_GENERAL, FORM, GRILLA, SPAN } from '../clases.js'
 
-// Campo opcional despues del nombre, como los datos de contacto de un proveedor.
+// Campo ademas del nombre. Los obligatorios, como el codigo de un cliente, van
+// antes; los opcionales, como los datos de contacto de un proveedor, despues.
 type Extra<K extends string> = {
   name: K
   label: string
   placeholder: string
   type?: 'email' | 'url'
   span: number
+  obligatorio?: boolean
 }
 type Datos<K extends string> = { nombre: string } & Record<K, string | null>
 type Errores = Record<string, string | undefined>
@@ -19,6 +21,7 @@ type Errores = Record<string, string | undefined>
 // sin extras queda en never y los datos son solo el nombre.
 type Props<K extends string> = {
   registro?: { nombre: string } & Partial<Record<NoInfer<K>, string | null>>
+  etiqueta?: string
   placeholder: string
   extras?: readonly Extra<K>[]
   textoGuardar: string
@@ -26,18 +29,23 @@ type Props<K extends string> = {
   onCancelar: () => void
 }
 
-// Formulario compartido por el alta y la modificacion de proveedores y de
-// categorias: el nombre, obligatorio, y los extras. registro: el que se
-// modifica; placeholder: ejemplo de nombre.
+// Formulario compartido por el alta y la modificacion de proveedores, de
+// categorias y de clientes: el nombre, obligatorio, y los extras. registro: el
+// que se modifica; etiqueta y placeholder: los del nombre.
 const NombreForm = <K extends string = never>({
   registro,
+  etiqueta = 'Nombre',
   placeholder,
   extras = [],
   textoGuardar,
   onGuardar,
   onCancelar,
 }: Props<K>) => {
-  const campos: Extra<string>[] = [{ name: 'nombre', label: 'Nombre', placeholder, span: 6 }, ...extras]
+  const campos: Extra<string>[] = [
+    ...extras.filter((extra) => extra.obligatorio),
+    { name: 'nombre', label: etiqueta, placeholder, span: 6, obligatorio: true },
+    ...extras.filter((extra) => !extra.obligatorio),
+  ]
   const [valores, setValores] = useState(() => {
     const inicial: Record<string, string | null | undefined> = registro ?? {}
     return Object.fromEntries(campos.map(({ name }) => [name, inicial[name] ?? '']))
@@ -62,7 +70,10 @@ const NombreForm = <K extends string = never>({
     event.preventDefault()
     setErrorGeneral(null)
 
-    const erroresLocales: Errores = valores.nombre.trim() ? {} : { nombre: 'Nombre es obligatorio' }
+    const erroresLocales: Errores = {}
+    for (const { name, label, obligatorio } of campos) {
+      if (obligatorio && !valores[name].trim()) erroresLocales[name] = `${label} es obligatorio`
+    }
     setErrores(erroresLocales)
     if (Object.keys(erroresLocales).length > 0) return
 
@@ -90,12 +101,11 @@ const NombreForm = <K extends string = never>({
         {campos.map((campo) => {
           const id = `nombre-form-${campo.name}`
           const error = errores[campo.name]
-          const obligatorio = campo.name === 'nombre'
           return (
             <div key={campo.name} className={`${CAMPO} ${SPAN[campo.span]}`}>
               <label htmlFor={id}>
                 {campo.label}
-                {obligatorio && <Obligatorio />}
+                {campo.obligatorio && <Obligatorio />}
               </label>
               <input
                 className={CONTROL}
@@ -107,10 +117,10 @@ const NombreForm = <K extends string = never>({
                 value={valores[campo.name]}
                 onChange={handleChange}
                 disabled={guardando}
-                required={obligatorio}
+                required={campo.obligatorio}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? `${id}-error` : undefined}
-                data-autofocus={obligatorio ? '' : undefined}
+                data-autofocus={campo.obligatorio ? '' : undefined}
               />
               {error && (
                 <span id={`${id}-error`} className={ERROR}>

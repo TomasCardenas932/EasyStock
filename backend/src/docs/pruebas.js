@@ -16,6 +16,7 @@ const ENDPOINTS = [
   // Al final: sus altas y bajas no corren la numeracion de los movimientos que
   // esperan los casos anteriores.
   require('./endpoints/categorias'),
+  require('./endpoints/clientes'),
 ];
 
 // Sin token, y con un rol que no tiene ninguno de los permisos que pide el

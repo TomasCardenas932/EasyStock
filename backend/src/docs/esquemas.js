@@ -34,6 +34,14 @@ const CONTACTO_PROVEEDOR = {
   email: { ...textoOpcional(), format: 'email' },
 };
 
+// Datos de un cliente (schemas/clientesSchema.js).
+const DATOS_CLIENTE = {
+  codigo: texto('No se puede repetir'),
+  nombre: texto('Nombre completo'),
+  telefono: textoOpcional(),
+  direccion: textoOpcional(),
+};
+
 // Precios al publico de un articulo: se guardan los porcentajes y los precios
 // se calculan (utils/precios.js). El 2, el 3 y el 4 no cuentan para saber si esta
 // sin precio ni se usan en las ventas.
@@ -236,6 +244,21 @@ const ESQUEMAS = {
     type: 'object',
     properties: { nombre: texto('No se puede repetir') },
   },
+
+  Cliente: {
+    type: 'object',
+    properties: { id: entero(), ...DATOS_CLIENTE, ...FECHAS },
+  },
+  ClienteDatos: {
+    type: 'object',
+    required: ['codigo', 'nombre'],
+    properties: DATOS_CLIENTE,
+  },
+  ClienteModificacion: {
+    type: 'object',
+    properties: DATOS_CLIENTE,
+  },
+
   Aumento: {
     type: 'object',
     required: ['porcentaje'],
@@ -297,7 +320,7 @@ const ESQUEMAS = {
       id: entero(),
       identificador: texto('Tipo, "#" y numero dentro del tipo (alta#1, venta#3...)'),
       tipo: { type: 'string', enum: ['alta', 'baja', 'modificacion', 'venta', 'entrada'] },
-      entidad: { type: 'string', enum: ['producto', 'proveedor', 'categoria'] },
+      entidad: { type: 'string', enum: ['producto', 'proveedor', 'categoria', 'cliente'] },
       detalle: texto(),
       cantidad: enteroOpcional('Unidades que cambiaron en el stock'),
       referencia: { type: 'string', nullable: true, description: 'Factura o remito de una entrada' },

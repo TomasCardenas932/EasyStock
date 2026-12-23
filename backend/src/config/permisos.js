@@ -10,6 +10,7 @@ const PERMISOS = {
   VENTAS: 'Ventas',
   MOVIMIENTOS: 'Movimientos',
   USUARIOS: 'Usuarios',
+  CLIENTES: 'Clientes',
 };
 
 module.exports = PERMISOS;

@@ -85,6 +85,10 @@ module.exports = (sequelize, DataTypes) => {
         field: 'categoria_id',
         validate: enteroNoNegativo('La categoria'),
       },
+      ubicacion: {
+        type: DataTypes.STRING,
+        allowNull: true
+      }
     },
     {
       sequelize,

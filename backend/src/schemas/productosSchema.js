@@ -9,6 +9,7 @@ const opcional = (etiqueta) => enteroNoNegativo(etiqueta).allow(null).empty('');
 const CAMPOS = {
   codigo: texto('El codigo').required(),
   nombre: texto('El nombre').required(),
+  ubicacion: texto('La ubicacion').allow(null).empty(""),
   // Sin stock, el modelo lo da de alta en 0.
   stock: enteroNoNegativo('El stock'),
   costo: enteroNoNegativo('El costo').required(),
@@ -30,6 +31,7 @@ const esquemaImportacion = Joi.object({
       Joi.object({
         codigo: CAMPOS.codigo,
         nombre: CAMPOS.nombre,
+        ubicacion:CAMPOS.ubicacion,
         costo: CAMPOS.costo,
         precioPublico: CAMPOS.precioPublico,
       })
@@ -66,7 +68,7 @@ const esquemaProveedorDelCodigo = Joi.object({
 const esquemaAlta = Joi.object(CAMPOS);
 
 // En la modificacion viajan solo los campos que cambian.
-const esquemaModificacion = esquemaAlta.fork(['codigo', 'nombre', 'costo'], (campo) =>
+const esquemaModificacion = esquemaAlta.fork(['codigo', 'nombre', 'costo',"ubicacion"], (campo) =>
   campo.optional()
 );
 

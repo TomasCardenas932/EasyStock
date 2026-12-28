@@ -120,7 +120,7 @@ async function cargarDatosDeEjemplo() {
   }
 
   // Como ventasController: descuenta el stock y guarda la venta con su
-  // movimiento por articulo.
+  // movimiento.
   for (const [cuando, lineas] of VENTAS) {
     await en(cuando, () =>
       conAutor(deJuan, async (opciones) => {

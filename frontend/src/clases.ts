@@ -62,6 +62,8 @@ export const BOTONES = 'flex flex-wrap gap-2'
 export const AVISO = 'mb-4 rounded-md bg-accent px-4 py-3 text-sm font-semibold text-on-accent empty:hidden'
 export const ESTADO = 'rounded-md border border-line bg-surface p-4'
 export const ESTADO_ERROR = 'rounded-md border border-danger bg-danger-soft p-4 font-medium text-danger'
+// Titulo de una columna o de un grupo de opciones.
+export const TITULO = 'mb-2 block p-0 text-sm font-semibold text-fg'
 export const BUSCADOR = 'mb-4 flex flex-wrap gap-2'
 // Chrome dibuja su propia cruz de borrado: se oculta para no duplicar "Limpiar".
 export const BUSCADOR_INPUT =

@@ -12,6 +12,7 @@ const ID = {
 
 const CLIENTES = 'Clientes';
 const VENTAS = 'Ventas';
+const COMPROBANTES = 'Comprobantes';
 
 const MARIA = {
   id: 1,
@@ -116,7 +117,7 @@ module.exports = {
       resumen: 'Lista de clientes',
       descripcion:
         'Ordenada por nombre y filtrada por codigo o nombre. No incluye al Mostrador, el cliente 0 de las ventas.',
-      permisos: [CLIENTES, VENTAS],
+      permisos: [CLIENTES, VENTAS, COMPROBANTES],
       parametros: [
         {
           name: 'buscar',

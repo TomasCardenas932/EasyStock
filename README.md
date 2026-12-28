@@ -28,11 +28,13 @@ para ordenar el día a día y llevar el comercio a otro nivel.
   Búsqueda por código o nombre y filtro por categoría o proveedor. Carga de listas de artículos y de pedidos desde Excel.
 - **Proveedores y categorías:** ABM de cada uno, con la cantidad de artículos asociados. Desde el menú de una categoría se aumenta en un porcentaje el costo de todos sus artículos, y con él sus precios.
 - **Clientes:** ABM de clientes con código, nombre, teléfono y dirección.
+- **Comprobantes:** las compras de cada cliente, filtradas por período, con el detalle de cada una.
 - **Panel de ventas:** registra las ventas y descuenta el stock al instante.
 - **Dashboard:** artículos sin stock, artículos para reponer según su umbral, con la cantidad
   sugerida, y artículos sin precio al público.
 - **Movimientos:** registro de cada operación con su fecha y el usuario que la hizo, y entradas
-  de stock con su factura o remito.
+  de stock con su factura o remito. Cada venta queda como una compra, con el detalle de sus
+  artículos y el total.
 - **Usuarios y roles:** cada usuario ingresa con su email y su contraseña, y su rol define qué
   pantallas puede usar.
 - Modo claro y modo oscuro, y una versión de escritorio para Windows.

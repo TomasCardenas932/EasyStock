@@ -321,12 +321,15 @@ const ESQUEMAS = {
     type: 'object',
     properties: {
       id: entero(),
-      identificador: texto('Tipo, "#" y numero dentro del tipo (alta#1, venta#3...)'),
-      tipo: { type: 'string', enum: ['alta', 'baja', 'modificacion', 'venta', 'entrada'] },
-      entidad: { type: 'string', enum: ['producto', 'proveedor', 'categoria', 'cliente'] },
+      identificador: texto(
+        'Tipo, "#" y numero dentro del tipo (alta#1, entrada#3...). El de una compra es el de su venta'
+      ),
+      tipo: { type: 'string', enum: ['alta', 'baja', 'modificacion', 'venta', 'compra', 'entrada'] },
+      entidad: { type: 'string', enum: ['producto', 'proveedor', 'categoria', 'cliente', 'venta'] },
       detalle: texto(),
       cantidad: enteroOpcional('Unidades que cambiaron en el stock'),
       referencia: { type: 'string', nullable: true, description: 'Factura o remito de una entrada' },
+      ventaId: enteroOpcional('Venta de una compra (GET /ventas/{id})'),
       usuarioId: enteroOpcional('Usuario de la sesion que hizo la operacion'),
       usuarioNombre: { type: 'string', nullable: true },
       fecha: fecha(),

@@ -115,23 +115,19 @@ module.exports = (sequelize, DataTypes) => {
         beforeCreate(venta) {
           venta.fecha = new Date();
         },
-        // Un movimiento por articulo vendido, dentro de la transaccion de la
-        // venta, con las unidades vendidas en negativo. Se guardan de a uno:
-        // cada identificador sale de contar los movimientos de venta que ya
-        // estan guardados.
-        async afterCreate(venta, { transaction, autor }) {
-          for (const articulo of venta.articulos) {
-            await sequelize.models.Movimiento.registrar(
-              {
-                tipo: 'venta',
-                entidad: 'producto',
-                detalle: `${articulo.codigo} - ${articulo.nombre}`,
-                cantidad: -articulo.cantidad,
-              },
-              { transaction, autor }
-            );
-          }
-        },
+        // Un solo movimiento por venta, dentro de su transaccion, con el total
+        // de unidades vendidas en negativo. Los articulos se ven en la venta.
+        afterCreate: (venta, { transaction, autor }) =>
+          sequelize.models.Movimiento.registrar(
+            {
+              tipo: 'compra',
+              entidad: 'venta',
+              detalle: `Compra #${venta.id} - ${venta.clienteNombre}`,
+              cantidad: -venta.articulos.reduce((suma, { cantidad }) => suma + cantidad, 0),
+              ventaId: venta.id,
+            },
+            { transaction, autor }
+          ),
       },
     }
   );

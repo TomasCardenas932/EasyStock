@@ -4,6 +4,39 @@ const MOSTRADOR = require('../config/mostrador');
 
 const SIN_ARTICULOS = 'La venta tiene que tener al menos un articulo';
 
+const esquemaId = Joi.object({
+  id: Joi.number()
+    .integer()
+    .min(1)
+    .required()
+    .label('La venta')
+    .messages({ 'number.min': '{#label} no es valida' }),
+});
+
+// Dia de un filtro (aaaa-mm-dd, como lo manda <input type="date">). Vacio no
+// filtra.
+const dia = Joi.string()
+  .empty('')
+  .pattern(/^\d{4}-\d{2}-\d{2}$/)
+  .custom((valor, { error }) =>
+    Number.isNaN(Date.parse(`${valor}T00:00`)) ? error('string.pattern.base') : valor
+  )
+  .messages({
+    'string.pattern.base': '{#label} no es una fecha valida (aaaa-mm-dd)',
+    'dia.anterior': 'La fecha desde no puede ser posterior a la fecha hasta',
+  });
+
+// Ventas de un cliente (0 es el Mostrador) entre dos dias, los dos incluidos.
+const esquemaBusqueda = Joi.object({
+  clienteId: Joi.number().integer().min(0).required().label('El cliente'),
+  desde: dia.label('La fecha desde'),
+  hasta: dia
+    .label('La fecha hasta')
+    .custom((hasta, { state, error }) =>
+      state.ancestors[0].desde > hasta ? error('dia.anterior') : hasta
+    ),
+});
+
 const esquemaVenta = Joi.object({
   // Sin cliente, la venta es del Mostrador.
   clienteId: Joi.number().integer().min(0).default(MOSTRADOR.id).label('El cliente'),
@@ -33,5 +66,7 @@ const esquemaVenta = Joi.object({
 });
 
 module.exports = {
+  esquemaId,
+  esquemaBusqueda,
   esquemaVenta,
 };

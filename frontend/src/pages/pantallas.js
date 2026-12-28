@@ -3,6 +3,7 @@ import Catalogo from './Catalogo.jsx'
 import Ventas from './Ventas.jsx'
 import Movimientos from './Movimientos.jsx'
 import Clientes from './Clientes.jsx'
+import Comprobantes from './Comprobantes.jsx'
 import Usuarios from './Usuarios.jsx'
 
 const PANTALLAS = [
@@ -11,6 +12,7 @@ const PANTALLAS = [
   { id: 'SC003', label: 'Ventas', path: '/ventas', componente: Ventas },
   { id: 'SC004', label: 'Movimientos', path: '/movimientos', componente: Movimientos },
   { id: 'SC006', label: 'Clientes', path: '/clientes', componente: Clientes },
+  { id: 'SC007', label: 'Comprobantes', path: '/comprobantes', componente: Comprobantes },
 ]
 
 // Pantallas que no van en la barra lateral: se abren desde el menu del

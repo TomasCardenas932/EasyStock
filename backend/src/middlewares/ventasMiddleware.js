@@ -1,8 +1,12 @@
-const { Cliente, Producto } = require('../models');
+const { Cliente, Producto, Venta } = require('../models');
 const MOSTRADOR = require('../config/mostrador');
 const ErrorHttp = require('../Excepciones/ErrorHttp');
 const { validar } = require('./validar');
-const { esquemaVenta } = require('../schemas/ventasSchema');
+const { esquemaId, esquemaBusqueda, esquemaVenta } = require('../schemas/ventasSchema');
+
+const validarId = validar({ params: esquemaId });
+
+const validarBusqueda = validar({ query: esquemaBusqueda });
 
 const validarVenta = validar({ body: esquemaVenta });
 
@@ -62,7 +66,23 @@ const prepararVenta = async (req, res, next) => {
   next();
 };
 
+// Busca la venta de :id y la deja en req.venta.
+const cargarVenta = async (req, res, next) => {
+  const { id } = req.params;
+  const venta = await Venta.findByPk(id);
+
+  if (!venta) {
+    throw new ErrorHttp(404, `No existe una venta con el id ${id}`);
+  }
+
+  req.venta = venta;
+  next();
+};
+
 module.exports = {
+  validarId,
+  validarBusqueda,
+  cargarVenta,
   validarVenta,
   prepararVenta,
 };

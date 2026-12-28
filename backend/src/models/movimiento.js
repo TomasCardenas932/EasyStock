@@ -1,7 +1,8 @@
 const { Model } = require('sequelize');
 
-const TIPOS = ['alta', 'baja', 'modificacion', 'venta', 'entrada'];
-const ENTIDADES = ['producto', 'proveedor', 'categoria', 'cliente'];
+// 'venta' es de las ventas anteriores a 'compra': un movimiento por articulo.
+const TIPOS = ['alta', 'baja', 'modificacion', 'venta', 'compra', 'entrada'];
+const ENTIDADES = ['producto', 'proveedor', 'categoria', 'cliente', 'venta'];
 
 const INDICE_UNICO = 'movimientos_identificador_unico';
 
@@ -17,21 +18,23 @@ module.exports = (sequelize, DataTypes) => {
     // IMMEDIATE (config/config.js): otra operacion no puede guardar un
     // movimiento entre la cuenta y el alta, y dos no reciben el mismo numero.
     // Una cantidad en 0 (o sin cantidad) se guarda vacia: el movimiento no
-    // cambio el stock de ningun articulo. autor es el usuario que hizo la
+    // cambio el stock de ningun articulo. Una compra lleva el numero de su
+    // venta (compra#7 es la venta 7). autor es el usuario que hizo la
     // operacion (Usuario#autor); sin autor, como en los seeders, queda vacio.
     static async registrar(
-      { tipo, entidad, detalle, cantidad, referencia },
+      { tipo, entidad, detalle, cantidad, referencia, ventaId },
       { transaction, autor }
     ) {
-      const anteriores = await Movimiento.count({ where: { tipo }, transaction });
+      const numero = ventaId ?? (await Movimiento.count({ where: { tipo }, transaction })) + 1;
       return Movimiento.create(
         {
-          identificador: `${tipo}#${anteriores + 1}`,
+          identificador: `${tipo}#${numero}`,
           tipo,
           entidad,
           detalle,
           cantidad: cantidad || null,
           referencia,
+          ventaId: ventaId ?? null,
           usuarioId: autor?.id ?? null,
           usuarioNombre: autor?.nombre ?? null,
         },
@@ -63,8 +66,7 @@ module.exports = (sequelize, DataTypes) => {
         },
       },
       entidad: {
-        // Tabla sobre la que se hizo la operacion. Una venta es siempre sobre
-        // un producto.
+        // Tabla sobre la que se hizo la operacion.
         type: DataTypes.STRING,
         allowNull: false,
         validate: {
@@ -93,6 +95,12 @@ module.exports = (sequelize, DataTypes) => {
         // Factura o remito de una entrada de stock. Opcional, y vacio en los
         // demas movimientos.
         type: DataTypes.STRING,
+        allowNull: true,
+      },
+      ventaId: {
+        // Venta de una compra, y vacio en los demas movimientos. Sin clave
+        // foranea, como usuarioId.
+        type: DataTypes.INTEGER,
         allowNull: true,
       },
       usuarioId: {

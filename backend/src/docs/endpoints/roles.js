@@ -32,6 +32,7 @@ module.exports = {
             permisos: [
               { id: 3, nombre: 'Articulos' },
               { id: 6, nombre: 'Clientes' },
+              { id: 7, nombre: 'Comprobantes' },
               { id: 2, nombre: 'Dashboard' },
               { id: 5, nombre: 'Movimientos' },
               { id: 1, nombre: 'Usuarios' },

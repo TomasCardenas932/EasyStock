@@ -1,3 +1,4 @@
+const { Op } = require('sequelize');
 const { sequelize, Venta } = require('../models');
 
 // Las verificaciones corren antes, en middlewares/ventasMiddleware.js:
@@ -41,6 +42,40 @@ const registrarVenta = async (req, res) => {
   res.status(201).json(venta);
 };
 
+// Ventas que devuelve como mucho el listado: las del Mostrador crecen sin parar.
+// Las anteriores se encuentran filtrando por fecha. La pantalla usa el mismo
+// numero (frontend/src/api/ventas.ts).
+const LIMITE = 500;
+
+// Ventas de un cliente, de la mas nueva a la mas vieja. desde y hasta son dias
+// en hora local, los dos incluidos: hasta corta al empezar el dia siguiente.
+const obtenerVentas = async (req, res) => {
+  const { clienteId, desde, hasta } = req.query;
+  const fecha = {};
+  if (desde) fecha[Op.gte] = new Date(`${desde}T00:00`);
+  if (hasta) {
+    fecha[Op.lt] = new Date(`${hasta}T00:00`);
+    fecha[Op.lt].setDate(fecha[Op.lt].getDate() + 1);
+  }
+
+  const ventas = await Venta.findAll({
+    where: { clienteId, ...((desde || hasta) && { fecha }) },
+    order: [
+      ['fecha', 'DESC'],
+      ['id', 'DESC'],
+    ],
+    limit: LIMITE,
+  });
+
+  res.json(ventas);
+};
+
+const obtenerVentaId = async (req, res) => {
+  res.json(req.venta);
+};
+
 module.exports = {
+  obtenerVentas,
+  obtenerVentaId,
   registrarVenta,
 };

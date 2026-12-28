@@ -1,22 +1,8 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { listarClientes } from '../../api/clientes.js'
-import { useListado } from '../../pages/listado.js'
+import { useEffect, useRef, useState } from 'react'
 import Boton from '../Boton.jsx'
-import { MOSTRADOR, TIPOS, textoCliente, type ClienteVenta, type TipoVenta } from './tipos.js'
-import {
-  AVISO,
-  BUSCADOR_INPUT,
-  ELEGIDA,
-  LIMPIAR,
-  LISTADO,
-  MONO,
-  PANTALLA,
-  TABLA,
-  TD,
-  TH,
-} from '../../clases.js'
-
-const TITULO = 'mb-2 block p-0 text-sm font-semibold text-fg'
+import ElegirCliente from './ElegirCliente.jsx'
+import { TIPOS, textoCliente, type ClienteVenta, type TipoVenta } from './tipos.js'
+import { AVISO, PANTALLA, TITULO } from '../../clases.js'
 
 type Datos = { tipo: TipoVenta; cliente: ClienteVenta }
 type Props = Datos & {
@@ -30,8 +16,6 @@ type Props = Datos & {
 const NuevaVenta = ({ tipo: tipoInicial, cliente: clienteInicial, aviso, onContinuar }: Props) => {
   const [tipo, setTipo] = useState(tipoInicial)
   const [cliente, setCliente] = useState(clienteInicial)
-  const { lista, cargando, error, busqueda, setBusqueda, busquedaAplicada } =
-    useListado(listarClientes)
   const continuarRef = useRef<HTMLButtonElement>(null)
 
   // Con el foco en el boton, una venta comun arranca con un Enter. Sin scroll:
@@ -39,20 +23,6 @@ const NuevaVenta = ({ tipo: tipoInicial, cliente: clienteInicial, aviso, onConti
   useEffect(() => {
     continuarRef.current?.focus({ preventScroll: true })
   }, [])
-
-  // Espacio elige el cliente de la fila; Enter lo elige y sigue.
-  const handleTeclaFila = (e: KeyboardEvent, elegido: ClienteVenta) => {
-    if (e.key === ' ') {
-      e.preventDefault()
-      setCliente(elegido)
-    }
-    if (e.key === 'Enter' && !e.repeat) {
-      e.preventDefault()
-      onContinuar({ tipo, cliente: elegido })
-    }
-  }
-
-  const buscando = busquedaAplicada.trim() !== ''
 
   return (
     <section className={PANTALLA}>
@@ -100,70 +70,12 @@ const NuevaVenta = ({ tipo: tipoInicial, cliente: clienteInicial, aviso, onConti
         </fieldset>
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <label className={TITULO} htmlFor="venta-buscar-cliente">
-            Cliente
-          </label>
-          <div className="mb-2 flex flex-wrap gap-2">
-            <input
-              className={`${BUSCADOR_INPUT} min-w-0`}
-              id="venta-buscar-cliente"
-              type="search"
-              autoComplete="off"
-              placeholder="Buscar por codigo o nombre"
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-            />
-            {busqueda && (
-              <button type="button" className={LIMPIAR} onClick={() => setBusqueda('')}>
-                Limpiar
-              </button>
-            )}
-          </div>
-
-          <div className={`${LISTADO} flex-1`}>
-            <table className={TABLA}>
-              <thead className="sticky top-0 z-1">
-                <tr>
-                  <th className={TH}>Codigo</th>
-                  <th className={`${TH} w-full`}>Nombre</th>
-                  <th className={TH}>Telefono</th>
-                </tr>
-              </thead>
-              <tbody>
-                {/* El Mostrador va siempre primero, tambien al buscar. */}
-                {[MOSTRADOR, ...lista].map((fila) => (
-                  <tr
-                    key={fila.id}
-                    className="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
-                    tabIndex={0}
-                    aria-selected={fila.id === cliente.id}
-                    onClick={() => setCliente(fila)}
-                    onKeyDown={(e) => handleTeclaFila(e, fila)}
-                  >
-                    <td className={`${TD} ${MONO} ${ELEGIDA}`}>{fila.codigo}</td>
-                    <td className={`${TD} ${ELEGIDA}`}>{fila.nombre}</td>
-                    <td className={`${TD} ${ELEGIDA}`}>{fila.telefono ?? '-'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            {error ? (
-              <p className="p-4 text-sm font-medium text-danger" role="alert">
-                {error}
-              </p>
-            ) : (
-              lista.length === 0 && (
-                <p className="p-4 text-center text-sm">
-                  {cargando && 'Cargando clientes...'}
-                  {!cargando &&
-                    (buscando
-                      ? `Ningun cliente coincide con "${busquedaAplicada}".`
-                      : 'No hay clientes cargados.')}
-                </p>
-              )
-            )}
-          </div>
+          <ElegirCliente
+            conTelefono
+            clienteId={cliente.id}
+            onElegir={setCliente}
+            onEnter={(elegido) => onContinuar({ tipo, cliente: elegido })}
+          />
         </div>
       </div>
 

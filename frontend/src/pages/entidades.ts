@@ -22,6 +22,16 @@ export const formatoPesos = new Intl.NumberFormat('es-AR', PESOS)
 // El precio publico es opcional: sin precio se muestra un guion.
 export const formatoPrecio = (precio: number | null) => (precio == null ? '-' : formatoPesos.format(precio))
 
+export const formatoFecha = new Intl.DateTimeFormat('es-AR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+})
+
 // Cada entidad describe como listarla, que columnas muestra y que modales abren
 // los botones de ABM. filtros (opcional): por que campos se puede filtrar el
 // listado, cada uno con la lista de su desplegable. femenino (opcional): los

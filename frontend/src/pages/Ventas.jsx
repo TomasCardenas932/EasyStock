@@ -25,6 +25,7 @@ import {
   TD,
   TH,
   TH_NUM,
+  TITULO,
 } from '../clases.js'
 
 // Comun a las dos tablas: si no entran, scrollean dentro de su caja.
@@ -35,8 +36,6 @@ const CAJA = `${CONTENEDOR} min-h-0 flex-1 overflow-y-auto`
 const TH_CHICO =
   'bg-accent-strong px-2.5 py-2 text-[13px] font-semibold tracking-[0.3px] whitespace-nowrap text-on-accent'
 const TD_CHICO = `${FILA} px-2.5 py-2 whitespace-nowrap`
-
-const TITULO = 'mb-2 block text-sm font-semibold text-fg'
 
 // SC003 - Ventas. Primero se elige el tipo de venta y el cliente (NuevaVenta) y
 // despues se cargan los articulos. El listado es de consulta: solo lo que hace

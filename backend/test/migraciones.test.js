@@ -62,19 +62,28 @@ test('Sin migraciones pendientes no copia otra vez', async () => {
   assert.equal(copias().length, 1);
 });
 
-test('Base ya sembrada: el permiso Clientes queda en el rol admin y en ningun otro', async () => {
+test('Base ya sembrada: los permisos nuevos quedan en el rol admin y en ningun otro', async () => {
   await sembrar(['20261022140000-admin-inicial.js', '20261026130000-rol-empleado.js']);
 
   const queryInterface = sequelize.getQueryInterface();
-  const migracion = require(path.join(MIGRACIONES, '20261222120000-create-cliente.js'));
-  await migracion.down(queryInterface);
-  await migracion.up(queryInterface, Sequelize);
+  for (const archivo of [
+    '20261222120000-create-cliente.js',
+    '20261227130000-permiso-comprobantes.js',
+  ]) {
+    const migracion = require(path.join(MIGRACIONES, archivo));
+    await migracion.down(queryInterface);
+    await migracion.up(queryInterface, Sequelize);
+  }
 
   const [roles] = await sequelize.query(
-    `SELECT roles.nombre FROM roles
+    `SELECT permisos.nombre AS permiso, roles.nombre FROM roles
      JOIN rol_permisos ON rol_permisos.rol_id = roles.id
      JOIN permisos ON permisos.id = rol_permisos.permiso_id
-     WHERE permisos.nombre = 'Clientes'`
+     WHERE permisos.nombre IN ('Clientes', 'Comprobantes')
+     ORDER BY permisos.nombre`
   );
-  assert.deepEqual(roles, [{ nombre: 'admin' }]);
+  assert.deepEqual(roles, [
+    { permiso: 'Clientes', nombre: 'admin' },
+    { permiso: 'Comprobantes', nombre: 'admin' },
+  ]);
 });

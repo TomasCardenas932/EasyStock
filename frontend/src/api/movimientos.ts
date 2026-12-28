@@ -5,15 +5,18 @@ const BASE = '/api/movimientos'
 
 export type Movimiento = {
   id: number
-  // Tipo, "#" y numero dentro del tipo (alta#1, venta#3...).
+  // Tipo, "#" y numero dentro del tipo (alta#1, entrada#3...). El de
+  // una compra es el de su venta.
   identificador: string
-  tipo: 'alta' | 'baja' | 'modificacion' | 'venta' | 'entrada'
-  entidad: 'producto' | 'proveedor' | 'categoria'
+  tipo: 'alta' | 'baja' | 'modificacion' | 'venta' | 'compra' | 'entrada'
+  entidad: 'producto' | 'proveedor' | 'categoria' | 'cliente' | 'venta'
   detalle: string
   // Unidades que cambiaron en el stock.
   cantidad: number | null
   // Factura o remito de una entrada.
   referencia: string | null
+  // Venta de una compra, para ver sus articulos.
+  ventaId: number | null
   usuarioId: number | null
   usuarioNombre: string | null
   fecha: string

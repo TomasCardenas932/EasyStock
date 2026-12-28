@@ -11,6 +11,7 @@ const PERMISOS = {
   MOVIMIENTOS: 'Movimientos',
   USUARIOS: 'Usuarios',
   CLIENTES: 'Clientes',
+  COMPROBANTES: 'Comprobantes',
 };
 
 module.exports = PERMISOS;

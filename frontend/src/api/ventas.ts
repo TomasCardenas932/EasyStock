@@ -1,4 +1,4 @@
-import { request } from './http.js'
+import { request, type OpcionesRequest } from './http.js'
 
 const BASE = '/api/ventas'
 
@@ -21,4 +21,22 @@ export type Venta = {
 const registrarVenta = (clienteId: number, articulos: { productoId: number; cantidad: number }[]) =>
   request<Venta>(BASE, { method: 'POST', body: { clienteId, articulos } })
 
-export { registrarVenta }
+// Ventas que devuelve como mucho el listado: el backend corta en el mismo
+// numero (LIMITE en controllers/ventasController.js).
+export const LIMITE_VENTAS = 500
+
+// Dias aaaa-mm-dd, los dos incluidos; '' no filtra.
+export type Periodo = { desde: string; hasta: string }
+
+// Ventas de un cliente, de la mas nueva a la mas vieja. Trae las LIMITE_VENTAS
+// mas recientes del periodo.
+const listarVentas = (clienteId: number, { desde, hasta }: Periodo, options?: OpcionesRequest) =>
+  request<Venta[]>(
+    `${BASE}?${new URLSearchParams({ clienteId: String(clienteId), desde, hasta })}`,
+    options,
+  )
+
+const obtenerVenta = (id: number, options?: OpcionesRequest) =>
+  request<Venta>(`${BASE}/${id}`, options)
+
+export { registrarVenta, listarVentas, obtenerVenta }

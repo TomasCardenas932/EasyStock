@@ -121,4 +121,20 @@ test('Venta a nombre de un cliente', async () => {
   assert.equal(status, 201, `Respondio: ${JSON.stringify(cuerpo)}`);
   assert.equal(cuerpo.clienteId, 2);
   assert.equal(cuerpo.clienteNombre, 'Carlos Ruiz');
+
+  // Es la unica en los comprobantes del cliente.
+  const { cuerpo: ventas } = await pedir('get', '/ventas', {
+    sesion: 'admin',
+    query: { clienteId: 2 },
+  });
+  assert.deepEqual(ventas.map(({ id }) => id), [cuerpo.id]);
+
+  // Queda como una compra con el numero de la venta y el cliente.
+  const { cuerpo: movimientos } = await pedir('get', '/movimientos', {
+    sesion: 'admin',
+    query: { buscar: `#${cuerpo.id}` },
+  });
+  const compra = movimientos.find(({ ventaId }) => ventaId === cuerpo.id);
+  assert.equal(compra.identificador, `compra#${cuerpo.id}`);
+  assert.equal(compra.detalle, `Compra #${cuerpo.id} - Carlos Ruiz`);
 });

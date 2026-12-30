@@ -1,6 +1,7 @@
 // Esquemas de los datos que entran y salen de la API, para la documentacion
 // de Swagger (docs/openapi.js). Siguen a los esquemas Joi de schemas/ y a los
 // modelos de models/.
+const FORMAS_PAGO = Object.values(require('../config/formasPago'));
 
 const ref = (nombre) => ({ $ref: `#/components/schemas/${nombre}` });
 const lista = (nombre) => ({ type: 'array', items: ref(nombre) });
@@ -295,6 +296,12 @@ const ESQUEMAS = {
       total: entero(),
       clienteId: entero('0 es el Mostrador'),
       clienteNombre: texto('Nombre del cliente al momento de la venta'),
+      formaPago: {
+        type: 'string',
+        nullable: true,
+        enum: [...FORMAS_PAGO, null],
+        description: 'null en las ventas anteriores a este dato',
+      },
       usuarioId: enteroOpcional('Usuario de la sesion que registro la venta'),
       usuarioNombre: { type: 'string', nullable: true },
       fecha: fecha(),
@@ -302,9 +309,14 @@ const ESQUEMAS = {
   },
   VentaAlta: {
     type: 'object',
-    required: ['articulos'],
+    required: ['formaPago', 'articulos'],
     properties: {
       clienteId: entero('Cliente de la venta. Sin este campo, o con 0, es el Mostrador'),
+      formaPago: {
+        type: 'string',
+        enum: FORMAS_PAGO,
+        description: 'cuenta_corriente, solo con un cliente que no sea el Mostrador',
+      },
       articulos: {
         type: 'array',
         minItems: 1,

@@ -8,7 +8,7 @@ module.exports = {
       etiqueta: 'Ventas',
       resumen: 'Registro de venta',
       descripcion:
-        'Descuenta el stock de lo vendido y guarda la venta con su cliente y el usuario de la sesion; queda en Movimientos como una sola compra. Codigo, nombre y precio salen de la base. Si un articulo no tiene precio o no alcanza el stock no se registra nada (reglas 2 y 5).',
+        'Descuenta el stock de lo vendido y guarda la venta con su cliente, la forma de pago y el usuario de la sesion; queda en Movimientos como una sola compra. Codigo, nombre y precio salen de la base. Si un articulo no tiene precio o no alcanza el stock no se registra nada (reglas 2 y 5).',
       permisos: ['Ventas'],
       cuerpo: ref('VentaAlta'),
       respuesta: ref('Venta'),
@@ -16,7 +16,7 @@ module.exports = {
         {
           titulo: 'Venta registrada',
           sesion: 'empleado',
-          body: { articulos: [{ productoId: 4, cantidad: 2 }, { productoId: 8, cantidad: 1 }] },
+          body: { formaPago: 'efectivo', articulos: [{ productoId: 4, cantidad: 2 }, { productoId: 8, cantidad: 1 }] },
           status: 201,
           respuesta: {
             id: 7,
@@ -39,6 +39,7 @@ module.exports = {
             total: 32900,
             clienteId: 0,
             clienteNombre: 'Mostrador',
+            formaPago: 'efectivo',
             usuarioId: 3,
             usuarioNombre: 'Juan Lopez',
             fecha: '2026-10-27T02:18:01.986Z',
@@ -47,7 +48,7 @@ module.exports = {
         {
           titulo: 'Articulo repetido en la venta',
           sesion: 'empleado',
-          body: { articulos: [{ productoId: 10, cantidad: 1 }, { productoId: 10, cantidad: 2 }] },
+          body: { formaPago: 'efectivo', articulos: [{ productoId: 10, cantidad: 1 }, { productoId: 10, cantidad: 2 }] },
           status: 201,
           respuesta: {
             id: 8,
@@ -70,6 +71,7 @@ module.exports = {
             total: 37500,
             clienteId: 0,
             clienteNombre: 'Mostrador',
+            formaPago: 'efectivo',
             usuarioId: 3,
             usuarioNombre: 'Juan Lopez',
             fecha: '2026-10-27T02:18:02.028Z',
@@ -78,7 +80,7 @@ module.exports = {
         {
           titulo: 'Sin articulos',
           sesion: 'empleado',
-          body: { articulos: [] },
+          body: { formaPago: 'efectivo', articulos: [] },
           status: 400,
           respuesta: {
             error: 'La venta tiene que tener al menos un articulo',
@@ -88,9 +90,36 @@ module.exports = {
           },
         },
         {
+          titulo: 'Sin forma de pago',
+          sesion: 'empleado',
+          body: { articulos: [{ productoId: 4, cantidad: 1 }] },
+          status: 400,
+          respuesta: {
+            error: 'La forma de pago es obligatoria',
+            detalles: [{ campo: 'formaPago', mensaje: 'La forma de pago es obligatoria' }],
+          },
+        },
+        {
+          titulo: 'Forma de pago no valida',
+          sesion: 'empleado',
+          body: { formaPago: 'trueque', articulos: [{ productoId: 4, cantidad: 1 }] },
+          status: 400,
+          respuesta: {
+            error: 'La forma de pago no es valida',
+            detalles: [{ campo: 'formaPago', mensaje: 'La forma de pago no es valida' }],
+          },
+        },
+        {
+          titulo: 'Cuenta corriente sin cliente',
+          sesion: 'empleado',
+          body: { formaPago: 'cuenta_corriente', articulos: [{ productoId: 4, cantidad: 1 }] },
+          status: 400,
+          respuesta: { error: 'Para vender en cuenta corriente hay que elegir un cliente' },
+        },
+        {
           titulo: 'Cantidad en cero',
           sesion: 'empleado',
-          body: { articulos: [{ productoId: 4, cantidad: 0 }] },
+          body: { formaPago: 'efectivo', articulos: [{ productoId: 4, cantidad: 0 }] },
           status: 400,
           respuesta: {
             error: 'La cantidad debe ser mayor a 0',
@@ -102,7 +131,7 @@ module.exports = {
         {
           titulo: 'Articulo sin precio',
           sesion: 'empleado',
-          body: { articulos: [{ productoId: 20, cantidad: 1 }] },
+          body: { formaPago: 'efectivo', articulos: [{ productoId: 20, cantidad: 1 }] },
           status: 400,
           respuesta: {
             error: 'El articulo EMB-0001 no tiene precio al publico: asignale uno antes de venderlo',
@@ -111,21 +140,21 @@ module.exports = {
         {
           titulo: 'Articulo inexistente',
           sesion: 'empleado',
-          body: { articulos: [{ productoId: 999, cantidad: 1 }] },
+          body: { formaPago: 'efectivo', articulos: [{ productoId: 999, cantidad: 1 }] },
           status: 404,
           respuesta: { error: 'Uno de los articulos de la venta ya no existe' },
         },
         {
           titulo: 'Cliente inexistente',
           sesion: 'empleado',
-          body: { clienteId: 999, articulos: [{ productoId: 4, cantidad: 1 }] },
+          body: { clienteId: 999, formaPago: 'efectivo', articulos: [{ productoId: 4, cantidad: 1 }] },
           status: 404,
           respuesta: { error: 'El cliente de la venta ya no existe' },
         },
         {
           titulo: 'Stock insuficiente',
           sesion: 'empleado',
-          body: { articulos: [{ productoId: 4, cantidad: 1 }, { productoId: 18, cantidad: 5 }] },
+          body: { formaPago: 'efectivo', articulos: [{ productoId: 4, cantidad: 1 }, { productoId: 18, cantidad: 5 }] },
           status: 409,
           respuesta: { error: 'No hay stock suficiente de CUB-0001: se pidieron 5 y hay 3' },
         },
@@ -177,6 +206,7 @@ module.exports = {
               total: 33000,
               clienteId: 0,
               clienteNombre: 'Mostrador',
+              formaPago: 'efectivo',
               usuarioId: 3,
               usuarioNombre: 'Juan Lopez',
               fecha: '2026-10-22T19:05:00.000Z',
@@ -202,6 +232,7 @@ module.exports = {
               total: 93800,
               clienteId: 0,
               clienteNombre: 'Mostrador',
+              formaPago: 'efectivo',
               usuarioId: 3,
               usuarioNombre: 'Juan Lopez',
               fecha: '2026-10-21T14:40:00.000Z',
@@ -289,6 +320,7 @@ module.exports = {
             total: 32900,
             clienteId: 0,
             clienteNombre: 'Mostrador',
+            formaPago: 'efectivo',
             usuarioId: 3,
             usuarioNombre: 'Juan Lopez',
             fecha: '2026-10-27T02:18:01.986Z',

@@ -138,7 +138,13 @@ async function cargarDatosDeEjemplo() {
         }
         const total = vendidos.reduce((suma, vendido) => suma + vendido.precio * vendido.cantidad, 0);
         return Venta.create(
-          { articulos: vendidos, total, usuarioId: deJuan.id, usuarioNombre: deJuan.nombre },
+          {
+            articulos: vendidos,
+            total,
+            formaPago: 'efectivo',
+            usuarioId: deJuan.id,
+            usuarioNombre: deJuan.nombre,
+          },
           opciones
         );
       })

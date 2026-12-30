@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Boton from '../Boton.jsx'
 import ElegirCliente from './ElegirCliente.jsx'
 import { TIPOS, textoCliente, type ClienteVenta, type TipoVenta } from './tipos.js'
-import { AVISO, PANTALLA, TITULO } from '../../clases.js'
+import { AVISO, NOMBRE_TARJETA, PANTALLA, RADIO, TARJETA, TITULO } from '../../clases.js'
 
 type Datos = { tipo: TipoVenta; cliente: ClienteVenta }
 type Props = Datos & {
@@ -42,20 +42,18 @@ const NuevaVenta = ({ tipo: tipoInicial, cliente: clienteInicial, aviso, onConti
             {TIPOS.map((opcion) => (
               <label
                 key={opcion.nombre}
-                className="group flex cursor-pointer items-center gap-3 rounded-md border border-line bg-surface p-4 hover:border-line-hover has-checked:border-accent-indicator has-checked:bg-accent-faint has-checked:ring-1 has-checked:ring-accent-indicator has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+                className={TARJETA}
               >
                 <input
                   type="radio"
                   name="tipo-venta"
-                  className="size-[18px] flex-none cursor-pointer accent-accent outline-none"
+                  className={RADIO}
                   checked={opcion.nombre === tipo.nombre}
                   onChange={() => setTipo(opcion)}
                 />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-fg group-has-checked:text-accent-text">
-                      {opcion.nombre}
-                    </span>
+                    <span className={NOMBRE_TARJETA}>{opcion.nombre}</span>
                     {!opcion.disponible && (
                       <span className="rounded bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger">
                         Proximamente

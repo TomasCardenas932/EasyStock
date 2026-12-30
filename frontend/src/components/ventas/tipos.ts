@@ -1,4 +1,5 @@
 import type { Cliente } from '../../api/clientes.js'
+import type { FormaPago } from '../../api/ventas.js'
 
 // Tipos de venta. Los que no estan disponibles se pueden elegir, pero todavia
 // llevan a una pantalla provisoria.
@@ -7,6 +8,16 @@ export const TIPOS = [
   { nombre: 'Remito', detalle: 'Entrega de mercaderia al cliente.', disponible: false },
   { nombre: 'Presupuesto', detalle: 'Cotizacion de articulos para el cliente.', disponible: false },
 ] as const
+
+// Formas de pago que se ofrecen al confirmar una venta. La cuenta corriente, solo
+// si el cliente no es el Mostrador.
+export const FORMAS_PAGO: { valor: FormaPago; nombre: string }[] = [
+  { valor: 'efectivo', nombre: 'Efectivo' },
+  { valor: 'transferencia', nombre: 'Transferencia' },
+  { valor: 'debito', nombre: 'Tarjeta de debito' },
+  { valor: 'credito', nombre: 'Tarjeta de credito' },
+  { valor: 'cuenta_corriente', nombre: 'Cuenta corriente' },
+]
 
 export type TipoVenta = (typeof TIPOS)[number]
 export type ClienteVenta = Pick<Cliente, 'id' | 'codigo' | 'nombre' | 'telefono'>

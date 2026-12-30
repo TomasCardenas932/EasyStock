@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import NumberFlow from '@number-flow/react'
 import { listarProductos } from '../api/productos.js'
 import { useAviso, useListado } from './listado.js'
-import { registrarVenta } from '../api/ventas.js'
 import AgregarArticulo from '../components/ventas/AgregarArticulo.jsx'
+import ConfirmarVenta from '../components/ventas/ConfirmarVenta.jsx'
 import NuevaVenta from '../components/ventas/NuevaVenta.jsx'
 import { VENTA_POR_DEFECTO, textoCliente } from '../components/ventas/tipos.js'
 import iconoCarrito from '../media/carro-de-la-compra.png'
@@ -14,7 +14,6 @@ import {
   BUSCADOR_INPUT,
   CONTENEDOR,
   ELEGIDA,
-  ERROR_GENERAL,
   ESTADO,
   ESTADO_ERROR,
   FILA,
@@ -58,11 +57,10 @@ const Ventas = () => {
   const [agregados, setAgregados] = useState([])
   // Articulo que espera confirmacion y cantidad antes de sumarse a la venta.
   const [porAgregar, setPorAgregar] = useState(null)
-  const [registrando, setRegistrando] = useState(false)
-  // La venta registrada se avisa en el paso de elegir, al que se vuelve. El
-  // error queda a la vista hasta el proximo cambio en la venta.
+  // Esta abierta la confirmacion de la venta, con la forma de pago.
+  const [confirmando, setConfirmando] = useState(false)
+  // La venta registrada se avisa en el paso de elegir, al que se vuelve.
   const [aviso, setAviso] = useAviso()
-  const [errorVenta, setErrorVenta] = useState(null)
 
   // Solo cuenta como seleccionado si esta a la vista
   const seleccionado = articulos.find((articulo) => articulo.id === seleccionadoId)
@@ -70,7 +68,7 @@ const Ventas = () => {
   // Enter abre la confirmacion para el articulo resaltado.
   useEffect(() => {
     const handleEnter = (e) => {
-      if (e.key !== 'Enter' || e.repeat || !seleccionado || porAgregar) return
+      if (e.key !== 'Enter' || e.repeat || !seleccionado || porAgregar || confirmando) return
       if (e.target.closest('input, textarea, select, button, a')) return
 
       e.preventDefault()
@@ -79,7 +77,7 @@ const Ventas = () => {
 
     document.addEventListener('keydown', handleEnter)
     return () => document.removeEventListener('keydown', handleEnter)
-  }, [seleccionado, porAgregar])
+  }, [seleccionado, porAgregar, confirmando])
 
   // Si el articulo ya estaba en la venta se suma la cantidad a su fila en vez
   // de repetirlo.
@@ -105,7 +103,6 @@ const Ventas = () => {
     )
     setPorAgregar(null)
     setSeleccionadoId(null)
-    setErrorVenta(null)
   }
 
   const handleContinuar = (elegidos) => {
@@ -118,31 +115,19 @@ const Ventas = () => {
   // confirmacion de un articulo que no esta a la vista.
   const handleCambiar = () => {
     setSeleccionadoId(null)
-    setErrorVenta(null)
     setEligiendo(true)
   }
 
-  const handleRegistrar = async () => {
-    setRegistrando(true)
-    setErrorVenta(null)
-    try {
-      const venta = await registrarVenta(
-        datos.cliente.id,
-        agregados.map((agregado) => ({ productoId: agregado.id, cantidad: agregado.cantidad })),
-      )
-      // La proxima venta arranca de cero.
-      setAgregados([])
-      setBusqueda('')
-      setDatos(VENTA_POR_DEFECTO)
-      handleCambiar()
-      setAviso(
-        `Venta #${venta.id} registrada a ${venta.clienteNombre} por ${formatoPesos.format(venta.total)}`,
-      )
-    } catch (err) {
-      setErrorVenta(err.message)
-    } finally {
-      setRegistrando(false)
-    }
+  // La proxima venta arranca de cero.
+  const handleRegistrada = (venta) => {
+    setConfirmando(false)
+    setAgregados([])
+    setBusqueda('')
+    setDatos(VENTA_POR_DEFECTO)
+    handleCambiar()
+    setAviso(
+      `Venta #${venta.id} registrada a ${venta.clienteNombre} por ${formatoPesos.format(venta.total)}`,
+    )
   }
 
   // Un click marca el articulo; otro click sobre el mismo lo desmarca.
@@ -179,7 +164,7 @@ const Ventas = () => {
           <dd>{textoCliente(datos.cliente)}</dd>
         </div>
       </dl>
-      <Boton type="button" variante="secundario" onClick={handleCambiar} disabled={registrando}>
+      <Boton type="button" variante="secundario" onClick={handleCambiar}>
         Cambiar
       </Boton>
     </div>
@@ -251,24 +236,18 @@ const Ventas = () => {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-4">
-          {errorVenta && (
-            // El mensaje toma el ancho que deja el boton, para no empujarlo a otra fila.
-            <p className={`flex-[1_1_200px] ${ERROR_GENERAL}`} role="alert">
-              {errorVenta}
-            </p>
-          )}
+        <div className="flex justify-end">
           <Boton
             type="button"
             variante="primario"
             tamano="grande"
-            onClick={handleRegistrar}
-            disabled={agregados.length === 0 || registrando}
+            onClick={() => setConfirmando(true)}
+            disabled={agregados.length === 0}
           >
             {/* El PNG es negro sobre transparente: se invierte para que se vea
                 blanco sobre el fondo verde del boton. */}
             <img src={iconoCarrito} alt="" className="size-[22px] invert" />
-            {registrando ? 'Registrando...' : 'Registrar venta'}
+            Registrar venta
           </Boton>
         </div>
       </div>
@@ -359,6 +338,16 @@ const Ventas = () => {
           articulo={porAgregar}
           onClose={() => setPorAgregar(null)}
           onConfirmar={confirmarAgregado}
+        />
+      )}
+
+      {confirmando && (
+        <ConfirmarVenta
+          cliente={datos.cliente}
+          articulos={agregados}
+          total={total}
+          onClose={() => setConfirmando(false)}
+          onExito={handleRegistrada}
         />
       )}
     </section>

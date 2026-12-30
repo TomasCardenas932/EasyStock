@@ -3,9 +3,9 @@ const { sequelize, Venta } = require('../models');
 
 // Las verificaciones corren antes, en middlewares/ventasMiddleware.js:
 // req.venta trae las lineas con los datos de la base, las unidades a descontar
-// de cada producto, ya chequeadas contra el stock, y el cliente.
+// de cada producto, ya chequeadas contra el stock, el cliente y la forma de pago.
 const registrarVenta = async (req, res) => {
-  const { articulos, unidades, cliente } = req.venta;
+  const { articulos, unidades, cliente, formaPago } = req.venta;
   // El usuario de la sesion queda en la venta y en sus movimientos.
   const autor = req.sesion.autor();
 
@@ -32,6 +32,7 @@ const registrarVenta = async (req, res) => {
         total,
         clienteId: cliente.id,
         clienteNombre: cliente.nombre,
+        formaPago,
         usuarioId: autor.id,
         usuarioNombre: autor.nombre,
       },

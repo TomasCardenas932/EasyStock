@@ -1,5 +1,6 @@
 const { Model } = require('sequelize');
 const MOSTRADOR = require('../config/mostrador');
+const FORMAS_PAGO = require('../config/formasPago');
 
 const esEntero = (valor, minimo) => Number.isInteger(valor) && valor >= minimo;
 
@@ -87,6 +88,15 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING,
         allowNull: false,
         defaultValue: MOSTRADOR.nombre,
+      },
+      formaPago: {
+        // Como se pago (config/formasPago.js). Uso interno: ninguna pantalla la
+        // muestra. null en las ventas anteriores a este dato.
+        type: DataTypes.STRING,
+        allowNull: true,
+        validate: {
+          isIn: { args: [Object.values(FORMAS_PAGO)], msg: 'La forma de pago no es valida' },
+        },
       },
       usuarioId: {
         // Usuario que registro la venta (BRD, CB-07). Sin clave foranea: la

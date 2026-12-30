@@ -100,6 +100,13 @@ export const CONMUTADOR = 'inline-flex gap-1 self-start rounded-md border border
 export const OPCION_CONMUTADOR =
   'cursor-pointer rounded border border-transparent px-[18px] py-2 text-sm font-semibold text-muted hover:not-aria-pressed:bg-surface hover:not-aria-pressed:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-pressed:cursor-default aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent'
 
+// Opcion de un grupo de radios en forma de tarjeta: el <label> y, adentro, su
+// <input> y el nombre.
+export const TARJETA =
+  'group flex cursor-pointer items-center gap-3 rounded-md border border-line bg-surface p-4 hover:border-line-hover has-checked:border-accent-indicator has-checked:bg-accent-faint has-checked:ring-1 has-checked:ring-accent-indicator has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus'
+export const RADIO = 'size-[18px] flex-none cursor-pointer accent-accent outline-none'
+export const NOMBRE_TARJETA = 'font-semibold text-fg group-has-checked:text-accent-text'
+
 // Menus desplegables: el del usuario en el Topbar y MenuDesplegable.
 export const LISTA_MENU = 'z-20 m-0 min-w-[220px] list-none rounded-md border border-line bg-surface py-1.5 shadow-menu'
 export const OPCION_MENU =

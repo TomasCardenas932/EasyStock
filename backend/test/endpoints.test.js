@@ -115,12 +115,13 @@ for (const { ruta, metodo, op } of OPERACIONES) {
 test('Venta a nombre de un cliente', async () => {
   const { status, cuerpo } = await pedir('post', '/ventas', {
     sesion: 'empleado',
-    body: { clienteId: 2, articulos: [{ productoId: 4, cantidad: 1 }] },
+    body: { clienteId: 2, formaPago: 'cuenta_corriente', articulos: [{ productoId: 4, cantidad: 1 }] },
   });
 
   assert.equal(status, 201, `Respondio: ${JSON.stringify(cuerpo)}`);
   assert.equal(cuerpo.clienteId, 2);
   assert.equal(cuerpo.clienteNombre, 'Carlos Ruiz');
+  assert.equal(cuerpo.formaPago, 'cuenta_corriente');
 
   // Es la unica en los comprobantes del cliente.
   const { cuerpo: ventas } = await pedir('get', '/ventas', {

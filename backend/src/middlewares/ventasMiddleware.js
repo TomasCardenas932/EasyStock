@@ -1,5 +1,6 @@
 const { Cliente, Producto, Venta } = require('../models');
 const MOSTRADOR = require('../config/mostrador');
+const { CUENTA_CORRIENTE } = require('../config/formasPago');
 const ErrorHttp = require('../Excepciones/ErrorHttp');
 const { validar } = require('./validar');
 const { esquemaId, esquemaBusqueda, esquemaVenta } = require('../schemas/ventasSchema');
@@ -14,9 +15,14 @@ const validarVenta = validar({ body: esquemaVenta });
 // - articulos: las lineas con codigo, nombre y precio tomados de la base.
 // - unidades: cuanto descontar de cada producto, sumando las lineas repetidas.
 // - cliente: el de la venta, o el Mostrador.
+// - formaPago: como se pago. El Mostrador no tiene cuenta corriente.
 
 const prepararVenta = async (req, res, next) => {
-  const { articulos: pedidos, clienteId } = req.body;
+  const { articulos: pedidos, clienteId, formaPago } = req.body;
+  if (formaPago === CUENTA_CORRIENTE && clienteId === MOSTRADOR.id) {
+    throw new ErrorHttp(400, 'Para vender en cuenta corriente hay que elegir un cliente');
+  }
+
   const cliente = clienteId === MOSTRADOR.id ? MOSTRADOR : await Cliente.findByPk(clienteId);
   if (!cliente) {
     throw new ErrorHttp(404, 'El cliente de la venta ya no existe');
@@ -62,7 +68,7 @@ const prepararVenta = async (req, res, next) => {
     }
   }
 
-  req.venta = { articulos, unidades, cliente };
+  req.venta = { articulos, unidades, cliente, formaPago };
   next();
 };
 
